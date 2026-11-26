@@ -1,17 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MusicPlayer, percussionNoise } from '../src/audio/musicPlayer';
+import { MusicPlayer, arrangeWoodwindReplies, percussionNoise } from '../src/audio/musicPlayer';
 import type { BiomeSong } from '../src/audio/biomeMusic';
 
 function audioMock() {
   const nodes: any[] = [];
   const param = () => ({ setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() });
   const node = (kind: string) => {
-    const n = { kind, connect: vi.fn(), disconnect: vi.fn(), start: vi.fn(), stop: vi.fn(),
+    const n = { kind, setPeriodicWave: vi.fn(), connect: vi.fn(), disconnect: vi.fn(), start: vi.fn(), stop: vi.fn(),
       frequency: param(), detune: param(), gain: param(), pan: param(), Q: param(), delayTime: param(), type: 'sine', buffer: null };
     nodes.push(n);
     return n;
   };
   const context = { currentTime: 0, sampleRate: 48000,
+    createPeriodicWave: vi.fn((_real: Float32Array, imag: Float32Array) => ({ imag })),
     createOscillator: () => node('oscillator'), createBufferSource: () => node('noise'),
     createGain: () => node('gain'), createBiquadFilter: () => node('filter'),
     createStereoPanner: () => node('pan'), createDelay: () => node('delay'),
@@ -94,6 +95,24 @@ describe('MusicPlayer arrangement and lifecycle', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('reuses the bowed string and pizzicato spectra and changes lead instrument between worlds', () => {
+    vi.useFakeTimers();
+    const { player, context, nodes } = audioMock();
+    const score = song({ melody: [72, ...Array(31).fill(0)] });
+    const leads = new Set();
+    for (const biome of ['grasslands', 'sky-clouds', 'castle-final', 'haunted-mansion']) {
+      const firstNode = nodes.length;
+      player.start(score, biome);
+      const oscillators = nodes.slice(firstNode).filter(node => node.kind === 'oscillator');
+      leads.add(oscillators[0].setPeriodicWave.mock.calls[0][0]);
+      expect(oscillators.slice(1, 4).every(node =>
+        node.setPeriodicWave.mock.calls[0][0] === oscillators[1].setPeriodicWave.mock.calls[0][0])).toBe(true);
+    }
+    expect(leads.size).toBe(4);
+    expect(context.createPeriodicWave).toHaveBeenCalledTimes(6);
+    player.stop();
+  });
+
   it('restarts with one scheduler and the new biome', () => {
     vi.useFakeTimers();
     const { player } = audioMock();
@@ -110,4 +129,25 @@ describe('MusicPlayer arrangement and lifecycle', () => {
     expect(first.some(value => Math.abs(value) > 0.5)).toBe(true);
     expect(first.every(value => value >= -1 && value <= 1)).toBe(true);
   });
+});
+
+it('fits two playful woodwind replies into a written rest and leaves sustained notes clear', () => {
+  const melody = Array(32).fill(0);
+  melody[0] = 72;
+  melody[16] = 69;
+  const durations = Array(32).fill(0);
+  durations[0] = 12;
+  durations[16] = 14;
+  const score = song({ melody, melodyDurations: durations });
+  expect([...arrangeWoodwindReplies(score)]).toEqual([[30, 72], [31, 76]]);
+  vi.useFakeTimers();
+  const { player } = audioMock();
+  player.start(score, 'water');
+  const tone = vi.spyOn(player as any, 'tone');
+  (player as any).scheduleStep(score, 30, 3.1);
+  expect(tone).toHaveBeenCalledWith(expect.anything(), 'flute', expect.closeTo(523.251, 2), 3.1,
+    expect.closeTo(0.082, 6), expect.anything());
+  player.stop();
+  durations[0] = durations[16] = 16;
+  expect(arrangeWoodwindReplies(score).size).toBe(0);
 });

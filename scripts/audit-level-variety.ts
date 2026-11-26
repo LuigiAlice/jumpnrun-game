@@ -64,7 +64,7 @@ const enemyGaps = levels.flatMap(level => {
 
 const report = {
   schemaVersion: 1,
-  source: 'ALL_LEVELS after biome polish, classic expansion and twelve main-route rewrites, before ensureSolvable',
+  source: 'ALL_LEVELS after biome polish, classic expansion and authored main-route rewrites, before ensureSolvable',
   limitations: [
     'Element presence does not measure player use, distinctiveness or quality.',
     'Widths do not measure play time; heights are world bounds, not path elevation.',

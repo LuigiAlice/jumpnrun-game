@@ -1,10 +1,10 @@
 import type Phaser from 'phaser';
 
-type Pose = 'idle' | 'walk1' | 'walk2' | 'jump';
+type Pose = 'idle' | 'walk1' | 'walk2' | 'jump' | 'fall';
 export const STORYBOOK_PLAYER_SIZES = {
-  player_idle: [30, 52], player_walk1: [30, 52], player_walk2: [30, 52], player_jump: [30, 52],
-  player_big_idle: [36, 52], player_big_walk1: [36, 52], player_big_walk2: [36, 52], player_big_jump: [36, 52],
-  player_fire_idle: [36, 52], player_fire_walk1: [36, 52], player_fire_walk2: [36, 52], player_fire_jump: [36, 52],
+  player_idle: [30, 52], player_walk1: [30, 52], player_walk2: [30, 52], player_jump: [30, 52], player_fall: [30, 52],
+  player_big_idle: [36, 52], player_big_walk1: [36, 52], player_big_walk2: [36, 52], player_big_jump: [36, 52], player_big_fall: [36, 52],
+  player_fire_idle: [36, 52], player_fire_walk1: [36, 52], player_fire_walk2: [36, 52], player_fire_jump: [36, 52], player_fire_fall: [36, 52],
   fireball: [16, 16],
 } as const;
 
@@ -32,8 +32,12 @@ export function createStorybookPlayer(scene: Phaser.Scene): void {
 
   const drawHero = (key: keyof typeof STORYBOOK_PLAYER_SIZES, big: boolean, fire: boolean, pose: Pose) => make(key, () => {
     const dx = big ? 3 : 0;
-    const headTop = big ? 3 : 14;
-    const torsoTop = big ? 25 : 35;
+    const running = pose === 'walk1' || pose === 'walk2';
+    const jumping = pose === 'jump';
+    const falling = pose === 'fall';
+    // On contact the runner dips into the stride. The passing step lifts the hat again.
+    const headTop = (big ? 3 : 14) + (pose === 'walk1' ? 3 : falling ? 2 : 0);
+    const torsoTop = (big ? 25 : 35) + (pose === 'walk1' ? 2 : 0);
     const hipY = big ? 40 : 43;
     const coat = fire ? 0xffefcf : 0xf16d70;
     const coatShade = fire ? 0xe4af89 : 0xc84c65;
@@ -42,14 +46,23 @@ export function createStorybookPlayer(scene: Phaser.Scene): void {
     const trouserShade = fire ? 0xcc735f : 0x338497;
     const trouserLight = fire ? 0xffc79a : 0x80d1cd;
     const stride = pose === 'walk1' ? -1 : pose === 'walk2' ? 1 : 0;
-    const jumping = pose === 'jump';
-    const rearFootX = dx + 11 + stride * 3;
-    const frontFootX = dx + 20 - stride * 3;
-    const rearFootY = jumping ? 45 : pose === 'walk1' ? 47 : 49;
-    const frontFootY = pose === 'walk2' ? 47 : 49;
+    const rearFootX = dx + (jumping ? 7 : 12 + stride * 5);
+    const frontFootX = dx + (jumping ? 22 : 18 - stride * 5);
+    const rearFootY = jumping ? 43 : pose === 'walk1' ? 46 : 49;
+    const frontFootY = pose === 'walk2' || falling ? 45 : 49;
+
+    // A split scarf flicks up behind the cap on the way down and trails the stride.
+    const scarfTipY = falling ? torsoTop - 12 : torsoTop + (running ? stride * 3 : 4);
+    const scarfTipX = dx + (running || falling ? 2.6 : 5);
+    const scarf = fire ? 0x71cfc0 : 0xffc052;
+    const scarfShadow = fire ? 0x389a97 : 0xd38843;
+    ellipse(scarfShadow, scarfTipX + 1.3, scarfTipY + 1.8, 5, 5);
+    ellipse(scarf, scarfTipX, scarfTipY, 4.7, 5.2);
+    ellipse(scarf, (scarfTipX + dx + 10) / 2, (scarfTipY + torsoTop) / 2,
+      6, Math.abs(scarfTipY - torsoTop) + 2);
 
     // Rear sleeve and a softly shaded mitten remain behind the round torso.
-    const rearHandY = jumping ? torsoTop + 1 : torsoTop + 7 - stride * 2;
+    const rearHandY = falling ? torsoTop - 1 : jumping ? torsoTop + 1 : torsoTop + 7 - stride * 3;
     ellipse(ink, dx + 6.5, rearHandY - 1, 8, 10);
     ellipse(coatShade, dx + 7, rearHandY - 2, 6, 7);
     ellipse(cream, dx + 5.5, rearHandY + 2, 6, 6);
@@ -90,18 +103,24 @@ export function createStorybookPlayer(scene: Phaser.Scene): void {
     ellipse(0xf2a884, dx + 6.5, headTop + 12.5, 3.2, 4.6);
     ellipse(hair, dx + 9, headTop + 7, 5, 9);
     ellipse(hair, dx + 8.4, headTop + 11, 3.5, 4.5);
+    const gazeY = falling ? 1.2 : jumping ? -1.2 : 0;
     // Far eye stays smaller, reinforcing the right-facing silhouette when flipX changes.
     ellipse(cream, dx + 15.4, headTop + 8.8, 4.8, 8.1);
-    ellipse(0x46657a, dx + 16.5, headTop + 9.4, 2.6, 5.5);
+    ellipse(0x46657a, dx + 16.5, headTop + 9.4 + gazeY, 2.6, 5.5);
     ellipse(cream, dx + 21.4, headTop + 8.8, 5.7, 8.8);
-    ellipse(0x35576e, dx + 22.8, headTop + 9.5, 3, 6);
-    ellipse(0xffffff, dx + 22.2, headTop + 7.7, 1.5, 2.3);
-    ellipse(0xffffff, dx + 16.1, headTop + 7.6, 1.1, 1.7);
+    ellipse(0x35576e, dx + 22.8, headTop + 9.5 + gazeY, 3, 6);
+    ellipse(0xffffff, dx + 22.2, headTop + 7.7 + gazeY, 1.5, 2.3);
+    ellipse(0xffffff, dx + 16.1, headTop + 7.6 + gazeY, 1.1, 1.7);
     ellipse(0xe49a79, dx + 25, headTop + 13, 8.5, 6.5);
     ellipse(skinLight, dx + 25, headTop + 12.2, 7.7, 5.4);
     ellipse(0xf38c86, dx + 18.7, headTop + 15.3, 5.5, 3.3, 0.55);
-    ellipse(0xac665c, dx + 19.8, headTop + 18, 5, 2.7);
-    ellipse(skinLight, dx + 19.3, headTop + 17, 5.5, 2.6);
+    if (jumping || falling) {
+      ellipse(0x91515a, dx + 20, headTop + 18, falling ? 3.8 : 6.6, 4.8);
+      ellipse(0xffa49a, dx + 20, headTop + 19.3, falling ? 2.2 : 4.2, 1.5);
+    } else {
+      ellipse(0xac665c, dx + 19.8, headTop + 18, 5, 2.7);
+      ellipse(skinLight, dx + 19.3, headTop + 17, 5.5, 2.6);
+    }
 
     // A soft baker-like cap and leaf-shaped badge make this our own tiny adventurer.
     ellipse(ink, dx + 13.5, headTop + 2.8, 25, 11.6);
@@ -114,7 +133,7 @@ export function createStorybookPlayer(scene: Phaser.Scene): void {
     ellipse(cream, dx + 16.6, headTop + 1.6, 4, 4.8);
     ellipse(trousers, dx + 16.8, headTop + 1.7, 1.6, 3);
 
-    const handY = jumping ? headTop + 2 : torsoTop + 7 + stride * 2;
+    const handY = jumping ? headTop + 2 : falling ? torsoTop : torsoTop + 7 + stride * 3;
     ellipse(ink, dx + 25.3, handY, 8.2, 9);
     ellipse(coat, dx + 24, handY + 2.5, 6.5, 7);
     ellipse(cream, dx + 26, handY - 0.8, 7, 6.4);
@@ -122,7 +141,7 @@ export function createStorybookPlayer(scene: Phaser.Scene): void {
     ellipse(0xe9cdbc, dx + 27, handY + 0.9, 3.7, 1.6, 0.55);
   });
 
-  for (const pose of ['idle', 'walk1', 'walk2', 'jump'] as const) {
+  for (const pose of ['idle', 'walk1', 'walk2', 'jump', 'fall'] as const) {
     drawHero(`player_${pose}`, false, false, pose);
     drawHero(`player_big_${pose}`, true, false, pose);
     drawHero(`player_fire_${pose}`, true, true, pose);

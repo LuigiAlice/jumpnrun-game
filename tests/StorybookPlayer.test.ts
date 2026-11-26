@@ -26,7 +26,7 @@ function bounds(shape: Shape): number[] {
 describe('Storybook adventurer art', () => {
   it('keeps all native player canvases stable across soft run and jump poses', () => {
     const { assets, graphics } = capture();
-    expect(assets.size).toBe(13);
+    expect(assets.size).toBe(16);
     for (const [key, size] of Object.entries(STORYBOOK_PLAYER_SIZES)) expect(assets.get(key)?.size, key).toEqual(size);
     for (const prefix of ['player', 'player_big', 'player_fire']) {
       const idle = assets.get(`${prefix}_idle`)!;
@@ -35,11 +35,27 @@ describe('Storybook adventurer art', () => {
       const jump = assets.get(`${prefix}_jump`)!;
       expect(run1.shapes).not.toEqual(run2.shapes);
       expect(jump.shapes).not.toEqual(idle.shapes);
-      for (const frame of [idle, run1, run2, jump]) {
+      for (const frame of [idle, run1, run2, jump, assets.get(`${prefix}_fall`)!]) {
         expect(Math.max(...frame.shapes.map(shape => bounds(shape)[3]))).toBeCloseTo(52, 6);
       }
     }
     expect(graphics.destroy).toHaveBeenCalledOnce();
+  });
+
+  it('reads as a low contact step, lifted passing step and a distinct downward gaze on descent', () => {
+    const { assets } = capture();
+    for (const prefix of ['player', 'player_big', 'player_fire']) {
+      const nearPupilY = (pose: string) => {
+        const frame = assets.get(`${prefix}_${pose}`)!;
+        return frame.shapes.find(shape => shape.color === 0x35576e)!.args[1];
+      };
+      expect(nearPupilY('walk1') - nearPupilY('walk2')).toBeGreaterThanOrEqual(3);
+      expect(nearPupilY('fall') - nearPupilY('jump')).toBeGreaterThan(4);
+      const scarfColor = prefix === 'player_fire' ? 0x389a97 : 0xd38843;
+      const jumpScarf = assets.get(`${prefix}_jump`)!.shapes.find(shape => shape.color === scarfColor)!;
+      const fallScarf = assets.get(`${prefix}_fall`)!.shapes.find(shape => shape.color === scarfColor)!;
+      expect(fallScarf.args[1]).toBeLessThan(jumpScarf.args[1] - 10);
+    }
   });
 
   it('draws rounded shaded silhouettes entirely inside each native canvas', () => {

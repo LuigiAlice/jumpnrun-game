@@ -743,3 +743,4 @@ export const HAUNTED_MANSION_LEVELS: LevelData[] = [
     };
   })(),
 ];
+

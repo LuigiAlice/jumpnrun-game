@@ -1,7 +1,12 @@
 import Phaser from 'phaser';
 import { constrainCameraX } from '../engine/CameraRules';
+import { BloomTrail } from '../engine/BloomTrail';
+import { playGoalFanfare } from '../audio/goalFanfare';
+import { playBloomNote } from '../audio/bloomChime';
 import { ClassicElements } from '../engine/ClassicElements';
+import { StageEvents } from '../engine/StageEvents';
 import { advanceBombFuse, BOMB_FUSE_MS, BOMB_BLAST_RADIUS, fireHitEffect, isInBombBlast, parakoopaOffset } from '../engine/ClassicEnemyRules';
+import { BellGarden } from '../rendering/BellGarden';
 import { TerrainTextures } from '../rendering/terrain';
 import { goalConditionsMet, goalRequirementHint, nextCampaignLevel } from '../engine/GoalRules';
 import { loadLevel, getLevelName, getLevelCount } from '../generator/LevelLoader';
@@ -40,8 +45,11 @@ const BIOME_PARTICLE_CONFIG: Record<string, { key: string; color: number; freque
 
 export class GameScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
+  private bellGarden?: BellGarden;
   private terrainTextures!: TerrainTextures;
   private classicElements?: ClassicElements;
+  private stageEvents?: StageEvents;
+  private bloomTrail?: BloomTrail;
   private platforms!: Phaser.Physics.Arcade.StaticGroup;
   private solidPlatforms!: Phaser.Physics.Arcade.StaticGroup;
   private movingPlatforms!: Phaser.Physics.Arcade.Group;
@@ -202,7 +210,14 @@ export class GameScene extends Phaser.Scene {
     this.setupWorld(level);
     this.createGroups();
     this.spawnEntities(level);
+    this.bellGarden = new BellGarden(this, level);
     this.setupPlayer(level);
+    this.stageEvents = new StageEvents(this, this.player, level, (type, height) => {
+      const texture = type === 'brick' || type === 'stone' ? 'ground_stone' :
+        type === 'castle' ? 'ground_castle' : type === 'ruins' || type === 'sandstone' ? 'ground_ruins' :
+          type === 'space' ? 'ground_space' : type === 'wood' || type === 'cave' ? 'ground_cave' : 'ground_stone';
+      return this.terrainTextures.surface(texture, height);
+    });
     this.spawnPhase9Entities(level);
     this.createUI();
     this.setupCollisions();
@@ -217,6 +232,15 @@ export class GameScene extends Phaser.Scene {
         this.playPowerUpSound();
       },
     });
+    if (level.bloomTrail) {
+      this.bloomTrail = new BloomTrail(this, this.player, level.bloomTrail, () => {
+        if (this.isDead || this.isTransitioning) return;
+        this.score += 500;
+        this.showScorePopup('+500', this.player.x, this.player.y - 40);
+      }, step => {
+        if (this.audioContext && this.audioMaster) playBloomNote(this.audioContext, this.audioMaster, step);
+      });
+    }
     this.updateCoinGate();
     this.setupTimer();
     
@@ -1488,7 +1512,7 @@ export class GameScene extends Phaser.Scene {
     const playerSpeed = Math.abs(body.velocity.x);
     const prefix = this.isPlayerFire ? 'player_fire' : this.isPlayerBig ? 'player_big' : 'player';
     if (!grounded || jump.jumped) {
-      this.player.setTexture(`${prefix}_jump`);
+      this.player.setTexture(`${prefix}_${body.velocity.y > 80 ? 'fall' : 'jump'}`);
       this.player.setScale(1, 1);
     } else if (playerSpeed > 20) {
       this.animTime += delta;
@@ -1599,6 +1623,7 @@ export class GameScene extends Phaser.Scene {
     // identical, so tuned feel is unchanged.
     this.moveAccum += delta;
     const mt = this.moveAccum;
+    this.bellGarden?.update(this.player.x, this.player.y, mt, delta);
     const coinTexture = `coin_spin${Math.floor(mt / 130) % 4 + 1}`;
     if (this.textures.exists(coinTexture)) this.coins.getChildren().forEach((coin: any) => coin.setTexture(coinTexture));
     this.powerUps.getChildren().forEach((item: any) => {
@@ -1896,6 +1921,7 @@ export class GameScene extends Phaser.Scene {
       }
     }
     
+    this.bloomTrail?.update(delta);
     this.classicElements?.update(delta);
 
     // Safety Threshold for death - player dies when falling out of level bounds
@@ -1926,7 +1952,13 @@ export class GameScene extends Phaser.Scene {
   };
 
   shutdown(): void {
+    this.bellGarden?.destroy();
+    this.bellGarden = undefined;
+    this.bloomTrail?.destroy();
+    this.bloomTrail = undefined;
     this.classicElements?.destroy();
+    this.stageEvents?.destroy();
+    this.stageEvents = undefined;
     this.classicElements = undefined;
     this.isMusicPlaying = false;
     this.musicPlayer?.stop();
@@ -2327,18 +2359,6 @@ export class GameScene extends Phaser.Scene {
 
   private playGoalSound() {
     if (!this.audioContext || !this.audioMaster) return;
-    const now = this.audioContext.currentTime;
-    [523, 659, 784, 1047, 784, 1047, 1319].forEach((freq, i) => {
-      const osc = this.audioContext!.createOscillator();
-      const gain = this.audioContext!.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now + i * 0.1);
-      gain.gain.setValueAtTime(0.07, now + i * 0.1);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 0.2);
-      osc.connect(gain);
-      gain.connect(this.audioMaster!);
-      osc.start(now + i * 0.1);
-      osc.stop(now + i * 0.1 + 0.22);
-    });
+    playGoalFanfare(this.audioContext, this.audioMaster, BIOME_MUSIC[this.currentLevelData?.biome ?? 'grasslands']);
   }
 }

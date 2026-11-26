@@ -639,3 +639,4 @@ export const SPACE_STAR_LEVELS: LevelData[] = [
     };
   })(),
 ];
+

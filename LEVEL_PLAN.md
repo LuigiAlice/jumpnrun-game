@@ -277,3 +277,22 @@ Die zwölf Level erlauben Rückwärtskamera (`cameraMode: 'bidirectional'`), dam
 ## Zielkontakt in Münztor-Leveln
 
 L1-5 behält `coinGoal: 25`. Die Fahne erkennt auch bei fehlenden Münzen Kontakt und erklärt die Sperre im HUD und direkt am Ziel. In Münztor-Leveln folgt die Kamera nach links, damit Münzen nachgeholt werden können. Nach erfüllten Bedingungen löst erneuter oder andauernder Kontakt den normalen sicheren Abschluss aus. Kein Geometrieumbau für diesen Fix.
+
+## Phase 14 — sechs weitere Hauptwege (umgesetzt)
+
+L9/33/68/70/86/87 ergänzen die erste Welle. Damit sind 18 von 90 Leveln vollständig umgebaut, 72 behalten ihre bisherigen Hauptwege.
+
+| Level | Hauptidee | Geometrie |
+|---|---|---|
+| L9 (2-3) | In der Pyramide hin, zurück und zur Sonnenterrasse | 3560×1500, innere Etagen und offene Treppenwells |
+| L33 (6-3) | Wurzelkammern und offene Lichtungen | 4480×1120, niedrige Gänge und getrennte Dachbelohnungen |
+| L68 (12-2) | Tempelhöfe unter Steinarkaden | 4800×1320, breite Innenhöfe und oberer Säulenweg |
+| L70 (12-4) | Versunkene Stufenpyramide | 4600×1740, 900 px Abstieg und konzentrierter Ausstieg |
+| L86 (15-2) | Zugbrücke oder Burggraben | 4680×1440, exponierter oberer und geschützter tiefer Weg |
+| L87 (15-3) | Kerkerkammern und Lichthöfe | 3780×1460, verbundene Räume und abschließender Rückweg |
+
+Dateien: `variety/interiors.ts`, `temples.ts`, `fortress.ts`. Neue Wege bleiben ohne Federn/Mover/Sonderaktionen lösbar; L9 behält eine optionale Feder für die Pilotverteilung und einen Panzerkäfer. Die gemeinsamen Rollout-/Kollisionsprüfungen und E2E-Spawns decken alle 18 Identitäten ab. Frühere harte Pins und Einführungen bleiben erhalten.
+
+## Phase 15 – Reaktive Welten
+
+Welt 1-1 enthält eine optionale Blütentreppe über dem bestehenden Bodenweg. Die Einzelentwürfe für alle 90 Level, die Reihenfolge der Umsetzung und die Freigabekriterien stehen im [Spielplan für lebendigere Welten](docs/WONDER_SPIELPLAN.md).

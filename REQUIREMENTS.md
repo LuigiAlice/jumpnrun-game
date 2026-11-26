@@ -132,6 +132,12 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 
 - **R-081** – Gesperrte Fahnen reagieren sichtbar auf Kontakt: fehlende Münzen bzw. Zeit/Boss werden im HUD, direkt am Ziel und mit gedrosseltem Kontakt-Popup angezeigt. Münztor-Level erlauben Rückwege per Kamera; L1-5 endet nach 25 Münzen beim Fahnenkontakt zuverlässig genau einmal.
 
+- **R-082** – Sechs weitere eigenständige Hauptwege in L9/33/68/70/86/87: Pyramidenetagen, Wurzelkammern, Tempelhöfe, tiefe Grabung, Zugbrücke/Burggraben und Kerkerhöfe. Insgesamt 18 Identitäten; ohne Pflicht-Sonderaktionen, freie Rückwärtskamera, kleine/große Körper kollisionsfrei, gültige Coins/QBs und as-authored Lösbarkeit. L9 bewahrt Pilot-Feder und Käferrolle.
+
+- **R-083** – Optionale Blütentreppe in Welt 1-1 mit aufeinanderfolgenden Landungen, vier Klangstufen und einmaliger Belohnung je Aktivierung.
+- **R-084** – Reaktive Glockenpflanzen in vier Biomen und unterscheidbare Aufstiegs- und Fallposen in allen drei Spielerformen.
+- **R-085** – Einmalige Kontakt-Auslöser bewegen echte optionale Plattformwege in L1–89. Die Bossarena L90 bleibt frei davon.
+
 ## Traceability
 
 Format: Eine Zeile pro Mapping (R-ID wird bei mehreren Tests wiederholt).
@@ -308,7 +314,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-078 | Gesperrte Ziele | tests/GoalFinish.test.ts | leaves a locked goal fully playable |
 | R-078 | Runtime-Zielkontakt | e2e/goal-finish.test.ts | crossing the goal freezes a falling runner |
 
-| R-079 | Zwölf vollständige Rewrites | tests/VarietyRollout.test.ts | loads twelve complete main-route identities |
+| R-079 | Zwölf vollständige Rewrites | tests/VarietyRollout.test.ts | loads eighteen complete main-route identities |
 | R-079 | Naturwege | tests/VarietyNature.test.ts | replaces six routes deterministically |
 | R-079 | Maschinenetagen | tests/VarietyChallenge.test.ts | folds the machine route |
 | R-079 | Wolkenturm | tests/VarietyVertical.test.ts | replaces the long cloud run |
@@ -322,3 +328,20 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-081 | Zielabschluss ab 25 Münzen | tests/GoalFinish.test.ts | finishes level 1-5 exactly |
 | R-081 | Rückweg zum Sammeln | tests/CameraRules.test.ts | lets coin-gate players return |
 | R-081 | Runtime-Fahnenkontakt | e2e/elements.test.ts | T5: coin gate locks goal |
+
+| R-082 | 18 aktive Identitäten | tests/VarietyRollout.test.ts | loads eighteen complete main-route identities |
+| R-082 | Kollisionsfreie Wege | tests/VarietyTraversal.test.ts | provides a sampled collision-clear |
+| R-082 | Runtime-Spawns | e2e/level-variety.test.ts | safe grounded spawn and camera bounds |
+
+| R-083 | Stufen und Belohnung | tests/BloomTrail.test.ts | unfolds one one-way flower per landing |
+| R-083 | Vierstufiges Kontaktmotiv | tests/BloomChime.test.ts | plays a rising phrase |
+| R-083 | Blütensprünge | e2e/bloom-trail.test.ts | climbs the three flowers |
+| R-084 | Reaktive Flora | tests/BellGarden.test.ts | opens rooted bells in sequence |
+| R-084 | Bewegungssilhouette | tests/StorybookPlayer.test.ts | reads as a low contact step |
+| R-085 | Stage-Event-Abdeckung | tests/StageEvents.test.ts | adds one optional contact action |
+| R-085 | Bossarena bleibt elementefrei | tests/StageEvents.test.ts | leaves the boss arena interaction list empty |
+
+| R-064 | Hörprobe der gewählten Welt | tests/TitleMusic.test.ts | previews the selected biome once |
+| R-065 | Orchestrale Klangfarben | tests/MusicPlayer.test.ts | reuses the bowed string and pizzicato spectra |
+
+| R-064 | Zielkadenz im Welttempo | tests/GoalFanfare.test.ts | lands together on a major chord |

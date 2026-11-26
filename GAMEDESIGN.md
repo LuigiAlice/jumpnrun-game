@@ -252,7 +252,7 @@ Spiny ist wegen seiner Stacheln nicht stompbar. Koopa: Stomp → eigener Panzer;
 
 - Spieler wird mitgetragen — ausschliesslich positionsbasiert (`setX`/`setY`); `body.velocity` wird dabei nie überschrieben (Bugfix „Figur klebt auf dem Mover", R-057)
 - Keine Gravity, immovable Body
-- In 78 Leveln vorhanden; die zwölf Hauptweg-Rewrites aus Phase 13 sind bewusst statisch und benötigen keinen Mover.
+- In 72 Leveln vorhanden; die 18 Hauptweg-Rewrites aus Phase 13/14 sind bewusst statisch und benötigen keinen Mover.
 
 ## Level-Struktur
 
@@ -345,11 +345,13 @@ Spiny ist wegen seiner Stacheln nicht stompbar. Koopa: Stomp → eigener Panzer;
 
 ## Audio
 
+Die Themen laufen je nach Welt mit 122 bis 178 BPM. In geeigneten Melodiepausen antwortet ein Holzbläser mit zwei kurzen Akkordtönen. An der Fahne endet jede Welt mit einer eigenen Durkadenz auf ihrem Grundton und in ihrem Tempo.
+
 - **15 eigenständige handkomponierte Biome-Songs** (`src/audio/biomeMusic.ts`), mit eingängigen Motiven, Antwortphrasen und Hook-Reprise in Takt 9; 16 Takte × 16 Steps. Keine Nintendo-Melodien.
 - **Tondauern**: `melodyDurations` erhält die komponierten Notenlängen in Steps; 0 im Melodie-Track bedeutet Pause oder Fortsetzung ohne neuen Anschlag. Längere Noten klingen tatsächlich aus.
 - **Arrangement pro Biom**: `arpEverySteps`, `percussionGain`, `leadGain`, `padGain`, `delaySend` steuern Dichte und Mischung. Die Melodie bleibt vorn, ruhige Biome haben weniger Schlagzeug und mehr Raum.
 - **Harmonie**: Bassfiguren berücksichtigen Dur/Moll; Akkordflächen wechseln einmal pro Takt, statt sich vierfach über Akkordwechsel zu überlagern.
-- **Klang**: weich gefilterter Lead, zurückhaltendes Arpeggio, warmer Bass und leichte Percussion; Delay folgt dem Songtempo.
+- Je nach Biom führen synthetische Flöte, Klarinette, Fagott oder Horn die Melodie. Ein gezupfter Bass und kurze Streicherarpeggien begleiten die gehaltenen Streicherakkorde. Im Titelmenü spielt die Auswahl einer Welt ihr Arrangement an.
 - **Scheduler**: `src/audio/musicPlayer.ts` — Lookahead-Scheduling (25ms-Poll, 0.12s Ahead) auf exakter `ctx.currentTime`-Timeline. Audio-Knoten werden bei Ende/Stop freigegeben; Percussion-Noise verwendet einen festen Seed.
 - **SFX** separat via GameScene playNote/playChord (Coin, Gate-Arpeggio, QB).
 - Start bei erstem User-Input (AudioContext-Resume), Stop bei Tod/Pause/Levelwechsel.
@@ -432,8 +434,14 @@ Die Grafik orientiert sich an der freundlichen, ausdrucksstarken Stimmung modern
 
 `storybookScenery.ts` erzeugt sieben Parallax-Ebenen je Biom (105 Texturen) mit individuellen Motiven, sanftem Himmelslicht und nahtlos wiederholten Rändern. Neun zentrale Dekotexturen erhalten passende runde Silhouetten. Menü, HUD und Ergebnisbildschirm verwenden helle, gerundete Karten und gut lesbare dunkle Schrift. Levelgeometrie, Kollisionsgrößen und direkte Steuerung bleiben unverändert. Es handelt sich um eine eigene prozedurale 2D-Bilderbuchoptik.
 
-## Levelvielfalt — zwölf neue Hauptwege
+## Levelvielfalt — 18 neue Hauptwege
 
-Referenzanalyse und Umsetzung: [docs/LEVEL_VARIETY_ANALYSIS.md](docs/LEVEL_VARIETY_ANALYSIS.md). L8/14/20/28/32/38/44/50/58/62/74/80 besitzen vollständig neue Geometrie: Schlucht, Becken/Galerien, Eisfelder, Turm, lange Verzweigungen, Dächer, Buchten, Maschinenetagen, Krater, Spuksäle, Felsbänder und Orbitinseln. Alle zwölf sind unter 5000 px breit; der Turm ist 2800 px hoch. Sie haben individuelle Abschnittslängen und Checkpoints statt gleicher Vollausstattung mit Movern/Federn/Stacheln.
+Referenzanalyse und Umsetzung: [docs/LEVEL_VARIETY_ANALYSIS.md](docs/LEVEL_VARIETY_ANALYSIS.md). L8/9/14/20/28/32/33/38/44/50/58/62/68/70/74/80/86/87 besitzen vollständig neue Geometrie: Schlucht, Becken/Galerien, Eisfelder, Turm, lange Verzweigungen, Dächer, Buchten, Maschinenetagen, Krater, Spuksäle, Felsbänder und Orbitinseln. Alle 18 sind unter 5000 px breit; der Turm ist 2800 px hoch. Sie haben individuelle Abschnittslängen und Checkpoints statt gleicher Vollausstattung mit Movern/Federn/Stacheln.
 
-Die Kamera folgt in diesen Leveln beiden Laufrichtungen; bestehende Level behalten ihre Vorwärtskamera. Die alte gleiche Abfolge von sechs Levelrollen je Biom ist kein weiteres Designziel. Direkte Steuerung, biomebewusste Lösbarkeit und verbindliche Pins bleiben erhalten. Die zwölf statischen Hauptwege benötigen keine Sonderaktionen. Zusätzliche Kollisionskurvenprüfungen berücksichtigen kleine und große Körper; echte Runtime-Playtests bleiben neben den vorbereiteten E2E-Fällen notwendig.
+Die Kamera folgt in diesen Leveln beiden Laufrichtungen; bestehende Level behalten ihre Vorwärtskamera. Die alte gleiche Abfolge von sechs Levelrollen je Biom ist kein weiteres Designziel. Direkte Steuerung, biomebewusste Lösbarkeit und verbindliche Pins bleiben erhalten. Die 18 Hauptwege benötigen keine Sonderaktionen. Zusätzliche Kollisionskurvenprüfungen berücksichtigen kleine und große Körper; echte Runtime-Playtests bleiben neben den vorbereiteten E2E-Fällen notwendig.
+
+Die zweite Welle ergänzt L9 als Pyramide mit inneren Rückwegen, L33 mit Wurzelkammern und Lichtungen, L68 mit Tempelhöfen und Steinarkaden, L70 mit einer tiefen Grabung und Stufenpyramide, L86 mit oberer Zugbrücke und tiefem Wartungsweg sowie L87 mit Kerkerkammern und Lichthöfen. Alle veralteten Objektkoordinaten werden vollständig ersetzt.
+
+## Reaktive Landschaft und Blütentreppe
+
+Die erste Wiese führt eine optionale Folge von drei begehbaren Blüten mit einem vierstufigen Klangmotiv ein. Eine Berührung der Knospe beginnt die Folge. Die dritte Blüte belohnt ihre erste Landung mit 500 Punkten. Kleine Glockenpflanzen reagieren in Wiese, Wald, Wasser und Strand auf die Nähe der Figur. Die Figuren in allen drei Formen zeigen eigene Aufstiegs- und Fallposen. Die Entwürfe für alle 90 Level und ihre Abnahmekriterien stehen im [Spielplan für lebendigere Welten](docs/WONDER_SPIELPLAN.md).

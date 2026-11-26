@@ -1,5 +1,5 @@
 // Level creation helpers - separated to avoid circular imports
-import type { PlatformType, EnemyType, QuestionBlockContent, DecorationType, Platform, Goal, MovingPlatform, LevelData } from './index';
+import type { PlatformType, EnemyType, QuestionBlockContent, DecorationType, Platform, Goal, MovingPlatform, LevelData, StageEvent } from './index';
 import { Physics } from '../../engine/Physics';
 import { getBiomeGravity } from '../../config';
 
@@ -13,6 +13,26 @@ export const createGoal = (x: number, y: number, points: number): Goal => ({ x, 
 export const createMovingPlat = (x: number, y: number, w: number, h: number, type: PlatformType, moveType: 'horizontal' | 'vertical' | 'circular', range: number, speed: number): MovingPlatform => ({ x, y, w, h, type, moveType, range, speed });
 export const createSpring = (x: number, y: number) => ({ x, y });
 export const createSpike = (x: number, y: number) => ({ x, y });
+
+/** Adds one optional, contact-triggered platform interaction at a stable ledge. */
+export function createStageEvent(level: LevelData, nearX: number, action: StageEvent['action'], distance = 120): StageEvent | undefined {
+  const support = level.platforms
+    .filter(platform => !['lava', 'pipe', 'pipe_top'].includes(platform.type) && platform.w >= 120)
+    .sort((a, b) => {
+      const gap = (platform: Platform) => Math.max(0, Math.abs(platform.x - nearX) - platform.w / 2);
+      return gap(a) - gap(b);
+    })[0];
+  if (!support) return undefined;
+  nearX = Math.min(support.x + support.w / 2 - 35, Math.max(support.x - support.w / 2 + 35, nearX));
+  const top = support.y - support.h / 2;
+  const targetX = Math.min(level.width - 90, nearX + 155);
+  return {
+    trigger: { x: nearX - 26, y: top - 74, w: 52, h: 74 },
+    targets: [{ x: targetX, y: top - 145, w: 112, h: 24, type: 'platform_medium' }],
+    action,
+    distance,
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Phase 9: diverse level building blocks

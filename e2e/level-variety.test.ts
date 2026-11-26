@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const REWRITTEN_LEVELS = [8, 14, 20, 28, 32, 38, 44, 50, 58, 62, 74, 80];
+const REWRITTEN_LEVELS = [8, 9, 14, 20, 28, 32, 33, 38, 44, 50, 58, 62, 68, 70, 74, 80, 86, 87];
 
 async function startLevel(page: Page, id: number) {
   await page.goto('http://localhost:5173');

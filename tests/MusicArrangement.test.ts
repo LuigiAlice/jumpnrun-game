@@ -50,6 +50,14 @@ describe('Melodic biome arrangements', () => {
     }
   });
 
+  it('sets up the returning hook with a two-hit pickup and a bright castle cadence', () => {
+    for (const [, song] of entries) {
+      for (const bar of [7, 15]) expect(song.drums.slice(bar * 16 + 14, bar * 16 + 16)).toEqual([2, 2]);
+    }
+    expect(BIOME_MUSIC.forest.chords[0].type).toBe('major');
+    expect(BIOME_MUSIC['castle-final'].chords[14]).toEqual({ root: 48, type: 'major' });
+  });
+
   it('keeps calm biomes gentler than chase and finale biomes', () => {
     for (const calm of ['water', 'ice-snow', 'space-star'] as const) {
       for (const energetic of ['factory', 'volcano-lava', 'castle-final'] as const) {

@@ -98,6 +98,10 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
 
     return {
       id: 1, name: 'Wiesenweg und erste Sprünge', width: 6400, height: 800, biome: 'grasslands',
+      bloomTrail: {
+        bud: { x: 4520, y: 503 },
+        flowers: [{ x: 4650, y: 435 }, { x: 4805, y: 330 }, { x: 4970, y: 230 }],
+      },
       platforms: landscape(platforms),
       movingPlatforms: [
         createMovingPlat(5200, 380, 110, 24, 'platform_easy', 'vertical', 100, 18),

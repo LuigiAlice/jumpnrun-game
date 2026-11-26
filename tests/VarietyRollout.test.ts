@@ -2,17 +2,20 @@ import { expect, it } from 'vitest';
 import { ALL_LEVELS } from '../src/data/levels';
 import { applyLevelIdentity, LEVEL_IDENTITIES } from '../src/data/levels/variety';
 
-it('loads twelve complete main-route identities while leaving the other seventy-eight levels untouched', () => {
+it('loads eighteen complete main-route identities while leaving the other seventy-two levels untouched', () => {
   const rewritten = ALL_LEVELS.filter(level => LEVEL_IDENTITIES[level.id]);
-  expect(rewritten.map(level => level.id)).toEqual([8, 14, 20, 28, 32, 38, 44, 50, 58, 62, 74, 80]);
-  expect(new Set(Object.values(LEVEL_IDENTITIES).map(identity => identity.shape)).size).toBe(12);
+  expect(rewritten.map(level => level.id)).toEqual([8, 9, 14, 20, 28, 32, 33, 38, 44, 50, 58, 62, 68, 70, 74, 80, 86, 87]);
+  expect(new Set(Object.values(LEVEL_IDENTITIES).map(identity => identity.shape)).size).toBe(18);
   for (const level of ALL_LEVELS) {
     if (!LEVEL_IDENTITIES[level.id]) {
       expect(applyLevelIdentity(level)).toBe(level);
       continue;
     }
     expect(level.cameraMode).toBe('bidirectional');
-    expect(applyLevelIdentity(level)).toEqual(level);
+    const { stageEvents: _stageEvents, ...levelBeforeStageEvents } = level;
+    const reapplied = applyLevelIdentity(level);
+    const { stageEvents: _reappliedStageEvents, ...reappliedIdentity } = reapplied;
+    expect(reappliedIdentity).toEqual(levelBeforeStageEvents);
     expect(level.width).toBeLessThan(5000);
     expect(level.movingPlatforms ?? []).toHaveLength(0);
     for (const cp of level.checkpoints ?? []) {

@@ -89,12 +89,25 @@ export interface PipeWarp {
 /** Optional climbable vine: y is the foot resting on a platform. */
 export interface Vine { x: number; y: number; height: number }
 export interface FireBar { x: number; y: number; length: number; angularSpeed?: number; phase?: number }
+export interface BloomTrailData {
+    bud: { x: number; y: number };
+    /** Flower centres in traversal order; y is the one-way landing surface. */
+    flowers: { x: number; y: number }[];
+}
 export interface RedCoinChallenge {
     x: number;
     y: number;
     coins: { x: number; y: number }[];
     durationMs?: number;
     reward?: 'oneup' | 'score';
+}
+
+/** A contact-triggered stage change that moves new, collidable platforms into place. */
+export interface StageEvent {
+    trigger: Rect;
+    targets: { x: number; y: number; w: number; h: number; type: PlatformType }[];
+    action: 'raise' | 'shift' | 'drop';
+    distance: number;
 }
 
 export interface LevelData {
@@ -105,6 +118,7 @@ export interface LevelData {
     biome: Biome;
     /** Room/tower routes may turn back; classic levels retain forward-only framing. */
     cameraMode?: 'bidirectional';
+    bloomTrail?: BloomTrailData;
     platforms: Platform[];
     movingPlatforms?: MovingPlatform[];
     coins: { x: number; y: number }[];
@@ -141,6 +155,8 @@ export interface LevelData {
     fireBars?: FireBar[];
     /** Touch a ring to reveal a timed set of red coins; never gates the goal. */
     redCoinChallenges?: RedCoinChallenge[];
+    /** Optional one-shot stage interactions. Targets are bonus route platforms. */
+    stageEvents?: StageEvent[];
     timeBonus: number;
 }
 
@@ -164,6 +180,7 @@ import { Physics } from '../../engine/Physics';
 import { getBiomeGravity } from '../../config';
 import { expandClassicLevel } from './classicExpansion';
 import { applyLevelIdentity } from './variety';
+import { addWonderStageEvent } from './wonderStageEvents';
 
 export const ALL_LEVELS = [
     ...GRASSLANDS_LEVELS,
@@ -181,7 +198,7 @@ export const ALL_LEVELS = [
     ...CANYON_BASE_LEVELS,
     ...SPACE_STAR_LEVELS,
     ...CASTLE_FINAL_LEVELS,
-].map(expandClassicLevel).map(applyLevelIdentity);
+].map(expandClassicLevel).map(applyLevelIdentity).map(addWonderStageEvent);
 
 const NON_SOLID = new Set(['lava', 'pipe']);
 

@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
-import { getLevelCount } from '../data/levels/index';
+import { MusicPlayer } from '../audio/musicPlayer';
+import { BIOME_MUSIC } from '../audio/biomeMusic';
+import { getLevelCount, type Biome } from '../data/levels/index';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config';
 import { startGameFromTitle } from '../sceneNav';
 
@@ -18,8 +20,8 @@ interface LevelButton {
 
 export class TitleScene extends Phaser.Scene {
     private audioContext?: AudioContext;
-    private isMusicPlaying: boolean = false;
-    private titleMusicInterval?: any;
+    private musicPlayer?: MusicPlayer;
+    private musicGain?: GainNode;
     
     private biomeButtons: BiomeButton[] = [];
     private levelButtons: LevelButton[] = [];
@@ -36,7 +38,7 @@ export class TitleScene extends Phaser.Scene {
         'Spukschloss', 'Moostempel', 'Wolkenkluft', 'Sternenreich', 'Königsburg',
     ];
     
-    private readonly BIOME_NAMES = [
+    private readonly BIOME_NAMES: Biome[] = [
         'grasslands', 'desert', 'water', 'ice-snow', 'sky-clouds',
         'forest', 'village', 'beach-island', 'factory', 'volcano-lava',
         'haunted-mansion', 'ruins', 'canyon-base', 'space-star', 'castle-final'
@@ -59,6 +61,7 @@ export class TitleScene extends Phaser.Scene {
     }
 
     create() {
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.stopMusic, this);
         const centerX = GAME_WIDTH / 2;
 
         // Reset arrays — bei Scene-Restart (z.B. ESC→Titel) sind sonst alte,
@@ -340,67 +343,34 @@ export class TitleScene extends Phaser.Scene {
     }
     
     private startMusic() {
-        if (this.isMusicPlaying) return;
-        this.isMusicPlaying = true;
-        
+        const biome = this.BIOME_NAMES[this.selectedBiome];
         try {
-            this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-            
-            const notes = [
-                392, 0, 392, 0, 523, 0, 392, 0, 440, 0, 440, 0,
-                392, 0, 392, 0, 523, 0, 392, 0, 440, 0, 440, 0,
-                349, 0, 349, 0, 392, 0, 349, 0, 330, 0, 330, 0,
-                294, 0, 294, 0, 330, 0, 294, 0, 262, 0, 262, 0
-            ];
-            
-            const bass = [
-                196, 0, 196, 0, 196, 0, 196, 0, 220, 0, 220, 0,
-                196, 0, 196, 0, 196, 0, 196, 0, 220, 0, 220, 0,
-                175, 0, 175, 0, 175, 0, 175, 0, 196, 0, 196, 0,
-                147, 0, 147, 0, 147, 0, 147, 0, 165, 0, 165, 0
-            ];
-            
-            let step = 0;
-            this.titleMusicInterval = setInterval(() => {
-                if (!this.audioContext || !this.isMusicPlaying) return;
-                
-                if (notes[step] > 0) {
-                    this.playNote(notes[step], 'triangle', 0.06, 0.12);
-                }
-                if (bass[step] > 0) {
-                    this.playNote(bass[step], 'square', 0.03, 0.2);
-                }
-                
-                step = (step + 1) % notes.length;
-            }, 180);
-            
-        } catch (e) {
-            console.log('Audio not available:', e);
+            if (!this.audioContext) {
+                const AudioCtor = window.AudioContext || (window as any).webkitAudioContext;
+                const context: AudioContext = new AudioCtor();
+                this.audioContext = context;
+                this.musicGain = context.createGain();
+                this.musicGain.gain.value = 0.44;
+                this.musicGain.connect(context.destination);
+                this.musicPlayer = new MusicPlayer(context, this.musicGain);
+            }
+            if (this.audioContext.state === 'suspended') {
+                void this.audioContext.resume().catch(() => {});
+            }
+            if (this.musicPlayer?.getBiome() !== biome) {
+                this.musicPlayer?.start(BIOME_MUSIC[biome], biome);
+            }
+        } catch {
+            this.stopMusic();
         }
-    }
-    
-    private playNote(freq: number, type: OscillatorType, volume: number, duration: number) {
-        if (!this.audioContext) return;
-        const osc = this.audioContext.createOscillator();
-        const gain = this.audioContext.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, this.audioContext.currentTime);
-        gain.gain.setValueAtTime(volume, this.audioContext.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, this.audioContext.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(this.audioContext.destination);
-        osc.start();
-        osc.stop(this.audioContext.currentTime + duration);
     }
 
     private stopMusic() {
-        this.isMusicPlaying = false;
-        if (this.titleMusicInterval) {
-            clearInterval(this.titleMusicInterval);
-        }
-    }
-
-    shutdown() {
-        this.stopMusic();
+        this.musicPlayer?.stop();
+        this.musicGain?.disconnect();
+        void this.audioContext?.close().catch(() => {});
+        this.musicPlayer = undefined;
+        this.musicGain = undefined;
+        this.audioContext = undefined;
     }
 }
