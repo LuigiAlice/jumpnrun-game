@@ -6,7 +6,7 @@ Traceability-Tabelle am Ende dieses Dokuments. Der Test
 durch mindestens einen real existierenden Test (Vitest oder Playwright)
 gedeckt ist. Zeilen mit `—` sind dokumentierte Lücken (documented gaps).
 
-Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGENTS.md](AGENTS.md)
+Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGENTS.md](../AGENTS.md)
 
 ---
 
@@ -128,15 +128,19 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-078** – Sicherer Zielabschluss: Nach erfolgreichem Zielkontakt bleibt die Figur bis zum Levelwechsel an ihrer erreichten Position; kein Herunterfallen oder Weiterlaufen. Timer pausiert, Abschlussbelohnung nur einmal, nach 2000 ms normaler Levelwechsel. Gesperrte Ziele bleiben spielbar.
 
 - **R-079** – Zwölf eigenständige Hauptwege in L8/14/20/28/32/38/44/50/58/62/74/80: Schluchten, Galerien, Eisfelder, Turm, lange Verzweigungen, Dächer, Buchten, Maschinenetagen, Krater, Geistersäle, Felsbänder und Orbitinseln. Jeweils kompakt, ohne Pflicht-Sonderaktionen, alle Ziele und Bonusplattformen as-authored erreichbar. Keine Mover-/Feder-/Stachel-Vollausstattung dieser Rewrites; harte Pins bleiben erhalten.
-- **R-080** – Die Kamera folgt in den zwölf umgebauten Leveln auch nach links; bestehende Level behalten ihre bisherige Vorwärtskamera. Vertikale Weltgrenzen und sichere Zielabschlüsse bleiben gültig.
+- **R-080** – Die Kamera folgt auf umgebauten Wegen und bei optionalen Rückwegen auch nach links. Vertikale Weltgrenzen und sichere Zielabschlüsse bleiben gültig.
 
 - **R-081** – Gesperrte Fahnen reagieren sichtbar auf Kontakt: fehlende Münzen bzw. Zeit/Boss werden im HUD, direkt am Ziel und mit gedrosseltem Kontakt-Popup angezeigt. Münztor-Level erlauben Rückwege per Kamera; L1-5 endet nach 25 Münzen beim Fahnenkontakt zuverlässig genau einmal.
 
 - **R-082** – Sechs weitere eigenständige Hauptwege in L9/33/68/70/86/87: Pyramidenetagen, Wurzelkammern, Tempelhöfe, tiefe Grabung, Zugbrücke/Burggraben und Kerkerhöfe. Insgesamt 18 Identitäten; ohne Pflicht-Sonderaktionen, freie Rückwärtskamera, kleine/große Körper kollisionsfrei, gültige Coins/QBs und as-authored Lösbarkeit. L9 bewahrt Pilot-Feder und Käferrolle.
 
 - **R-083** – Optionale Blütentreppe in Welt 1-1 mit aufeinanderfolgenden Landungen, vier Klangstufen und einmaliger Belohnung je Aktivierung.
-- **R-084** – Reaktive Glockenpflanzen in vier Biomen und unterscheidbare Aufstiegs- und Fallposen in allen drei Spielerformen.
-- **R-085** – Einmalige Kontakt-Auslöser bewegen echte optionale Plattformwege in L1–89. Die Bossarena L90 bleibt frei davon.
+- **R-084** – Reaktive Kulissen in allen 15 Biomen und unterscheidbare Aufstiegs- und Fallposen in allen drei Spielerformen.
+- **R-085** – Einmalige Kontakt-Auslöser bewegen echte optionale Plattformwege auf optionalen Routen. Die Bossarena L90 bleibt frei von diesen Kontakt-Auslösern.
+
+- **R-086** – Individuelle Spielszenen reagieren auf den Standort, tatsächliche Landungen und Treffer. Die Route durch Kronenweg, Kolbenhalle, Buchten und Bossarena erhält sichtbare Hinweise auf den nächsten Schritt.
+
+- **R-087** – Haupt- und Bonusfahnen sind erreichbar. In jedem Level führt vom Start und von jedem Checkpoint ein Weg zur Hauptfahne über dauerhaft tragende Flächen. Nach jedem Checkpoint startet auch die große Figur außerhalb der Geometrie. Optionale Plattformrouten erlauben Hin- und Rückweg.
 
 ## Traceability
 
@@ -336,7 +340,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-083 | Stufen und Belohnung | tests/BloomTrail.test.ts | unfolds one one-way flower per landing |
 | R-083 | Vierstufiges Kontaktmotiv | tests/BloomChime.test.ts | plays a rising phrase |
 | R-083 | Blütensprünge | e2e/bloom-trail.test.ts | climbs the three flowers |
-| R-084 | Reaktive Flora | tests/BellGarden.test.ts | opens rooted bells in sequence |
+| R-084 | Reaktive Flora | tests/BellGarden.test.ts | reacts in all ninety levels |
 | R-084 | Bewegungssilhouette | tests/StorybookPlayer.test.ts | reads as a low contact step |
 | R-085 | Stage-Event-Abdeckung | tests/StageEvents.test.ts | adds one optional contact action |
 | R-085 | Bossarena bleibt elementefrei | tests/StageEvents.test.ts | leaves the boss arena interaction list empty |
@@ -345,3 +349,24 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-065 | Orchestrale Klangfarben | tests/MusicPlayer.test.ts | reuses the bowed string and pizzicato spectra |
 
 | R-064 | Zielkadenz im Welttempo | tests/GoalFanfare.test.ts | lands together on a major chord |
+
+| R-086 | Apfel im Obstgarten | tests/OrchardApple.test.ts | rolls over the second hill |
+| R-086 | Kronenweg | tests/CanopyFork.test.ts | opens the canopy at the upper fork |
+| R-086 | Wolkensprung und Rückweg | tests/EarlyScenes.test.ts | shows a walk-speed jump arc from cloud contact and allows recovery from below |
+| R-086 | Maschinenhalle | tests/PistonHall.test.ts | staggers the three visual cues |
+| R-086 | Muschelspur | tests/MiddleWorldScenes.test.ts | reveals and rewards the optional shell trail |
+| R-086 | Wappen in der Bossarena | tests/LateWonderScenes.test.ts | sheds one crest piece per hit |
+
+| R-087 | Bonusfahnen und Weiterweg nach Checkpoints | tests/StrictPhysicsAudit.test.ts | reaches bonus flags and can still finish from every checkpoint |
+| R-087 | Freier Respawn | tests/StrictPhysicsAudit.test.ts | spawns big players clear of terrain |
+| R-087 | Sichtbare Rückwege | tests/CameraRules.test.ts | keeps return routes visible |
+| R-087 | Kontaktplattformen in beiden Richtungen | tests/WonderStageEvents.test.ts | offers collision-clear normal-speed jumps |
+| R-087 | Individuelle Nebenrouten | tests/WonderDetours.test.ts | finds walk-speed jumps into and back out |
+| R-087 | Ausstieg aus beiden Buchten | tests/WonderDetours.test.ts | lets both body sizes collect the shell trail |
+| R-061 | Bodenkontakt beim Mitfahren | tests/MoverSupport.test.ts | uses the actual feet and the platform footprint before it moves |
+| R-087 | Feste Route in 9-3 | tests/PipeworksRoute.test.ts | crosses the Pipeworks without timing the lifts |
+| R-087 | Auffangweg in 9-3 | tests/PipeworksRoute.test.ts | recovers a missed Pipeworks ascent |
+
+| R-087 | Dauerhaft tragende Hauptrouten ab Start und Checkpoint | tests/StrictPhysicsAudit.test.ts | connects every start to the main flag on permanent terrain |
+| R-087 | Sprungfolge am ersten Lavasee in 10-2 | tests/LavaCrossing.test.ts | crosses the first Magmasprünge lake |
+| R-087 | Abgetastete Sprungbahnen für beide Körpergrößen | tests/VarietyTraversal.test.ts | has collision-clear fixed fallback routes for both player sizes |

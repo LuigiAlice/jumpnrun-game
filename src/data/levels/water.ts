@@ -545,7 +545,7 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
     ],
     checkpoints: [
       createCheckpoint(2000, 560),
-      createCheckpoint(4300, 640),
+      createCheckpoint(4200, 640),
       createCheckpoint(6500, 660),
       createCheckpoint(9900, 220),
       createCheckpoint(11200, 220),

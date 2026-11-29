@@ -258,11 +258,15 @@ const VILLAGE_AUTHORED_LEVELS: LevelData[] = [
     platforms.push(createPlat(4800, 640, 400, 40, 'stone'));
     platforms.push(createPlat(5500, 880, 400, 40, 'stone'));
     platforms.push(createPlat(5150, 760, 150, 24, 'platform_easy'));
+    // Service ledges give the channel an exit when the lift is elsewhere.
+    platforms.push(createPlat(5810, 811, 120, 24, 'platform_easy'));
+    platforms.push(createPlat(6020, 717, 120, 24, 'platform_medium'));
     platforms.push(createPlat(6250, 640, 220, 24, 'wood'));
     platforms.push(createPlat(6650, 880, 300, 40, 'stone'));
     // Bonus-Balkon: Tür + Decke, Hauptweg bleibt die Kanalsohle
     platforms.push(createPlat(6800, 760, 240, 24, 'wood'));
     platforms.push(createPlat(6800, 632, 200, 24, 'wood'));
+    platforms.push(createPlat(6900, 880, 200, 40, 'stone'));
     platforms.push(createPlat(7250, 860, 500, 40, 'stone'));
     platforms.push(...staircase(7550, 840, 3, 80, 140, 40, 'stone'));
     platforms.push(createPlat(8400, 580, 700, 40, 'stone'));
@@ -354,11 +358,13 @@ const VILLAGE_AUTHORED_LEVELS: LevelData[] = [
     platforms.push(...staircase(900, 900, 2, 100, 140, 40, 'wood'));
     platforms.push(...zigzagClimb(1500, 900, 4, 100, 120, 140, 'stone'));
     platforms.push(createPlat(1750, 480, 300, 40, 'wood'));
+    platforms.push(createPlat(2075, 554, 130, 24, 'platform_medium'));
     platforms.push(createPlat(2400, 460, 300, 40, 'wood'));
     platforms.push(createPlat(2850, 700, 500, 40, 'stone'));
     platforms.push(...staircase(3200, 680, 3, 80, 140, 40, 'stone'));
     platforms.push(...zigzagClimb(4000, 680, 4, 90, 120, 130, 'stone'));
     platforms.push(createPlat(4150, 300, 280, 40, 'wood'));
+    platforms.push(createPlat(4520, 475, 142, 24, 'platform_medium'));
     platforms.push(createPlat(4800, 360, 200, 24, 'platform_medium'));
     platforms.push(createPlat(5100, 340, 180, 24, 'wood'));
     platforms.push(createPlat(5400, 380, 180, 24, 'platform_easy'));
@@ -464,6 +470,7 @@ const VILLAGE_AUTHORED_LEVELS: LevelData[] = [
       { dx: 800, dy: 40, w: 350, h: 40, type: 'stone' },
     ]));
     platforms.push(...twoTierSection(2550, 740, 900, 'stone', 'wood'));
+    platforms.push(createPlat(3690, 790, 170, 24, 'platform_easy'));
     platforms.push(createPlat(4150, 720, 500, 40, 'stone'));
     platforms.push(...pitFloor(4450, 700, 400, 160, 'stone'));
     platforms.push(createPlat(5050, 720, 400, 40, 'stone'));
@@ -576,12 +583,17 @@ const VILLAGE_AUTHORED_LEVELS: LevelData[] = [
     platforms.push(createPlat(500, 840, 700, 40, 'stone'));
     platforms.push(createPlat(1050, 740, 200, 24, 'wood'));
     platforms.push(createPlat(1400, 660, 180, 24, 'wood'));
+    platforms.push(createPlat(1765, 675, 180, 24, 'platform_medium'));
     platforms.push(createPlat(2150, 600, 220, 24, 'wood'));
     platforms.push(createPlat(2550, 760, 400, 40, 'stone'));
     platforms.push(...twoTierSection(2950, 740, 1000, 'stone', 'wood'));
+    platforms.push(createPlat(3940, 662, 110, 24, 'platform_easy'));
+    platforms.push(createPlat(3980, 592, 110, 24, 'platform_medium'));
     platforms.push(createPlat(4150, 520, 180, 24, 'wood'));
     platforms.push(createPlat(4500, 460, 160, 24, 'wood'));
+    platforms.push(createPlat(4850, 558, 160, 24, 'platform_easy'));
     platforms.push(createPlat(5200, 420, 200, 24, 'wood'));
+    platforms.push(createPlat(5420, 518, 140, 24, 'platform_medium'));
     platforms.push(createPlat(5700, 400, 160, 24, 'wood'));
     platforms.push(createPlat(5950, 440, 180, 24, 'wood'));
     // Bröckelnde Abkürzung (sichere Solid-Route führt unten weiter)
@@ -596,6 +608,8 @@ const VILLAGE_AUTHORED_LEVELS: LevelData[] = [
     platforms.push(createPlat(8600, 560, 160, 24, 'wood'));
     platforms.push(createPlat(8900, 640, 160, 24, 'wood'));
     platforms.push(createPlat(9100, 660, 120, 24, 'platform_easy'));
+    platforms.push(createPlat(9360, 600, 130, 24, 'platform_medium'));
+    platforms.push(createPlat(9525, 535, 100, 24, 'platform_easy'));
     platforms.push(createPlat(9700, 480, 200, 24, 'wood'));
     platforms.push(createPlat(10000, 440, 180, 24, 'wood'));
     platforms.push(createPlat(10300, 480, 180, 24, 'wood'));

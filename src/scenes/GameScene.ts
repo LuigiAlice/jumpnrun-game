@@ -1,9 +1,17 @@
 import Phaser from 'phaser';
+import { standsOnMovingPlatform } from '../engine/MoverSupport';
 import { constrainCameraX } from '../engine/CameraRules';
 import { BloomTrail } from '../engine/BloomTrail';
 import { playGoalFanfare } from '../audio/goalFanfare';
 import { playBloomNote } from '../audio/bloomChime';
 import { ClassicElements } from '../engine/ClassicElements';
+import { EARLY_SCENE_IDS } from '../data/levels/earlyScenes';
+import { EarlyScenes } from '../engine/EarlyScenes';
+import { MiddleWorldScenes } from '../engine/MiddleWorldScenes';
+import { LateWonderScenes } from '../engine/LateWonderScenes';
+import { CanopyFork } from '../engine/CanopyFork';
+import { PistonHall } from '../engine/PistonHall';
+import { OrchardApple } from '../engine/OrchardApple';
 import { StageEvents } from '../engine/StageEvents';
 import { advanceBombFuse, BOMB_FUSE_MS, BOMB_BLAST_RADIUS, fireHitEffect, isInBombBlast, parakoopaOffset } from '../engine/ClassicEnemyRules';
 import { BellGarden } from '../rendering/BellGarden';
@@ -43,12 +51,25 @@ const BIOME_PARTICLE_CONFIG: Record<string, { key: string; color: number; freque
   'haunted-mansion': { key: 'particle', color: 0x9966cc, frequency: 500, lifespan: 2000 },
 };
 
+const STAGE_SURFACES: Record<string, string> = {
+  grass: 'ground_grass', brick: 'brick', castle: 'ground_castle', wood: 'ground_cave',
+  cave: 'ground_cave', metal: 'ground_metal', sand: 'ground_sand', snow: 'ground_snow',
+  ice: 'ground_ice', space: 'ground_space', sandstone: 'ground_ruins', ruins: 'ground_ruins',
+  cloud: 'cloud_block', water: 'ground_water',
+};
+
 export class GameScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
   private bellGarden?: BellGarden;
   private terrainTextures!: TerrainTextures;
   private classicElements?: ClassicElements;
   private stageEvents?: StageEvents;
+  private orchardApple?: OrchardApple;
+  private earlyScenes?: EarlyScenes;
+  private middleWorldScenes?: MiddleWorldScenes;
+  private lateWonderScenes?: ReturnType<typeof LateWonderScenes.create>;
+  private canopyFork?: CanopyFork;
+  private pistonHall?: PistonHall;
   private bloomTrail?: BloomTrail;
   private platforms!: Phaser.Physics.Arcade.StaticGroup;
   private solidPlatforms!: Phaser.Physics.Arcade.StaticGroup;
@@ -212,11 +233,28 @@ export class GameScene extends Phaser.Scene {
     this.spawnEntities(level);
     this.bellGarden = new BellGarden(this, level);
     this.setupPlayer(level);
+    if (level.id === 2) this.orchardApple = new OrchardApple(this, this.player);
+    if (level.id === 32) this.canopyFork = new CanopyFork(this, this.player);
+    const playSceneNote = (step: number) => {
+      if (this.audioContext && this.audioMaster) playBloomNote(this.audioContext, this.audioMaster, step);
+    };
+    if (level.id === 50) this.pistonHall = new PistonHall(this, this.player, playSceneNote);
+    if (EARLY_SCENE_IDS.has(level.id)) this.earlyScenes = new EarlyScenes(this, this.player, level, this.coins, playSceneNote);
+    if ([38, 44, 55, 58].includes(level.id)) {
+      this.middleWorldScenes = new MiddleWorldScenes(this, this.player, level.id, playSceneNote, () => {
+        this.score += 500;
+        this.showScorePopup('+500', this.player.x, this.player.y - 40);
+      });
+    }
+    this.lateWonderScenes = LateWonderScenes.create(this, level, this.player, this.enemies);
     this.stageEvents = new StageEvents(this, this.player, level, (type, height) => {
-      const texture = type === 'brick' || type === 'stone' ? 'ground_stone' :
-        type === 'castle' ? 'ground_castle' : type === 'ruins' || type === 'sandstone' ? 'ground_ruins' :
-          type === 'space' ? 'ground_space' : type === 'wood' || type === 'cave' ? 'ground_cave' : 'ground_stone';
+      const texture = STAGE_SURFACES[type] ?? 'ground_stone';
       return this.terrainTextures.surface(texture, height);
+    }, (x, y) => {
+      if (this.isDead || this.isTransitioning) return;
+      this.score += 200;
+      this.showScorePopup('+200', x, y - 32);
+      playSceneNote(3);
     });
     this.spawnPhase9Entities(level);
     this.createUI();
@@ -457,6 +495,8 @@ export class GameScene extends Phaser.Scene {
         const mplat = this.movingPlatforms.create(mp.x, mp.y, this.terrainTextures.panel(tex, mp.w, mp.h));
         mplat.setDisplaySize(mp.w, mp.h).refreshBody();
         mplat.body.setAllowGravity(false);
+        // The scene moves the sprite and syncs its body explicitly.
+        mplat.body.moves = false;
         mplat.setImmovable(true);
         
         this.movingPlatformData.set(mplat, {
@@ -772,6 +812,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.player, this.solidPlatforms, (p: any, b: any) => {
       const platType = (b as any).platformType || b.getData?.('platformType') || b.texture?.key;
       if (b.body?.touching?.down && p.body?.touching?.up) {
+        this.earlyScenes?.hitBlock(b.x, b.y);
         if (platType === 'hidden') {
           b.setTexture('question_used');
           b.platformType = 'question_used';
@@ -1327,8 +1368,10 @@ export class GameScene extends Phaser.Scene {
   private currentGoalHint(): string {
     const level = this.currentLevelData;
     if (!level) return '';
-    return goalRequirementHint(this.coinCount, level.coinGoal, this.levelElapsed, level.timeGate,
+    const hint = goalRequirementHint(this.coinCount, level.coinGoal, this.levelElapsed, level.timeGate,
       level.id === 90 ? this.remainingBossHp() : 0);
+    const terraceHint = this.earlyScenes?.hintAtFlag();
+    return hint && terraceHint ? `${hint} · ${terraceHint}` : hint;
   }
 
   private showLockedGoalFeedback() {
@@ -1505,7 +1548,9 @@ export class GameScene extends Phaser.Scene {
     if (jump.jumped) this.playJumpSound();
 
     this.cameras.main.scrollX = constrainCameraX(
-      this.cameras.main.scrollX, this.lastCameraX, this.currentLevelData?.cameraMode, this.currentLevelData?.coinGoal
+      this.cameras.main.scrollX, this.lastCameraX, this.currentLevelData?.cameraMode, this.currentLevelData?.coinGoal,
+      !!(this.currentLevelData?.stageEvents?.length || this.currentLevelData?.keys?.length ||
+        this.bloomTrail || this.middleWorldScenes || this.orchardApple),
     );
     this.lastCameraX = this.cameras.main.scrollX;
 
@@ -1594,9 +1639,15 @@ export class GameScene extends Phaser.Scene {
     this.platforms.getChildren().forEach(updateCrumble);
     this.solidPlatforms.getChildren().forEach(updateCrumble);
     
+    this.earlyScenes?.update(delta);
+
     // Wind zones (Phase 9): deterministic alternating gust while inside the zone
     (this.currentLevelData?.windZones || []).forEach((z) => {
       if (!this.inRect(z, this.player.x, this.player.y)) return;
+      if (this.earlyScenes && (this.levelId === 6 || this.levelId === 26)) {
+        body.setVelocityX(body.velocity.x + this.earlyScenes.windVelocity(z));
+        return;
+      }
       let state = this.windZoneTimers.get(z);
       if (!state) {
         state = { last: 0, gusts: 0 };
@@ -1636,6 +1687,8 @@ export class GameScene extends Phaser.Scene {
 
       const prevX = mplat.x;
       const prevY = mplat.y;
+      const ridesPlatform = !playerCarried && !groundPlat &&
+        standsOnMovingPlatform(body, mplat.body, grounded, body.velocity.y);
 
       if (data.moveType === 'horizontal') {
         mplat.x = data.startX + Math.sin(mt * 0.00002 * data.speed) * data.range;
@@ -1652,19 +1705,7 @@ export class GameScene extends Phaser.Scene {
       const dx = mplat.x - prevX;
       const dy = mplat.y - prevY;
 
-      if (playerCarried || !this.player.body) return;
-
-      const mBody = mplat.body as any;
-      const pBody = this.player.body as any;
-      // Dynamic body y is the body top — do not subtract halfHeight (that
-      // widened the carry window by 12px and dragged players hovering above).
-      const platformTop = mBody.y;
-      const playerBottom = this.player.y + (pBody.halfHeight || 16);
-      const isAbovePlatform = Math.abs(playerBottom - platformTop) < 12;
-      const isHorizontallyAligned = Math.abs(this.player.x - mplat.x) < (mBody.halfWidth || 40) + 20;
-      const isOnPlatform = isAbovePlatform && isHorizontallyAligned;
-
-      if (isOnPlatform && (Math.abs(dx) > 0 || Math.abs(dy) > 0)) {
+      if (ridesPlatform && (dx !== 0 || dy !== 0)) {
         playerCarried = true;
         // Position-based carry only. Never touch body.velocity here: overwriting it
         // stomps jump/walk input (player glued to movers) and dx*60 is frame-rate
@@ -1896,11 +1937,14 @@ export class GameScene extends Phaser.Scene {
         this.lastHazardSpawn = time;
         const xOff = ((this.hazardCount++ * 137) % 600) - 300;
         const xPos = this.player.x + xOff;
-        const hazard = this.fallingHazards.create(xPos, -50, 'fireball');
-        hazard.setVelocityY(300);
-        hazard.setScale(0.8);
-        (hazard.body as Phaser.Physics.Arcade.Body).setSize(12.8, 12.8, true);
-        hazard.setData('type', 'falling_hazard');
+        const spawn = (y = -50) => {
+          const hazard = this.fallingHazards.create(xPos, y, 'fireball');
+          hazard.setVelocityY(300);
+          hazard.setScale(0.8);
+          (hazard.body as Phaser.Physics.Arcade.Body).setSize(12.8, 12.8, true);
+          hazard.setData('type', 'falling_hazard');
+        };
+        if (!this.earlyScenes?.queueHazard(xPos, spawn)) spawn();
       }
     }
     
@@ -1921,6 +1965,11 @@ export class GameScene extends Phaser.Scene {
       }
     }
     
+    this.lateWonderScenes?.update(delta);
+    this.middleWorldScenes?.update(delta);
+    this.orchardApple?.update(delta);
+    this.canopyFork?.update(delta);
+    this.pistonHall?.update(delta);
     this.bloomTrail?.update(delta);
     this.classicElements?.update(delta);
 
@@ -1957,6 +2006,18 @@ export class GameScene extends Phaser.Scene {
     this.bloomTrail?.destroy();
     this.bloomTrail = undefined;
     this.classicElements?.destroy();
+    this.earlyScenes?.destroy();
+    this.earlyScenes = undefined;
+    this.middleWorldScenes?.destroy();
+    this.middleWorldScenes = undefined;
+    this.lateWonderScenes?.destroy();
+    this.lateWonderScenes = undefined;
+    this.canopyFork?.destroy();
+    this.canopyFork = undefined;
+    this.pistonHall?.destroy();
+    this.pistonHall = undefined;
+    this.orchardApple?.destroy();
+    this.orchardApple = undefined;
     this.stageEvents?.destroy();
     this.stageEvents = undefined;
     this.classicElements = undefined;

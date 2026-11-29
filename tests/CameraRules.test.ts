@@ -15,3 +15,7 @@ it('lets coin-gate players return for missing coins without an invisible forward
   expect(constrainCameraX(200, 1200, undefined, 25)).toBe(200);
   expect(constrainCameraX(200, 1200, undefined, 0)).toBe(1200);
 });
+
+it('keeps return routes visible after optional scenery and key detours', () => {
+  expect(constrainCameraX(200, 1200, undefined, undefined, true)).toBe(200);
+});

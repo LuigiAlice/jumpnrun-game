@@ -4,7 +4,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const requirementsPath = join(repoRoot, 'REQUIREMENTS.md');
+const requirementsPath = join(repoRoot, 'docs', 'REQUIREMENTS.md');
 
 interface Mapping {
     id: string;

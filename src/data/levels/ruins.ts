@@ -27,14 +27,15 @@ export const RUINS_LEVELS: LevelData[] = [
     const platforms = [] as LevelData['platforms'];
     platforms.push(createPlat(600, 760, 1000, 48, 'ruins'));
     platforms.push(...pitFloor(1100, 736, 240, 140, 'sandstone'));
-    // Geheim-Brick über dem Grubenrand (nur mit Sprung erreichbar)
-    platforms.push(createPlat(1300, 600, 140, 24, 'brick_secret'));
+    // Geheim-Brick über dem Grubenrand lässt Platz für den Sprung über die Fossilrippen.
+    platforms.push(createPlat(1300, 565, 140, 24, 'brick_secret'));
     platforms.push(createPlat(1800, 760, 800, 48, 'ruins'));
     // Gerüst-Aufstieg über dem Grabungsfeld
     platforms.push(createPlat(1600, 660, 140, 24, 'platform_easy'));
     platforms.push(createPlat(1850, 560, 130, 24, 'platform_medium'));
     platforms.push(createPlat(2100, 470, 200, 24, 'platform_hard'));
     platforms.push(createPlat(2450, 400, 220, 24, 'sandstone'));
+    platforms.push(createPlat(2390, 752, 150, 32, 'sandstone')); // Passage unter der Fundkammer
     platforms.push(createPlat(2900, 760, 700, 48, 'ruins'));
     // Ausgegrabene Tempelterrassen
     platforms.push(...plateauSection(3300, 736, [
@@ -43,6 +44,10 @@ export const RUINS_LEVELS: LevelData[] = [
       { dx: 680, dy: 200, w: 300, h: 48, type: 'ruins' },
       { dx: 1020, dy: 100, w: 260, h: 48, type: 'stone' },
     ]));
+    // Das feste Grabungsgerüst verbindet die Talsohle mit der Schatzterrasse.
+    platforms.push(createPlat(4620, 560, 90, 24, 'platform_medium'));
+    platforms.push(createPlat(4740, 483, 88, 24, 'platform_medium'));
+    platforms.push(createPlat(4785, 685, 160, 24, 'platform_easy'));
     // Schatzterrasse (über dem Grabungsaufzug)
     platforms.push(createPlat(4900, 420, 240, 24, 'sandstone'));
     platforms.push(createPlat(5450, 808, 800, 144, 'ruins'));
@@ -86,7 +91,7 @@ export const RUINS_LEVELS: LevelData[] = [
       id: 67, name: 'Ausgrabung', width: 8800, height: 950, biome: 'ruins',
       platforms,
       movingPlatforms: [
-        createMovingPlat(4650, 540, 120, 24, 'platform_medium', 'vertical', 100, 18),
+        createMovingPlat(4505, 516, 120, 24, 'platform_medium', 'vertical', 100, 18),
       ],
       coins,
       questionBlocks: [
@@ -683,7 +688,14 @@ export const RUINS_LEVELS: LevelData[] = [
     // Schlusstempel-Treppe
     platforms.push(...staircase(14400, 676, 4, 70, 140, 40, 'sandstone'));
     platforms.push(createPlat(15550, 420, 600, 48, 'ruins'));
-    platforms.forEach(p => { if (p.type === 'platform_easy' || p.type === 'platform_medium' || p.type === 'platform_hard' || p.type === 'cloud') p.crumble = true; });
+    // Erhaltene Mauerreste unter der bröckelnden oberen Querung.
+    platforms.push(createPlat(9905, 848, 120, 24, 'platform_medium'));
+    platforms.push(createPlat(12650, 712, 120, 24, 'platform_medium'));
+    platforms.push(createPlat(12900, 671, 140, 24, 'platform_medium'));
+    platforms.push(createPlat(13100, 646, 100, 24, 'platform_medium'));
+    // Seitliche Tritte führen auch bei stillstehendem Aufzug in die obere Kammer.
+    platforms.push(createPlat(12705, 583, 88, 24, 'platform_medium'));
+    platforms.push(createPlat(12775, 470, 88, 24, 'platform_medium'));
 
     const coins = [] as LevelData['coins'];
     coins.push(...coinTrail(200, 460, 900, 460, 4));

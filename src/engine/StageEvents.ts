@@ -8,18 +8,19 @@ export class StageEvents {
   private readonly platforms: Phaser.GameObjects.TileSprite[] = [];
   private readonly sensors: Phaser.GameObjects.Zone[] = [];
   private readonly markers: Phaser.GameObjects.Arc[] = [];
-  private readonly completed = new Set<number>();
+  private readonly colliders: Phaser.Physics.Arcade.Collider[] = [];
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly player: Phaser.Physics.Arcade.Sprite,
     private readonly level: LevelData,
     private readonly textures: (type: string, height: number) => string,
+    private readonly reward?: (x: number, y: number) => void,
   ) {
-    (level.stageEvents || []).forEach((event, index) => this.createEvent(event, index));
+    (level.stageEvents || []).forEach(event => this.createEvent(event));
   }
 
-  private createEvent(event: StageEvent, index: number): void {
+  private createEvent(event: StageEvent): void {
     const sensor = this.scene.add.zone(
       event.trigger.x + event.trigger.w / 2,
       event.trigger.y + event.trigger.h / 2,
@@ -28,7 +29,6 @@ export class StageEvents {
     );
     this.scene.physics.add.existing(sensor, true);
     this.sensors.push(sensor);
-    this.scene.physics.add.overlap(this.player, sensor, () => this.activate(event, index));
     const marker = this.scene.add.circle(
       event.trigger.x + event.trigger.w / 2,
       event.trigger.y + event.trigger.h / 2,
@@ -38,7 +38,13 @@ export class StageEvents {
     ).setStrokeStyle(3, 0xfff4c6).setDepth(6);
     this.markers.push(marker);
 
-    for (const target of event.targets) {
+    const last = event.targets[event.targets.length - 1];
+    const goalMarker = last && this.reward ? this.scene.add.circle(
+      last.x, last.y - last.h / 2 - 28, 9, 0xffde74,
+    ).setStrokeStyle(2, 0xfff4c6).setDepth(6).setVisible(false) : undefined;
+    if (goalMarker) this.markers.push(goalMarker);
+    let prizeClaimed = false;
+    const platforms = event.targets.map((target, index) => {
       const texture = this.textures(target.type, target.h);
       const platform = this.scene.add.tileSprite(target.x, target.y, target.w, target.h, texture);
       platform.setDepth(5);
@@ -57,43 +63,56 @@ export class StageEvents {
           : { x: 0, y: -event.distance };
       platform.setPosition(target.x + offset.x, target.y + offset.y);
       body.updateFromGameObject();
-      this.scene.physics.add.collider(this.player, platform);
-    }
+      this.colliders.push(this.scene.physics.add.collider(this.player, platform, () => {
+        if (!goalMarker || prizeClaimed || index !== event.targets.length - 1 ||
+            !this.player.body?.touching.down) return;
+        prizeClaimed = true;
+        goalMarker.setVisible(false);
+        this.reward?.(target.x, target.y - target.h / 2);
+      }));
+      body.enable = false;
+      return platform;
+    });
+    const trigger = this.scene.physics.add.overlap(this.player, sensor, () => {
+      if (!trigger.active) return;
+      trigger.active = false;
+      marker.setFillStyle(0x8bd8a4, 1);
+      this.activate(event, platforms, () => goalMarker?.setVisible(true));
+    });
+    this.colliders.push(trigger);
   }
 
-  private activate(event: StageEvent, index: number): void {
-    if (this.completed.has(index)) return;
-    this.completed.add(index);
-    this.markers[index].setFillStyle(0x8bd8a4, 1);
-    const first = this.platforms.length - event.targets.length;
-    for (let offset = 0; offset < event.targets.length; offset++) {
-      const platform = this.platforms[first + offset];
+  private activate(event: StageEvent, platforms: Phaser.GameObjects.TileSprite[], ready: () => void): void {
+    for (const [offset, platform] of platforms.entries()) {
       const target = event.targets[offset];
       const body = platform.body as StagePlatform;
-      const destination = event.action === 'raise'
-        ? { x: target.x, y: target.y }
-        : event.action === 'shift'
-          ? { x: target.x, y: target.y }
-          : { x: target.x, y: target.y };
       this.scene.tweens.add({
         targets: platform,
-        x: destination.x,
-        y: destination.y,
+        x: target.x,
+        y: target.y,
         duration: 420 + offset * 100,
         delay: offset * 120,
-        ease: 'Back.Out',
-        onUpdate: () => body.updateFromGameObject(),
+        ease: 'Sine.easeOut',
+        onComplete: () => {
+          body.updateFromGameObject();
+          body.enable = true;
+          if (offset === platforms.length - 1) ready();
+        },
       });
     }
   }
 
   destroy(): void {
+    for (const collider of this.colliders) if (collider.world) collider.destroy();
+    this.colliders.length = 0;
     for (const sensor of this.sensors) sensor.destroy();
     for (const marker of this.markers) marker.destroy();
-    for (const platform of this.platforms) platform.destroy();
+    for (const platform of this.platforms) {
+      this.scene.tweens.killTweensOf(platform);
+      platform.destroy();
+    }
     this.sensors.length = 0;
     this.markers.length = 0;
     this.platforms.length = 0;
-    this.completed.clear();
   }
 }

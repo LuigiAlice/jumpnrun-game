@@ -34,6 +34,9 @@ export const SPACE_STAR_LEVELS: LevelData[] = [
       { dx: 740, dy: 170, w: 220, type: 'platform_medium' },        // top 598
     ]));
     platforms.push(createPlat(3750, 560, 400, 24, 'platform_hard')); // top 548
+    // Low debris orbits remain accessible while the vertical lift is elsewhere.
+    platforms.push(createPlat(4180, 715, 155, 24, 'space'));
+    platforms.push(createPlat(4590, 691, 175, 24, 'space'));
     platforms.push(createPlat(4500, 240, 300, 24, 'platform_hard')); // top 228
     platforms.push(createPlat(4950, 180, 200, 24, 'platform_medium')); // top 168 Mond-Bonus
     platforms.push(createPlat(5200, 600, 400, 24, 'space'));        // top 588
@@ -216,9 +219,11 @@ export const SPACE_STAR_LEVELS: LevelData[] = [
     platforms.push(...twoTierSection(2100, 840, 1000, 'metal', 'platform_medium')); // unten top 840, oben top 680
     platforms.push(...zigzagClimb(3200, 840, 4, 90, 110, 130, 'platform_medium')); // tops 750/660/570/480
     platforms.push(createPlat(3700, 420, 700, 40, 'metal'));         // top 400 [3350,4050]
+    platforms.push(createPlat(4270, 172, 154, 24, 'metal'));        // fixed service beam above the orbit
     platforms.push(createPlat(4800, 200, 500, 24, 'platform_hard')); // top 188 Aussenring [4550,5050]
     platforms.push(createPlat(5400, 728, 600, 136, 'metal'));         // top 660 [5100,5700]
     platforms.push(createPlat(6050, 740, 500, 40, 'metal'));         // top 720 Bonusraum [5800,6300]
+    platforms.push(createPlat(6245, 479, 148, 24, 'metal'));        // service deck to the upper gangway
     platforms.push(createPlat(6500, 260, 400, 24, 'platform_easy')); // top 248 Laufsteg
     platforms.push(createPlat(7300, 300, 800, 40, 'metal'));         // top 280 Beobachtungsdeck [6900,7700]
     platforms.push(createPlat(7900, 240, 300, 24, 'platform_medium')); // top 228
@@ -315,14 +320,17 @@ export const SPACE_STAR_LEVELS: LevelData[] = [
     platforms.push(createPlat(1600, 960, 300, 24, 'platform_easy')); // top 948
     platforms.push(...zigzagClimb(1900, 948, 5, 90, 110, 130, 'platform_medium')); // tops 858..498
     platforms.push(createPlat(2400, 460, 350, 24, 'platform_hard')); // top 448
+    platforms.push(createPlat(2815, 220, 160, 24, 'metal'));        // fixed antenna boom above the orbit
     platforms.push(createPlat(3250, 260, 400, 24, 'platform_easy')); // top 248 Satellit
     platforms.push(createPlat(4100, 300, 600, 40, 'metal'));         // top 280 Station [3800,4400]
     platforms.push(...staircase(4400, 280, 3, 80, 150, 45, 'metal')); // tops 200/120/40
     platforms.push(createPlat(5250, 60, 300, 24, 'platform_easy'));  // top 48 sichere Route
     platforms.push(createPlat(5750, 40, 250, 24, 'platform_medium')); // top 28
+    platforms.push(createPlat(5930, 162, 106, 24, 'metal'));        // drop to the station deck
     platforms.push(createPlat(6300, 100, 500, 40, 'space'));         // top 80 Deck [6050,6550]
     platforms.push(createCrumblePlat(6750, 80, 120, 24));            // top 68 Brueckel-Abkuerzung
     platforms.push(createCrumblePlat(7000, 60, 120, 24));            // top 48
+    platforms.push(createPlat(6845, 494, 194, 24, 'metal'));        // fixed recovery deck below the lift
     platforms.push(createPlat(7300, 200, 500, 40, 'metal'));         // top 180 Landung [7050,7550]
     platforms.push(createPlat(8100, 360, 600, 40, 'metal'));         // top 340 [7800,8400]
     platforms.push(createPlat(9000, 548, 700, 136, 'space'));         // top 480 [8650,9350]
@@ -422,11 +430,15 @@ export const SPACE_STAR_LEVELS: LevelData[] = [
       { dx: 800, dy: 80, w: 240, type: 'platform_easy' },          // top 780
     ]));
     platforms.push(createPlat(3700, 620, 500, 40, 'space'));         // top 600 [3450,3950]
+    platforms.push(createPlat(3135, 909, 155, 24, 'space'));        // sheltered lower asteroid
     platforms.push(...twoTierSection(3950, 600, 900, 'space', 'platform_medium')); // unten top 600, oben top 440
     platforms.push(createPlat(5200, 560, 600, 40, 'metal'));         // top 540 [4900,5500]
+    platforms.push(createPlat(5700, 670, 156, 24, 'metal'));
+    platforms.push(createPlat(6120, 605, 168, 24, 'space'));
     platforms.push(createPlat(6150, 240, 400, 24, 'platform_hard')); // top 228 UFO-Nest
     platforms.push(createPlat(6700, 480, 500, 40, 'space'));         // top 460 [6450,6950]
     platforms.push(createPlat(7900, 608, 500, 136, 'space'));         // top 540 [7650,8150]
+    platforms.push(createPlat(7300, 642, 172, 24, 'space'));
     platforms.push(...gapWithPlatforms(1, 8150, 552, 700, 3, {
       widths: [120, 130, 110], dy: [30, 60, 0],
       types: ['platform_medium', 'platform_easy', 'platform_hard'], xOffsets: [0, 20, -15],
@@ -539,6 +551,10 @@ export const SPACE_STAR_LEVELS: LevelData[] = [
     platforms.push(createPlat(3250, 980, 200, 24, 'platform_easy')); // top 968 Ausstieg
     platforms.push(createPlat(3700, 900, 600, 40, 'space'));         // top 880 [3400,4000]
     platforms.push(createPlat(4800, 720, 500, 40, 'space'));         // top 700 [4550,5050]
+    platforms.push(createPlat(4295, 553, 162, 24, 'space'));        // fixed crossing above the circular trail
+    platforms.push(createPlat(5355, 803, 164, 24, 'stone'));
+    platforms.push(createPlat(5580, 611, 150, 24, 'space'));
+    platforms.push(createPlat(5940, 545, 170, 24, 'space'));
     platforms.push(createPlat(5800, 380, 500, 24, 'platform_hard')); // top 368 Nova-Kern
     platforms.push(createPlat(6500, 560, 500, 40, 'space'));         // top 540 [6250,6750]
     // Brueckel-Abkuerzung (obere Linie)
@@ -550,6 +566,8 @@ export const SPACE_STAR_LEVELS: LevelData[] = [
     platforms.push(createPlat(7700, 800, 400, 40, 'stone'));         // top 780 [7500,7900]
     platforms.push(createPlat(8300, 680, 200, 24, 'platform_easy')); // top 668
     platforms.push(createPlat(8550, 560, 200, 24, 'platform_medium')); // top 548
+    platforms.push(createPlat(8470, 630, 160, 24, 'space'));        // fixed step below the crumbling ones
+    platforms.push(createPlat(8160, 755, 170, 24, 'metal'));        // extends the lower landing
     platforms.push(createPlat(8100, 420, 600, 40, 'space'));         // top 400 Finaldeck [7800,8400]
     platforms.push(createPlat(9100, 528, 700, 136, 'space'));         // top 460 [8750,9450]
     platforms.push(...staircase(9450, 460, 3, 90, 160, 50, 'metal')); // tops 370/280/190

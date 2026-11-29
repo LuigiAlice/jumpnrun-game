@@ -356,9 +356,10 @@ test.describe('Pilot elements runtime verification', () => {
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const vxAfter = Math.round(scene.player.body.velocity.x);
       scene.cursors.right.isDown = false;
-      return { vxAfter };
+      return { vxAfter, moverBodyError: Math.abs(target.body.center.x - target.x) };
     `);
     expect(res.error, `Setup failed: ${JSON.stringify(res)}`).toBeUndefined();
     expect(res.vxAfter, `walk velocity was overwritten to ${res.vxAfter} (expected >= 250) — mover carry stomps input`).toBeGreaterThanOrEqual(250);
+    expect(res.moverBodyError, 'mover sprite and collision body should stay aligned').toBeLessThan(0.5);
   });
 });

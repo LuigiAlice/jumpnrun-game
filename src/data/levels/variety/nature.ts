@@ -209,7 +209,9 @@ function tidalBays(base: LevelData): LevelData {
     questionBlocks: [createQB(360, 460, 'mushroom'), createQB(1940, 460, 'flower')],
     enemies: [enemy(1190, 820, 'crab'), enemy(1880, 580, 'koopa'), enemy(2680, 880, 'crab'), enemy(3750, 490, 'goomba')],
     decorations: [deco(250, 580, 'palm'), deco(1080, 820, 'shell'), deco(1750, 580, 'palm'), deco(2480, 880, 'coral'), deco(3800, 490, 'palm')],
-    waterZones: [{ x: 700, y: 670, w: 960, h: 320 }, { x: 2120, y: 700, w: 920, h: 340 }],
+    // Both basins have shores at y580. Swim ascent must surface above their
+    // collision edges with enough clearance for the taller player body.
+    waterZones: [{ x: 700, y: 568, w: 960, h: 422 }, { x: 2120, y: 568, w: 920, h: 472 }],
     checkpoints: [{ x: 2050, y: 552 }],
   };
 }

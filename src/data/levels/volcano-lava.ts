@@ -60,6 +60,8 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
     platforms.push(slab(2965, 395, 90, 'platform_medium'));            // Tritt 3 top 395
     platforms.push(ground(3100, 3800, 410, 'stone', 136));                           // top 410  [3100,3800]
     platforms.push(lavaPool(3800, 4300, 740));                         // Lava-Fluss 2
+    platforms.push(slab(3940, 410, 86, 'platform_medium'));
+    platforms.push(slab(4160, 385, 86, 'platform_medium'));
     platforms.push(ground(4300, 5000, 340));                           // top 340  [4300,5000]
     platforms.push(lavaPool(5000, 5560, 740));                         // Lava-Fluss 3
     platforms.push(createCrumblePlat(5280, 262, 360, 24, 'platform_medium')); // Obsidian-Abkuerzung top 250
@@ -75,9 +77,13 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
     platforms.push(slab(7985, 140, 90, 'platform_medium'));
     platforms.push(ground(8180, 8980, 160));                           // top 160  [8180,8980]
     platforms.push(lavaPool(8980, 9900, 740));                         // grosser Lava-See
+    platforms.push(slab(9350, 215, 100, 'platform_medium'));
+    platforms.push(slab(9515, 295, 100, 'platform_medium'));
     platforms.push(slab(9150, 170, 100, 'platform_easy'));             // Tritt top 170
     platforms.push(ground(9740, 10500, 380));                          // top 380  [9740,10500]
     platforms.push(lavaPool(10500, 11000, 740));                       // Lava-Fluss 5
+    platforms.push(slab(10640, 394, 95, 'platform_medium'));
+    platforms.push(slab(10860, 380, 100, 'platform_medium'));
     platforms.push(ground(11000, 11800, 360));                         // top 360  [11000,11800]
     platforms.push(...staircase(11800, 360, 2, 80, 140, 40, 'stone')); // tops 280/200
     platforms.push(ground(12120, 13080, 200));                         // top 200  [12120,13080]
@@ -131,7 +137,7 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
       platforms,
       movingPlatforms: [
         createMovingPlat(4050, 460, 120, 24, 'platform_medium', 'vertical', 120, 20),
-        createMovingPlat(9460, 300, 110, 24, 'platform_hard', 'circular', 90, 22),
+        createMovingPlat(9460, 440, 110, 24, 'platform_hard', 'circular', 65, 22),
         createMovingPlat(10750, 340, 120, 24, 'platform_easy', 'horizontal', 150, 24),
       ],
       coins,
@@ -207,15 +213,26 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
     }));
     platforms.push(ground(1580, 2400, 640));                           // top 640  [1580,2400]
     platforms.push(lavaPool(2400, 3600, 740));                         // grosser See 1
+    // A low chain of basalt landings crosses the lake beneath the moving raft.
+    platforms.push(seg(2496, 2624, 640, 32, 'stone'));
+    platforms.push(seg(2756, 2884, 628, 32, 'stone'));
+    platforms.push(seg(3016, 3144, 628, 32, 'stone'));
+    platforms.push(seg(3276, 3404, 640, 32, 'stone'));
     platforms.push(ground(3600, 4400, 620));                           // top 620  [3600,4400]
     platforms.push(lavaPool(4400, 4900, 740));                         // See 2
+    platforms.push(slab(4545, 620, 88, 'platform_medium'));
+    platforms.push(slab(4765, 570, 92, 'platform_medium'));
     platforms.push(ground(4900, 5700, 520, 'stone', 136));                           // top 520  [4900,5700]
     platforms.push(lavaPool(5700, 6300, 740));                         // See 3
     platforms.push(...islandCluster(5700, 520, [
       { dx: 70, dy: 20, w: 100 }, { dx: 250, dy: 55, w: 90 },
     ]));                                                               // tops 500/465
+    platforms.push(slab(6200, 470, 100, 'platform_medium'));
     platforms.push(ground(6350, 7200, 470));                           // top 470  [6350,7200]
     platforms.push(lavaPool(7200, 8000, 740));                         // See 4
+    platforms.push(slab(7330, 500, 94, 'platform_medium'));
+    platforms.push(slab(7555, 462, 88, 'platform_medium'));
+    platforms.push(slab(7945, 465, 100, 'platform_medium'));
     platforms.push(...islandCluster(7700, 470, [{ dx: 0, dy: 50, w: 100 }])); // top 420
     platforms.push(ground(8100, 8900, 430));                           // top 430  [8100,8900]
     platforms.push(ground(8900, 9800, 520));                           // top 520  [8900,9800]
@@ -225,6 +242,9 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
     ]));                                                               // tops 500/475/450
     platforms.push(ground(10400, 11200, 450));                         // top 450  [10400,11200]
     platforms.push(lavaPool(11200, 11800, 740));                       // See 6
+    platforms.push(slab(11350, 470, 90, 'platform_medium'));
+    platforms.push(slab(11540, 470, 90, 'platform_medium'));
+    platforms.push(slab(11740, 470, 90, 'platform_medium'));
     platforms.push(ground(11800, 12600, 470));                         // top 470  [11800,12600]
     platforms.push(slab(12650, 330, 200, 'platform_hard'));            // Feder-Bonus top 330
     platforms.push(lavaPool(12600, 13200, 740));                       // See 7
@@ -276,9 +296,9 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
       movingPlatforms: [
         createMovingPlat(3000, 560, 140, 24, 'platform_medium', 'horizontal', 340, 30),
         createMovingPlat(4650, 590, 120, 24, 'platform_hard', 'vertical', 80, 20),
-        createMovingPlat(6150, 470, 110, 24, 'platform_medium', 'circular', 80, 22),
+        createMovingPlat(6150, 384, 110, 24, 'platform_medium', 'circular', 65, 22),
         createMovingPlat(7450, 480, 120, 24, 'platform_medium', 'vertical', 120, 22),
-        createMovingPlat(7950, 450, 110, 24, 'platform_hard', 'circular', 80, 24),
+        createMovingPlat(7950, 348, 110, 24, 'platform_hard', 'circular', 58, 24),
         createMovingPlat(11500, 560, 130, 24, 'platform_hard', 'horizontal', 160, 26),
       ],
       coins,
@@ -368,11 +388,17 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
     platforms.push(...pipePair(3050, 620));
     platforms.push(...pipePair(3450, 620));
     platforms.push(lavaPool(3600, 4380, 740));                         // Lava-Fluss 2
+    platforms.push(slab(3725, 620, 92, 'platform_medium'));
+    platforms.push(slab(3960, 565, 95, 'platform_medium'));
+    platforms.push(slab(4280, 570, 85, 'platform_medium'));
     platforms.push(slab(4150, 500, 100, 'platform_hard'));             // Tritt top 500
     platforms.push(ground(4380, 5300, 620));                           // top 620  [4380,5300]
     platforms.push(...pipePair(4600, 620));
     platforms.push(...pipePair(5050, 620));
     platforms.push(lavaPool(5300, 5900, 740));                         // Lava-Fluss 3
+    platforms.push(slab(5440, 630, 90, 'platform_medium'));
+    platforms.push(slab(5630, 650, 90, 'platform_medium'));
+    platforms.push(slab(5780, 625, 90, 'platform_medium'));
     platforms.push(ground(5900, 6800, 620, 'stone', 136));                           // top 620  [5900,6800]
     platforms.push(...pitFloor(6800, 620, 700, 160, 'lava')); // Lavagrube top 780
     platforms.push(slab(6900, 610, 100, 'platform_medium'));
@@ -395,6 +421,9 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
     platforms.push(...pipePair(10600, 620));
     platforms.push(...pipePair(11050, 620));
     platforms.push(lavaPool(11300, 11900, 740));                       // Lava-Fluss 5
+    platforms.push(slab(11450, 650, 92, 'platform_medium'));
+    platforms.push(slab(11650, 654, 92, 'platform_medium'));
+    platforms.push(slab(11830, 635, 90, 'platform_medium'));
     platforms.push(ground(11900, 12800, 620));                         // top 620  [11900,12800]
     platforms.push(...staircase(12800, 620, 4, 70, 140, 40, 'stone')); // tops 550/480/410/340
     platforms.push(ground(13480, 14300, 340));                         // top 340  [13480,14300]
@@ -442,7 +471,7 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
       platforms,
       movingPlatforms: [
         createMovingPlat(3850, 560, 120, 24, 'platform_medium', 'vertical', 110, 20),
-        createMovingPlat(5600, 560, 110, 24, 'platform_hard', 'circular', 80, 24),
+        createMovingPlat(5600, 550, 110, 24, 'platform_hard', 'circular', 80, 24),
         createMovingPlat(11600, 600, 140, 24, 'platform_medium', 'horizontal', 160, 26),
       ],
       coins,
@@ -654,12 +683,18 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
     platforms.push(slab(1950, 615, 90, 'platform_hard'));
     platforms.push(ground(2100, 3400, 620));                           // Arena 2 top 620 [2100,3400]
     platforms.push(lavaPool(3400, 4000, 740));                         // Lavagraben 2
+    platforms.push(slab(3535, 625, 95, 'platform_medium'));
+    platforms.push(slab(3740, 620, 95, 'platform_medium'));
+    platforms.push(slab(3920, 595, 95, 'platform_medium'));
     platforms.push(ground(4000, 5300, 560));                           // Arena 3 top 560 [4000,5300]
     platforms.push(...pitFloor(5300, 560, 500, 160, 'lava')); // Lavagrube top 720
     platforms.push(slab(5420, 550, 90, 'platform_easy'));
     platforms.push(slab(5620, 535, 80, 'platform_hard'));
     platforms.push(ground(5800, 7100, 540));                           // Arena 4 top 540 [5800,7100]
     platforms.push(lavaPool(7100, 7700, 740));                         // Lavagraben 3
+    platforms.push(slab(7235, 560, 95, 'platform_medium'));
+    platforms.push(slab(7430, 565, 95, 'platform_medium'));
+    platforms.push(slab(7600, 550, 95, 'platform_medium'));
     platforms.push(ground(7700, 9000, 520, 'stone', 136));                           // Arena 5 top 520 [7700,9000]
     platforms.push(lavaPool(9000, 9600, 740));                         // Lavagraben 4
     platforms.push(slab(9120, 510, 90, 'platform_easy'));
@@ -674,6 +709,8 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
     ]));                                                               // tops 180/155/180
     platforms.push(ground(13100, 14000, 200));                         // Arena 7 top 200 [13100,14000]
     platforms.push(lavaPool(14000, 14400, 740));                       // Lavagraben 6
+    platforms.push(slab(14130, 345, 90, 'platform_medium'));
+    platforms.push(slab(14325, 435, 100, 'platform_medium'));
     platforms.push(ground(14400, 15300, 520));                         // Abstieg top 520 [14400,15300]
     platforms.push(...staircase(15300, 520, 2, 70, 140, 40, 'stone')); // tops 450/380
     platforms.push(...plateauSection(15620, 360, [                     // Ziel-Arena top 360
@@ -712,8 +749,8 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
       platforms,
       movingPlatforms: [
         createMovingPlat(3700, 580, 140, 24, 'platform_medium', 'horizontal', 150, 28),
-        createMovingPlat(7400, 480, 110, 24, 'platform_hard', 'circular', 80, 24),
-        createMovingPlat(14200, 400, 120, 24, 'platform_medium', 'vertical', 160, 24),
+        createMovingPlat(7400, 460, 110, 24, 'platform_hard', 'circular', 80, 24),
+        createMovingPlat(14225, 400, 92, 24, 'platform_medium', 'vertical', 160, 24),
       ],
       coins,
       questionBlocks: [
@@ -818,10 +855,15 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
     platforms.push(ground(4850, 5350, 300));                           // Hochstufe top 300 [4850,5350]
     platforms.push(ground(5450, 6400, 280));                           // Plateau top 280 [5450,6400]
     platforms.push(lavaPool(6400, 6900, 760));                         // Lavabecken 3
+    platforms.push(slab(6530, 308, 95, 'platform_medium'));
+    platforms.push(slab(6770, 303, 95, 'platform_medium'));
     platforms.push(ground(6900, 7800, 260));                           // Plateau top 260 [6900,7800]
     platforms.push(...staircase(7800, 260, 2, 50, 150, 40, 'stone'));  // tops 210/160
     platforms.push(ground(8140, 9000, 160));                           // Hochplateau top 160 [8140,9000]
     platforms.push(lavaPool(9000, 9600, 760));                         // Lavabecken 4
+    platforms.push(slab(9135, 193, 100, 'platform_medium'));
+    platforms.push(slab(9340, 225, 100, 'platform_medium'));
+    platforms.push(slab(9520, 235, 88, 'platform_medium'));
     platforms.push(ground(9600, 10600, 240));                          // Plateau top 240 [9600,10600]
     platforms.push(lavaPool(10600, 11200, 760));                       // Lavabecken 5
     platforms.push(...islandCluster(10600, 240, [
@@ -863,7 +905,7 @@ export const VOLCANO_LAVA_LEVELS: LevelData[] = [
       platforms,
       movingPlatforms: [
         createMovingPlat(6650, 380, 120, 24, 'platform_medium', 'vertical', 100, 24),
-        createMovingPlat(9300, 300, 110, 24, 'platform_hard', 'circular', 90, 26),
+        createMovingPlat(9300, 354, 110, 24, 'platform_hard', 'circular', 80, 26),
       ],
       coins,
       questionBlocks: [

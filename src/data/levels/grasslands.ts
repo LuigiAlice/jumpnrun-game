@@ -185,6 +185,7 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
         ...coinTrail(3600, 330, 3790, 330, 4),
         ...coinArc(4300, 530, 5, 100, 60),
         ...coinArc(5200, 370, 5, 90, 70),
+        ...coinTrail(5450, 437, 5580, 437, 3),
         ...coinArc(5960, 470, 5, 100, 70),
         ...coinTrail(6200, 480, 6830, 480, 5),
       ],

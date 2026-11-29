@@ -1,7 +1,6 @@
 # AGENTS.md - Jump & Run Game
 
-Beachte unbedingt auch die Datei [GAMEDESIGN.md](GAMEDESIGN.md)
-Beachte den [LEVEL_PLAN.md](LEVEL_PLAN.md) für zukünftige Level-Änderungen
+Lies zu Beginn den [Dokumentationsindex](docs/README.md). Für Änderungen am Spiel gelten das [Game Design](docs/GAMEDESIGN.md), der [Levelplan](docs/LEVEL_PLAN.md) und die [Anforderungen](docs/REQUIREMENTS.md). Lies die dort verlinkten Themenpläne vor Änderungen am jeweiligen Bereich.
 Aktualisiere selbständig dieses Dokument und alle anderen, falls sich Anforderungen ändern vom Programmierer.
 
 Teile deine Arbeit auf mehrere Subagenten auf.
@@ -27,7 +26,7 @@ Teile deine Arbeit auf mehrere Subagenten auf.
 - TypeScript Fehler müssen vor test/build behoben werden
 - Unit- und Datentests in `tests/**/*.test.ts`, einschließlich echter Grafik-Drawcalls, Terrain-Rendering, Gegnerregeln, WorldOneDesign, NatureLevelPolish, ChallengeLevelPolish und StrictPhysicsAudit. BiomeAudit läuft scoped via `BIOME=<biom> npx vitest run tests/BiomeAudit.test.ts` (ohne ENV 10 skipped).
 - E2E in `e2e/**/*.test.ts`: Spiel, Elemente, Biome-Smoke, direkte Steuerung, Gegner/Panzer/Röhren, Terrain/Kamera und Boss-Goal. Zugriffe via `window.__game`; benötigt Chromium und erlaubten Browser-/Serverstart.
-- **Traceability**: `REQUIREMENTS.md` listet alle Anforderungen mit IDs (R-001 ff.); `tests/RequirementsCoverage.test.ts` prüft, dass jedes Mapping auf eine existierende Test-Datei + Testnamen-Teilstring zeigt (Gaps `—` max. 8)
+- **Traceability**: `docs/REQUIREMENTS.md` listet alle Anforderungen mit IDs (R-001 ff.); `tests/RequirementsCoverage.test.ts` prüft, dass jedes Mapping auf eine existierende Test-Datei + Testnamen-Teilstring zeigt (Gaps `—` max. 8)
 
 ## Architecture
 - **Entry**: `src/main.ts` initializes Phaser.Game
@@ -140,7 +139,7 @@ Neue Elemente (LevelData-Felder: `springs?: {x,y}[]`, `spikes?: {x,y}[]`, `coinG
 - Grafik: `src/art/pixelAssets.ts` + `storybookPrimitives.ts` (weiche runde Formen, alle Animationsframes maßgleich). `storybookPlayer.ts` erzeugt alle Spielerposen bei unveränderten Fußpositionen und Canvasgrößen; `storybookScenery.ts` erzeugt 105 Hintergrundebenen und neun Dekotexturen. BootScene delegiert die Erzeugung. Tests: StorybookPlayer, StorybookScenery, PixelAssets und ClassicAssets prüfen echte Drawcalls, Größen und Freigabe. Die knuffige Bilderbuchoptik ersetzt den früheren Pixelrasterstil; keine Änderung an Steuerung oder Kollisionen.
 - `EnemyRules.ts` trennt Treffer- und Sternschutz, Shell-Kontakte, Power-up-Bewegung und Piranha-Phasen. Stern-/Schutzdauer läuft auf Game-Time. Versteckte Blöcke synchronisieren `platformType` und Data; `sourcePlatformType` erhält den tragenden Brick-Schutz nach Zustandswechseln.
 - Zielabschluss: `reachGoal()` beendet Spieler-Tweens, setzt Velocity/Acceleration auf null, deaktiviert Gravity, moves und Body bis zum Scene-Restart; Spielerposition bleibt erhalten. Kein Slide-/Weiterlauf-Tween. Tests: GoalFinish und `e2e/goal-finish.test.ts`.
-- `CameraRules.ts` erhält die Vorwärtskamera für alte Level und erlaubt bei `LevelData.cameraMode: 'bidirectional'` (alle 18 Rewrites) sichtbare Rückwege. Tests: CameraRules, VarietyRollout, VarietyTraversal, VarietyNature/Challenge/Vertical/Interiors/Temples/Fortress und `e2e/level-variety.test.ts`. Keine neue Pflicht-Sonderaktion; alle Wege müssen ohne Mover lösbar bleiben.
+- `CameraRules.ts` erlaubt sichtbare Rückwege in Rewrites sowie bei Münztoren, Schlüsselrouten und optionalen Spielszenen. Tests: CameraRules, VarietyRollout, VarietyTraversal, VarietyNature/Challenge/Vertical/Interiors/Temples/Fortress und `e2e/level-variety.test.ts`. Die Hauptfahne muss vom Start und von jedem Checkpoint über dauerhaft tragende Flächen erreichbar sein. `StrictPhysicsAudit.test.ts` prüft das für alle 90 Level.
 - `GoalRules.ts` kombiniert Münzen, Zeit und Boss-HP. Gesperrte Fahnen behalten ihren Overlap-Body aktiv; `reachGoal` guardiert den Abschluss und zeigt gedrosseltes Kontaktfeedback (1500 ms Game-Time). HUD und lokales Schild nennen fehlende Münzen. `CameraRules` erlaubt auch bei gesetztem coinGoal Rückwege; L1-5 bleibt bei 25 Münzen. Tests: GoalGateFeedback, GoalFinish, CameraRules und Elements-T5. L90-Flagge erst nach Boss-Sieg; HP-Bar und Grafikreferenzen bei Restart zurücksetzen.
 - Welt/Kamera-Höhe ist max(GAME_HEIGHT, level.height), Hintergründe bleiben bildschirmfüllend. Direkte Steuerung auf Normalboden und in der Luft bleibt unverändert.
 - Physik-Solver: signed deltaY auch bei Aufwärtssprüngen; maximale Aufstiegshöhe min(350, v²/(2g)). Kein Level darf Auto-Fixer-Plattformen benötigen.
@@ -159,3 +158,6 @@ Neue Elemente (LevelData-Felder: `springs?: {x,y}[]`, `spikes?: {x,y}[]`, `coinG
 
 ## Reaktive Landschaft
 - Der [Spielplan für lebendigere Welten](docs/WONDER_SPIELPLAN.md) ist für alle 90 Level ausgearbeitet und unterscheidet den Wiesenprototyp von geplanten Szenen. `BloomTrail` steuert die optionale Blütentreppe aus Leveldaten. `BellGarden` zeichnet rein dekorative Glockenpflanzen. Beim Szenenwechsel beide freigeben.
+
+- `BellGarden` liefert reaktive Motive für alle 15 Biome. `StageEvents` schaltet die Landekollision am Ende der Bewegung frei. Die individuellen Szenen verwenden Game-Time und geben ihre Darstellung und Kollisionen im Shutdown frei.
+- In 5-1 zeichnet `EarlyScenes` den ersten Wolkensprung aus Gehtempo, Sprunggeschwindigkeit und Biomgravitation. Unter dem Übergang liegt eine feste Wolkenbank mit Rückweg zum nächsten Tritt.

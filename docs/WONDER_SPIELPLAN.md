@@ -8,7 +8,15 @@ Jedes der 90 Level erhält eine eigene Szene, die verändert, was man beim Spiel
 | [Welten 6–10](WONDER_WELTEN_06_10.md) | 6-1 bis 10-6 · L31–60 | Wald, Dorf, Strand, Fabrik und Vulkan |
 | [Welten 11–15](WONDER_WELTEN_11_15.md) | 11-1 bis 15-6 · L61–90 | Spukhaus, Ruinen, Canyon, Weltraum und Burg |
 
-**Stand der Umsetzung.** Die Blütentreppe in 1-1 ist im Spiel. In 87 weiteren Leveln löst ein sichtbarer Auslöser eine optionale Folge beweglicher Plattformen aus. Das ist ein gemeinsamer spielbarer Prototyp für Bühnenveränderungen. Die levelbezogenen Szenen in den Kapiteln, etwa rollende Früchte, Spiegelbilder, angekündigte Gefahren und Rhythmusmaschinen, sind damit noch nicht umgesetzt. L6 und L90 behalten ihre vorhandenen Wind- und Bossfinale. Die 18 Hauptweg-Umbauten bilden weiter nutzbare Geometrie.
+**Stand der Umsetzung.** Alle 90 Level haben reaktive Kulissen. 80 Level haben eine zusätzliche, durch Kontakt ausgelöste Plattformroute. Eine Landung auf der markierten letzten Plattform bringt 200 Punkte. Der Ausbau der einzelnen Szenen läuft. Die Tabellen in den drei Kapiteln beschreiben weiterhin den vollständigen Zielzustand.
+
+| Welt | Neue Szenen im Spiel |
+|---|---|
+| Wiese | Rollender Apfel, Ruf der Röhren, sichtbarer Lianenabzweig, Margeriten als Hinweis auf fehlende Münzen und sichtbare Windböen |
+| Wüste, Eis und Wolken | Vögel zeigen zur Oase, Sonnenspiegel markieren Wendepunkte, Luftglocken zeigen den Wechsel aus dem Wasser, Steinschlag und Eiszapfen haben Vorwarnungen, Schnee zeigt Spuren, Wolkenringe zeigen den ersten Sprung in 5-1, Drachen zeigen Wind und Nebel gibt Turmbalkone frei |
+| Wald, Dorf und Strand | Der Kronenweg öffnet einen Blättervorhang, Markisen tragen in den Innenhöfen, zwei Buchten zeigen eine sammelbare Muschelspur |
+| Fabrik und Vulkan | Drei Kolben geben den Sprungrhythmus vor, eine erkaltete Platte öffnet einen Münzabzweig, Felsringe klingen beim Abstieg |
+| Spukhaus bis Burg | Teppich und rollende Säulentrommel zeigen Abzweige. Spiegel zeigen Boo, Staub kündigt Gefahren in der Krypta an, Felsbänder und Tempelhöfe geben Richtungshinweise, Landungen zeichnen Sternbilder, Winde und Gitter markieren Burgwege, Bosstreffer bauen das Wappen ab |
 
 ## 1. Die Blumenwiese als spielbarer Prototyp
 

@@ -2,7 +2,7 @@
 
 [Zum Spielplan für die gesamte Kampagne](WONDER_SPIELPLAN.md)
 
-Die Blütentreppe in 1-1 ist bereits eingebaut. Für sie steht die Spielprobe an. Alle weiteren Zeilen beschreiben Entwürfe für die bestehenden Level. Die letzte Spalte beschreibt, was im Spiel zu prüfen ist.
+Die Tabelle beschreibt den Zielzustand. Eingebaute Szenen stehen in der Übersicht des Spielplans. Die letzte Spalte beschreibt, was im Spiel zu prüfen ist.
 
 ## Welt 1 · Blumenwiese
 
@@ -52,7 +52,7 @@ Die Blütentreppe in 1-1 ist bereits eingebaut. Für sie steht die Spielprobe an
 
 | Level | Name | Geplante Spielszene | Spielprobe |
 |---|---|---|---|
-| 5-1 (L25) | Cloud Hop | Auf einer großen Wolke landen. Sie stößt einen kleinen Wolkenring aus, der den langen Sprungbogen der niedrigen Schwerkraft nachzeichnet. Die nächste Wolke mit demselben Bogen erreichen. | Eine kurze Landung endet auf einer tieferen Wolkenbank. Die feste Oberkante bleibt erkennbar, während der Ring vorbeizieht. |
+| 5-1 (L25) | Cloud Hop | **Eingebaut und technisch geprüft.** Bei Bodenkontakt auf der Startwolke zeigen Wolkenringe den Gehtempo-Sprung zum nächsten Tritt. Eine tiefere Wolkenbank fängt zu kurze Sprünge im Spalt auf. | Browser-Spielprobe offen. Den Sprung mit und ohne Ton versuchen, bewusst auf der unteren Wolkenbank landen und von dort weiterspringen. |
 | 5-2 (L26) | Wind Channel | Vor dem Windkanal einen Papierdrachen beobachten. Spannt sich seine Schnur, trägt die Böe einen Sprung auf die obere Spur. Wer früh springt, nimmt zwei feste Wolken im Windschatten. | Den Kanal sowohl mit als auch zwischen Böen passieren. Die Drachenschnur zeigt die Richtung vor dem Absprung. |
 | 5-3 (L27) | Cloud Pipes | Auf dem Weg an einer Röhrengruppe vorbeigehen. Jede Öffnung stößt einen anders geformten Dampfring aus. Ein Ring in Schlüsselform weist auf den oberen Abzweig, ein passender Abdruck kennzeichnet die Bonustür. | Den Bonus allein anhand der Formen entdecken. Hauptweg und sichere Warteplätze vor den Röhren sind sichtbar. |
 | 5-4 (L28) | Der große Wolkenturm | Den Turm im Zickzack besteigen. Bei jeder Richtungswende öffnet der vorbeiziehende Nebel ein Fenster zum nächsten Balkon auf der gegenüberliegenden Seite. Oben schaut der Spieler auf die genommenen Kehren zurück. | Alle vier Richtungswechsel bei stiller und bewegter Kamera prüfen. Der feste Balkon bleibt sichtbar, wenn die Figur vor dem Sprung wartet. |

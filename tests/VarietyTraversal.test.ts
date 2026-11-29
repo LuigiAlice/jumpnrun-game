@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { ALL_LEVELS, type Platform } from '../src/data/levels';
+import { ALL_LEVELS, type LevelData, type Platform } from '../src/data/levels';
 import { LEVEL_IDENTITIES } from '../src/data/levels/variety';
 import { getBiomeGravity } from '../src/config';
 
@@ -62,10 +62,10 @@ function canTraverse(platforms: Platform[], gravity: number, start: number, goal
   return false;
 }
 
-it('provides a sampled collision-clear walk-speed route for both small and big players through every rewrite', () => {
+function expectCollisionClearRoutes(levels: LevelData[], permanentOnly = false): void {
   const failures: string[] = [];
-  for (const level of ALL_LEVELS.filter(level => LEVEL_IDENTITIES[level.id])) {
-    const platforms = level.platforms.filter(p => p.type !== 'lava' && p.type !== 'hidden');
+  for (const level of levels) {
+    const platforms = level.platforms.filter(p => p.type !== 'lava' && p.type !== 'hidden' && (!permanentOnly || !p.crumble));
     const support = (x: number, y: number) => platforms.findIndex(p => x >= left(p) && x <= right(p) && top(p) >= y && top(p) - y < 60);
     const start = support(level.playerStart.x, level.playerStart.y), goal = support(level.goal.x, level.goal.y);
     expect(start, `L${level.id} start`).toBeGreaterThanOrEqual(0);
@@ -73,4 +73,17 @@ it('provides a sampled collision-clear walk-speed route for both small and big p
     for (const height of [32, 48]) if (!canTraverse(platforms, getBiomeGravity(level.biome), start, goal, height)) failures.push(`L${level.id} body height ${height}`);
   }
   expect(failures, 'Ceiling/side collisions may block the nominal ballistic path').toEqual([]);
+}
+
+it('provides a sampled collision-clear walk-speed route for both small and big players through every rewrite', () => {
+  expectCollisionClearRoutes(ALL_LEVELS.filter(level => LEVEL_IDENTITIES[level.id]));
+}, 30000);
+
+it('has collision-clear fixed fallback routes for both player sizes', () => {
+  const affectedLevels = new Set([
+    26, 27, 29, 30, 39, 40, 41, 42,
+    51, 52, 54, 55, 56, 57, 59, 60, 67, 72,
+    75, 76, 77, 78, 79, 81, 82, 83, 84,
+  ]);
+  expectCollisionClearRoutes(ALL_LEVELS.filter(level => affectedLevels.has(level.id)), true);
 }, 30000);

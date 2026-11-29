@@ -263,7 +263,7 @@ Alle 15 Biome erhalten je sieben neue Hintergrundebenen mit eigener Motivfamilie
 
 ## Phase 13 — echte Levelidentitäten (zwölf Rewrites umgesetzt)
 
-Referenzanalyse, Vorher-/Nachher-Metriken und Geometrieübersicht: [LEVEL_VARIETY_ANALYSIS.md](docs/LEVEL_VARIETY_ANALYSIS.md). Die globale Sechs-Slot-Folge ist für künftige Rewrites kein Ziel mehr. Zwölf Level besitzen vollständig neue Hauptwege, die übrigen 78 bleiben unverändert.
+Referenzanalyse, Vorher-/Nachher-Metriken und Geometrieübersicht: [LEVEL_VARIETY_ANALYSIS.md](LEVEL_VARIETY_ANALYSIS.md). Die globale Sechs-Slot-Folge ist für künftige Rewrites kein Ziel mehr. Zwölf Level besitzen vollständig neue Hauptwege, die übrigen 78 bleiben unverändert.
 
 - L8 Schluchtabstieg; L14 drei Korallenbecken mit Luftgalerien; L20 Eisfelder mit Schneeinseln.
 - L28 kompakter 2200×2800-Wolkenturm mit 2340 px Aufstieg; L32 lange Wald-/Baumkronenverzweigung; L38 Dächer und zwei Innenhöfe.
@@ -295,4 +295,22 @@ Dateien: `variety/interiors.ts`, `temples.ts`, `fortress.ts`. Neue Wege bleiben 
 
 ## Phase 15 – Reaktive Welten
 
-Welt 1-1 enthält eine optionale Blütentreppe über dem bestehenden Bodenweg. Die Einzelentwürfe für alle 90 Level, die Reihenfolge der Umsetzung und die Freigabekriterien stehen im [Spielplan für lebendigere Welten](docs/WONDER_SPIELPLAN.md).
+Welt 1-1 enthält eine optionale Blütentreppe über dem bestehenden Bodenweg. Die Einzelentwürfe für alle 90 Level, die Reihenfolge der Umsetzung und die Freigabekriterien stehen im [Spielplan für lebendigere Welten](WONDER_SPIELPLAN.md).
+
+Die reaktiven Kulissen sind kampagnenweit eingebaut. Die aktuelle Liste der individuellen Szenen und die ausstehenden Spielproben stehen im [Spielplan](WONDER_SPIELPLAN.md).
+
+## Erreichbarkeit und Rückwege
+
+Die Kampagnenprüfung sucht von jedem Start einen Weg zur Hauptfahne, ohne Lava oder versteckte Blöcke als Trittflächen zu verwenden. Sie prüft Bonusfahnen, den Weiterweg ab jedem Checkpoint und einen freien Respawn für die große Figur. Reguläre bewegliche Plattformen sind Teil dieser Prüfung. Für die Kontaktplattformen und die eigens gebauten Abzweige prüfen zusätzliche Tests Landungen und Rücksprünge mit abgetasteten Sprungbahnen.
+
+In 10-2 führt eine tiefe Basaltspur über den ersten Lavasee. In 3-5 steht der Checkpoint neben der Röhre, in 11-6 auf der ersten Treppenstufe. Die Wasseroberflächen in 8-2 liegen hoch genug, um aus beiden Buchten auf die Ufer zu kommen.
+
+### Übergänge in der Fabrik
+
+In 9-3 liegen feste Wartungsstufen zwischen unterer Galerie und oberer Rohrebene. Tiefere Laufstege fangen Fehlversuche am Einstieg und an der Rohrgalerie ab. 9-4 erhält feste Stufen an drei Aufzugsschächten. In 9-6 verbinden feste Tritte die Förderbandebenen.
+
+### Feste Wege in weiteren Welten
+
+In den 24 geprüften Levels mit Lücken auf der festen Hauptroute sind neue Tritte und Zwischenpodeste eingebaut. In Wolkenland und Dorf ergänzen sie die Wolkeninseln, Kanalsohlen und Dächer. Im Vulkan und in den Ruinen verbinden sie Lavaufer und Tempelabsätze. In Canyon und Weltraum führen feste Felsvorsprünge und Wartungsdecks an beweglichen und bröckelnden Passagen vorbei.
+
+Der globale Test prüft alle 90 Hauptwege vom Start und von jedem Checkpoint bis zur tragenden Fläche der Zielfahne. Für diese Prüfung werden bewegliche und bröckelnde Plattformen, Lava und versteckte Blöcke aus der Wegsuche entfernt. Abgetastete Sprungbahnen prüfen zusätzlich ausgewählte Übergänge mit den Körpermaßen beider Figurgrößen.

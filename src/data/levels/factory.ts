@@ -219,6 +219,8 @@ export const FACTORY_LEVELS: LevelData[] = [
     platforms.push(...gapWithPlatforms(1, 1200, 580, 360, 2, {
       widths: [110, 120], dy: [40, 0], types: ['platform_easy', 'platform_medium'],
     }));                                                              // tops 528/568
+    // A missed opening jump lands below the two treads, within jumping height.
+    platforms.push(createPlat(1420, 700, 460, 40, 'metal'));         // top 680 [1190,1650]
     platforms.push(createPlat(2150, 580, 1020, 40, 'metal'));         // top 560  [1640,2660]
     platforms.push(...pipePair(1950, 560));
     platforms.push(...pipePair(2400, 560));
@@ -230,10 +232,15 @@ export const FACTORY_LEVELS: LevelData[] = [
     platforms.push(createPlat(4300, 532, 120, 24, 'platform_hard'));  // Tritt top 520
     platforms.push(createPlat(4800, 560, 800, 40, 'metal'));          // top 540  [4400,5200]
     platforms.push(...pipePair(4650, 540));
+    // The rising transfer has its own fixed path and a recovery walkway.
+    platforms.push(createPlat(5255, 512, 80, 24, 'platform_easy'));   // top 500
+    platforms.push(createPlat(5410, 467, 100, 24, 'platform_medium')); // top 455
+    platforms.push(createPlat(5350, 650, 320, 40, 'metal'));          // top 630 [5190,5510]
     platforms.push(createPlat(5850, 420, 700, 40, 'metal'));          // obere Ebene top 400 [5500,6200]
     platforms.push(...pipePair(5650, 400));
     platforms.push(...pipePair(6050, 400));
     platforms.push(createPlat(6450, 422, 200, 24, 'platform_medium')); // Abstieg top 410
+    platforms.push(createPlat(6600, 720, 140, 40, 'metal'));          // catch below descent
     platforms.push(createPlat(7000, 620, 700, 40, 'metal'));          // top 600  [6650,7350]
     platforms.push(createPlat(6250, 380, 80, 160, 'metal'));          // Kanonenblock top 300
     platforms.push(createConveyorPlat(7650, 592, 600, 24, 'metal', -1, 60)); // Band L top 580 [7350,7950]
@@ -269,8 +276,8 @@ export const FACTORY_LEVELS: LevelData[] = [
       id: 51, name: 'Pipeworks', width: 10400, height: 950, biome: 'factory',
       platforms,
       movingPlatforms: [
-        createMovingPlat(5380, 420, 120, 24, 'platform_medium', 'vertical', 120, 24),
-        createMovingPlat(5150, 420, 110, 24, 'platform_hard', 'circular', 80, 20),
+        createMovingPlat(1030, 370, 120, 24, 'platform_medium', 'vertical', 70, 24),
+        createMovingPlat(4980, 350, 110, 24, 'platform_hard', 'circular', 55, 20),
       ],
       coins,
       questionBlocks: [
@@ -337,6 +344,15 @@ export const FACTORY_LEVELS: LevelData[] = [
     platforms.push(createPlat(7100, 220, 120, 120, 'metal'));         // Schornstein 2 top 160
     platforms.push(createPlat(6600, 120, 200, 24, 'platform_hard'));  // Bonus top 108
     platforms.push(createPlat(7400, 300, 400, 40, 'metal'));          // Finale top 280 [7200,7600]
+
+    // Fixed service landings flank the lift shafts so a missed lift never
+    // strands the runner on the lower floors.
+    platforms.push(createPlat(2265, 450, 110, 24, 'platform_medium'));
+    platforms.push(createPlat(2530, 386, 112, 24, 'platform_medium'));
+    platforms.push(createPlat(4755, 650, 90, 24, 'platform_medium'));
+    platforms.push(createPlat(5010, 600, 100, 24, 'platform_medium'));
+    platforms.push(createPlat(6050, 398, 80, 24, 'platform_medium'));
+    platforms.push(createPlat(6285, 329, 112, 24, 'platform_medium'));
 
     const coins = [] as LevelData['coins'];
     coins.push(...coinTrail(150, 700, 1300, 700, 5));
@@ -539,6 +555,10 @@ export const FACTORY_LEVELS: LevelData[] = [
     platforms.push(createPlat(12000, 620, 600, 40, 'metal'));         // top 600  [11700,12300]
     platforms.push(createPlat(12700, 560, 600, 40, 'metal'));         // Ziel top 540 [12400,13000]
     platforms.push(createPlat(12850, 400, 200, 24, 'platform_hard')); // Bonus top 388
+
+    // Fixed catwalk stairs beside the lift connect the two conveyor floors.
+    platforms.push(createPlat(6610, 586, 108, 24, 'platform_medium'));
+    platforms.push(createPlat(6610, 486, 108, 24, 'platform_medium'));
 
     const coins = [] as LevelData['coins'];
     coins.push(...coinTrail(150, 600, 1300, 600, 5));

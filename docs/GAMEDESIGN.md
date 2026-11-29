@@ -411,6 +411,7 @@ createMovingPlat(x, y, w, h, type, moveType, range, speed) - Bewegliche Plattfor
 - Piranhas bleiben bei Spielernähe in der Röhre; Game-Time-Zyklus: verborgen 1800 ms, aufsteigen 650 ms, offen 1400 ms, absteigen 650 ms.
 - Röhrenzugang: ↓ auf dem Deckel; Prüfung anhand der Füße, für kleine und große Figur identisch. L1-Warps behalten ihre Ziellevel.
 - L90: 7600 px, ein Boss mit 3 HP, keine Nebenpatrouillen. Feuerblumen sind auf dem Bodenweg erreichbar; verbrauchte Blumenblöcke regenerieren nach sechs Spielsekunden ohne Feuerkraft. Die Flagge bleibt bis zum Boss-Sieg gesperrt; HP-Bar skaliert auf die tatsächlichen Start-HP. Nach der letzten Flagge erscheint der Siegesbildschirm statt eines erneuten Bosslevels.
+- Die Hauptfahne muss ab dem Levelstart und ab jedem Checkpoint über feste Trittflächen erreichbar sein. Bewegliche und bröckelnde Plattformen bieten zusätzliche Varianten.
 - Solver prüft Auf- und Abwärtssprünge mit vorzeichenrichtiger Ballistik. Aufstieg ist durch min(MAX_JUMP_UP, v²/(2g)) begrenzt; höhere Ziele erhalten keine fiktive Flugzeit. Alle 90 Level bestehen die Prüfung ohne automatische Zusatzplattformen.
 
 ## Klassische Figuren und Bonuselemente
@@ -436,12 +437,14 @@ Die Grafik orientiert sich an der freundlichen, ausdrucksstarken Stimmung modern
 
 ## Levelvielfalt — 18 neue Hauptwege
 
-Referenzanalyse und Umsetzung: [docs/LEVEL_VARIETY_ANALYSIS.md](docs/LEVEL_VARIETY_ANALYSIS.md). L8/9/14/20/28/32/33/38/44/50/58/62/68/70/74/80/86/87 besitzen vollständig neue Geometrie: Schlucht, Becken/Galerien, Eisfelder, Turm, lange Verzweigungen, Dächer, Buchten, Maschinenetagen, Krater, Spuksäle, Felsbänder und Orbitinseln. Alle 18 sind unter 5000 px breit; der Turm ist 2800 px hoch. Sie haben individuelle Abschnittslängen und Checkpoints statt gleicher Vollausstattung mit Movern/Federn/Stacheln.
+Referenzanalyse und Umsetzung: [LEVEL_VARIETY_ANALYSIS.md](LEVEL_VARIETY_ANALYSIS.md). L8/9/14/20/28/32/33/38/44/50/58/62/68/70/74/80/86/87 besitzen vollständig neue Geometrie: Schlucht, Becken/Galerien, Eisfelder, Turm, lange Verzweigungen, Dächer, Buchten, Maschinenetagen, Krater, Spuksäle, Felsbänder und Orbitinseln. Alle 18 sind unter 5000 px breit; der Turm ist 2800 px hoch. Sie haben individuelle Abschnittslängen und Checkpoints statt gleicher Vollausstattung mit Movern/Federn/Stacheln.
 
-Die Kamera folgt in diesen Leveln beiden Laufrichtungen; bestehende Level behalten ihre Vorwärtskamera. Die alte gleiche Abfolge von sechs Levelrollen je Biom ist kein weiteres Designziel. Direkte Steuerung, biomebewusste Lösbarkeit und verbindliche Pins bleiben erhalten. Die 18 Hauptwege benötigen keine Sonderaktionen. Zusätzliche Kollisionskurvenprüfungen berücksichtigen kleine und große Körper; echte Runtime-Playtests bleiben neben den vorbereiteten E2E-Fällen notwendig.
+Die Kamera folgt in diesen Leveln und bei optionalen Rückwegen in beide Laufrichtungen. Die alte gleiche Abfolge von sechs Levelrollen je Biom ist kein weiteres Designziel. Direkte Steuerung, biomebewusste Lösbarkeit und verbindliche Pins bleiben erhalten. Die 18 Hauptwege benötigen keine Sonderaktionen. Zusätzliche Kollisionskurvenprüfungen berücksichtigen kleine und große Körper; echte Runtime-Playtests bleiben neben den vorbereiteten E2E-Fällen notwendig.
 
 Die zweite Welle ergänzt L9 als Pyramide mit inneren Rückwegen, L33 mit Wurzelkammern und Lichtungen, L68 mit Tempelhöfen und Steinarkaden, L70 mit einer tiefen Grabung und Stufenpyramide, L86 mit oberer Zugbrücke und tiefem Wartungsweg sowie L87 mit Kerkerkammern und Lichthöfen. Alle veralteten Objektkoordinaten werden vollständig ersetzt.
 
 ## Reaktive Landschaft und Blütentreppe
 
-Die erste Wiese führt eine optionale Folge von drei begehbaren Blüten mit einem vierstufigen Klangmotiv ein. Eine Berührung der Knospe beginnt die Folge. Die dritte Blüte belohnt ihre erste Landung mit 500 Punkten. Kleine Glockenpflanzen reagieren in Wiese, Wald, Wasser und Strand auf die Nähe der Figur. Die Figuren in allen drei Formen zeigen eigene Aufstiegs- und Fallposen. Die Entwürfe für alle 90 Level und ihre Abnahmekriterien stehen im [Spielplan für lebendigere Welten](docs/WONDER_SPIELPLAN.md).
+Die erste Wiese führt eine optionale Folge von drei begehbaren Blüten mit einem vierstufigen Klangmotiv ein. Eine Berührung der Knospe beginnt die Folge. Die dritte Blüte belohnt ihre erste Landung mit 500 Punkten. Kleine Glockenpflanzen reagieren in allen 15 Biomen auf die Nähe der Figur. Die Figuren in allen drei Formen zeigen eigene Aufstiegs- und Fallposen. Die Entwürfe für alle 90 Level und ihre Abnahmekriterien stehen im [Spielplan für lebendigere Welten](WONDER_SPIELPLAN.md).
+
+Der Kronenweg in 6-2 legt beim Betreten des Astes die Sicht auf den nächsten Absatz frei. Die rhythmische Kolbenfolge in 9-2 verbindet den Wartungsgang mit der oberen Etage. Lampen und Klänge melden das Ausfahren der Kolben.

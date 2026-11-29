@@ -15,7 +15,7 @@ function capture() {
     };
   }
   const graphics = {
-    clear: vi.fn(), fillStyle: vi.fn(), fillEllipse: vi.fn(), fillRoundedRect: vi.fn(), destroy: vi.fn(),
+    clear: vi.fn(), fillStyle: vi.fn(), fillEllipse: vi.fn(), fillRoundedRect: vi.fn(), fillTriangle: vi.fn(), destroy: vi.fn(),
     generateTexture: (key: string) => textures.add(key),
   };
   const scene = {
@@ -46,22 +46,22 @@ describe('BellGarden', () => {
     expect(first.destroy).toHaveBeenCalledOnce();
   });
 
-  it('uses distinct palettes in four natural worlds, caps clumps and reuses baked poses', () => {
+  it('reacts in all ninety levels, uses distinct biome textures and reuses baked poses', () => {
     const palettes = new Set<string>();
-    for (const biome of ['grasslands', 'forest', 'water', 'beach-island']) {
-      const level = ALL_LEVELS.find(level => level.biome === biome)!;
+    for (const level of ALL_LEVELS) {
       const { scene, images, graphics } = capture();
-      new BellGarden(scene as any, level);
+      const garden = new BellGarden(scene as any, level);
       expect(images.length).toBeGreaterThan(0);
       expect(images.length).toBeLessThanOrEqual(24);
       palettes.add(images[0].key);
-      expect(graphics.fillEllipse).toHaveBeenCalled();
+      expect(graphics.fillEllipse.mock.calls.length + graphics.fillTriangle.mock.calls.length +
+        graphics.fillRoundedRect.mock.calls.length).toBeGreaterThan(0);
+      const [first] = images;
+      garden.update(first.x, first.y - 28, 500, 500);
+      expect(first.key, `L${level.id}`).toMatch(/_3$/);
       new BellGarden(scene as any, level);
       expect(graphics.destroy).toHaveBeenCalledOnce();
     }
-    expect(palettes.size).toBe(4);
-    const { scene, images } = capture();
-    new BellGarden(scene as any, ALL_LEVELS[89]);
-    expect(images).toHaveLength(0);
+    expect(palettes.size).toBe(15);
   });
 });

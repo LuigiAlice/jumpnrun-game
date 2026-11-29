@@ -228,6 +228,8 @@ export const CANYON_BASE_LEVELS: LevelData[] = [
       { dx: 640, dy: 240, w: 300, h: 40, type: 'stone' },
     ]));
     platforms.push(createPlat(3900, 760, 900, 40, 'stone'));            // top 740 [3450,4350]
+    // Low shelter between the launch bank and the windy landing.
+    platforms.push(createPlat(4525, 810, 160, 40, 'stone'));
     platforms.push(createPlat(5425, 808, 1250, 136, 'sandstone'));       // top 740 [4800,6050]
     platforms.push(...pitFloor(6050, 740, 300, 150, 'stone')); // Spaltenboden top 890
     platforms.push(createPlat(6480, 830, 120, 24, 'platform_easy'));    // top 818 Ausstieg
@@ -335,6 +337,9 @@ export const CANYON_BASE_LEVELS: LevelData[] = [
     platforms.push(createCrumblePlat(3950, 320, 110, 24));              // top 308
     platforms.push(createPlat(4200, 340, 500, 40, 'stone'));            // top 320 Wandabsatz
     platforms.push(createPlat(5350, 688, 800, 136, 'stone'));            // top 620 [4950,5750]
+    // Two fixed shelves flank the lift on the descent.
+    platforms.push(createPlat(4555, 478, 120, 24, 'sandstone'));
+    platforms.push(createPlat(4840, 571, 120, 24, 'stone'));
     platforms.push(createPlat(6250, 660, 700, 40, 'sandstone'));        // top 640 [5900,6600]
     platforms.push(...gapWithPlatforms(1, 6600, 632, 400, 2, {
       widths: [120, 110], dy: [20, 0],
@@ -425,6 +430,9 @@ export const CANYON_BASE_LEVELS: LevelData[] = [
     platforms.push(createPlat(1500, 720, 300, 24, 'platform_medium'));  // top 708
     platforms.push(createPlat(1900, 660, 260, 24, 'platform_hard'));    // top 648
     platforms.push(createPlat(2390, 700, 320, 40, 'sandstone'));        // top 680 [2230,2550]
+    // Lower wind pockets give the long eagle crossing fixed landings.
+    platforms.push(createPlat(2710, 752, 130, 24, 'sandstone'));
+    platforms.push(createPlat(2950, 707, 140, 24, 'stone'));
     platforms.push(createPlat(3300, 600, 280, 24, 'platform_medium'));  // top 588
     platforms.push(createPlat(3700, 600, 140, 24, 'platform_easy'));    // top 588
     platforms.push(createPlat(3950, 660, 300, 40, 'stone'));            // top 640 [3800,4100]
@@ -542,8 +550,10 @@ export const CANYON_BASE_LEVELS: LevelData[] = [
     platforms.push(createPlat(2280, 830, 120, 24, 'platform_easy'));    // top 818 Ausstieg
     platforms.push(createPlat(3200, 780, 1400, 40, 'stone'));           // top 760 [2500,3900]
     platforms.push(createPlat(4050, 740, 140, 24, 'platform_medium'));  // top 728
+    platforms.push(createPlat(4050, 862, 160, 40, 'sandstone')); // lower recovery shelf
     platforms.push(createPlat(4800, 848, 1200, 136, 'stone'));           // top 780 [4200,5400]
     platforms.push(createPlat(5550, 780, 110, 24, 'platform_easy'));    // top 768 sicherer Steg
+    platforms.push(createPlat(5540, 869, 158, 40, 'sandstone'));   // support under the crumbling crossing
     platforms.push(createCrumblePlat(5650, 720, 130, 24));              // top 708 Abkuerzung
     platforms.push(createPlat(6400, 800, 1400, 40, 'stone'));           // top 780 [5700,7100]
     platforms.push(...gapWithPlatforms(1, 7100, 812, 700, 3, {
@@ -551,8 +561,11 @@ export const CANYON_BASE_LEVELS: LevelData[] = [
       types: ['platform_medium', 'platform_easy', 'platform_hard'], xOffsets: [0, 25, -15],
     }));
     platforms.push(createPlat(8500, 820, 1400, 40, 'stone'));           // top 800 Windkanal [7800,9200]
+    platforms.push(createPlat(7320, 881, 166, 24, 'sandstone'));
+    platforms.push(createPlat(7550, 852, 158, 24, 'stone'));
     platforms.push(createPlat(9380, 760, 140, 24, 'platform_medium'));  // top 748
     platforms.push(createCrumblePlat(9580, 780, 140, 24));              // top 768
+    platforms.push(createPlat(9450, 899, 170, 24, 'sandstone'));   // lower shelf at the wind break
     platforms.push(createPlat(10600, 820, 1800, 40, 'stone'));          // top 800 [9700,11500]
     platforms.push(createPlat(12800, 770, 2400, 40, 'stone'));          // top 750 Aufstiegsbasis [11600,14000]
     platforms.push(createPlat(14700, 830, 1200, 40, 'stone'));          // Fangnetz top 810 [14100,15300]
@@ -566,10 +579,11 @@ export const CANYON_BASE_LEVELS: LevelData[] = [
     platforms.push(createPlat(14400, 730, 160, 24, 'sandstone'));       // top 718
     platforms.push(createPlat(14730, 590, 160, 24, 'stone'));           // top 578
     platforms.push(createPlat(15050, 450, 160, 24, 'stone'));           // top 438
-    platforms.push(createPlat(14750, 310, 160, 24, 'sandstone'));       // top 298
-    platforms.push(createPlat(14450, 170, 170, 24, 'stone'));           // top 158
     platforms.push(createPlat(14600, 100, 700, 60, 'sandstone'));       // Gipfel top 70 [14250,14950]
     platforms.forEach(p => { if (p.type === 'platform_easy' || p.type === 'platform_medium' || p.type === 'platform_hard' || p.type === 'cloud') p.crumble = true; });
+    // The last ledges pass through from below on the open right side of the summit.
+    platforms.push(createPlat(15110, 310, 160, 24, 'platform_medium'));
+    platforms.push(createPlat(15010, 222, 170, 24, 'platform_easy'));
 
     const coins = [] as LevelData['coins'];
     coins.push(...coinTrail(150, 700, 800, 700, 4));

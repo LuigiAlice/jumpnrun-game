@@ -35,6 +35,7 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
     id: 25, name: 'Cloud Hop', width: 8400, height: 720, biome: 'sky-clouds',
     platforms: [
       plat(280, 580, 480, 40, 'cloud'),
+      plat(555, 683, 130, 20, 'cloud'),
       plat(650, 545, 190, 24, 'platform_easy'),
       plat(920, 510, 240, 40, 'cloud'),
       plat(1180, 470, 150, 24, 'platform_medium'),
@@ -115,9 +116,12 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
       plat(1580, 520, 220, 24, 'platform_medium'),
       plat(2050, 520, 700, 40, 'cloud'),
       plat(2680, 480, 320, 40, 'cloud'),
+      // The lower cloud bank gives the revolving raft a fixed alternative.
+      plat(3120, 585, 180, 24, 'platform_medium'),
       ...overhangSection(3350, 440, 900, 3750, 140, 'cloud'),
       plat(4520, 400, 320, 40, 'cloud'),
       ...staircase(4850, 400, 4, 70, 150, 50, 'platform_medium'),
+      plat(5795, 402, 195, 24, 'platform_medium'),
       plat(6250, 300, 380, 40, 'cloud'),
       plat(6800, 340, 340, 40, 'cloud'),
       ...gapWithPlatforms(1, 7000, 332, 1200, 4, {
@@ -131,6 +135,7 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
         { dx: 710, dy: 130, w: 160, type: 'platform_medium' },
       ]),
       plat(9500, 220, 360, 40, 'cloud'),
+      plat(9950, 360, 185, 24, 'platform_easy'),
       plat(10450, 300, 460, 40, 'cloud'),
     ],
     coins: [
@@ -209,6 +214,7 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
         types: ['platform_medium', 'platform_easy', 'cloud', 'platform_hard'],
       }),
       plat(6850, 450, 320, 40, 'cloud'),
+      plat(7310, 570, 200, 24, 'platform_easy'),
       plat(7750, 400, 300, 40, 'cloud'),
       ...zigzagClimb(8100, 440, 4, 90, 120, 140, 'platform_medium'),
       plat(8500, 160, 360, 40, 'cloud'),
@@ -375,6 +381,7 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
       plat(300, 640, 520, 40, 'cloud'),
       plat(800, 610, 200, 24, 'platform_easy'),
       plat(1100, 580, 280, 40, 'cloud'),
+      plat(1500, 665, 180, 24, 'platform_medium'),
       plat(1900, 520, 320, 40, 'cloud'),
       ...gapWithPlatforms(1, 2100, 532, 900, 3, {
         widths: [130, 100, 160], dy: [80, 140, 50], xOffsets: [0, 50, 0],
@@ -390,6 +397,7 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
         types: ['platform_easy', 'platform_medium', 'cloud', 'platform_hard'],
       }),
       plat(4950, 400, 340, 40, 'cloud'),
+      plat(5390, 505, 180, 24, 'platform_medium'),
       plat(5750, 340, 300, 40, 'cloud'),
       ...islandCluster(6150, 380, [
         { dx: 0, dy: 0, w: 170, type: 'cloud' },
@@ -398,6 +406,7 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
         { dx: 620, dy: 120, w: 140, type: 'platform_hard' },
         { dx: 810, dy: 180, w: 120, type: 'platform_easy' },
       ]),
+      plat(7450, 316, 200, 24, 'platform_medium'),
       plat(8050, 280, 460, 40, 'cloud'),
       plat(8700, 340, 320, 40, 'cloud'),
       ...gapWithPlatforms(1, 8900, 352, 1200, 4, {
@@ -405,6 +414,8 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
         types: ['platform_medium', 'cloud', 'platform_easy', 'platform_hard'],
       }),
       plat(10300, 260, 340, 40, 'cloud'),
+      plat(10720, 325, 130, 24, 'platform_medium'),
+      plat(10985, 280, 150, 24, 'platform_easy'),
       plat(11400, 180, 500, 40, 'cloud'),
     ],
     coins: [
@@ -505,11 +516,13 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
       crumble(7250, 368, 140, 24),
       crumble(7550, 328, 140, 24),
       plat(8100, 360, 200, 24, 'platform_medium'),
+      plat(8500, 440, 185, 24, 'platform_medium'),
       plat(9000, 300, 320, 40, 'cloud'),
       crumble(9250, 188, 140, 24),
       crumble(9550, 148, 140, 24),
       crumble(9850, 128, 140, 24),
       plat(10150, 120, 240, 40, 'cloud'),
+      plat(9415, 424, 180, 24, 'platform_medium'),
       plat(9800, 260, 280, 40, 'cloud'),
       plat(10300, 240, 300, 40, 'cloud'),
       plat(10800, 260, 300, 40, 'cloud'),

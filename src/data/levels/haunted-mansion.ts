@@ -733,7 +733,7 @@ export const HAUNTED_MANSION_LEVELS: LevelData[] = [
       goal: { x: 17500, y: 462 },
       timeBonus: 280,
       checkpoints: [
-        createCheckpoint(5000, 876),
+        createCheckpoint(5065, 806),
         createCheckpoint(10800, 876),
         createCheckpoint(13300, 876),
       ],
