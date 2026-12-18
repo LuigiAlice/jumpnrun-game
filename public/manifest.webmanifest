@@ -1,0 +1,10 @@
+{
+  "name": "Super Jump World",
+  "short_name": "Jump World",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#a7dcdf",
+  "theme_color": "#204750"
+}

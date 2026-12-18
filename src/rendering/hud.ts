@@ -14,7 +14,8 @@ export const HUD_TEXT_COLOR = '#38565a';
 export const HUD_TEXT_INSET = 10;
 
 /** Place labels and values at the same inset from their own card. */
-export function hudTextX(icon: typeof HUD_CARDS[number]['icon']): number {
+export function hudTextX(icon: typeof HUD_CARDS[number]['icon'], compact = false): number {
+  if (compact) return 130 + HUD_CARDS.findIndex(card => card.icon === icon) * 140 + HUD_TEXT_INSET;
   const card = HUD_CARDS.find(card => card.icon === icon)!;
   return card.x + HUD_TEXT_INSET;
 }
@@ -24,8 +25,9 @@ export function timerColor(seconds: number): string {
 }
 
 /** Small material-colored symbols keep the status panels readable over every biome. */
-export function drawHudCards(g: Phaser.GameObjects.Graphics): void {
-  for (const { x, icon, accent } of HUD_CARDS) {
+export function drawHudCards(g: Phaser.GameObjects.Graphics, compact = false): void {
+  for (const [index, { x: desktopX, icon, accent }] of HUD_CARDS.entries()) {
+    const x = compact ? 130 + index * 140 : desktopX;
     g.fillStyle(0x263e48, 0.22).fillRoundedRect(x, 15, HUD_CARD_WIDTH, 57, 15)
       .fillStyle(0xfffcf0, 0.97).fillRoundedRect(x, 11, HUD_CARD_WIDTH, 57, 15)
       .lineStyle(2, 0x65818a, 0.55).strokeRoundedRect(x + 1, 12, HUD_CARD_WIDTH - 2, 55, 14)

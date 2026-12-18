@@ -7,9 +7,11 @@ import { GameOverScene } from './scenes/GameOverScene';
 import { goToTitle } from './sceneNav';
 
 import { isTouchDevice } from './input/touchControls';
+import { installFullscreen } from './input/fullscreen';
 import './input/touch.css';
 
 document.documentElement.classList.toggle('touch', isTouchDevice());
+if (isTouchDevice()) installFullscreen();
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   pixelArt: false,
@@ -22,7 +24,7 @@ const config: Phaser.Types.Core.GameConfig = {
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
-    max: { width: 1200, height: 800 }
+    max: isTouchDevice() ? { width: 4096, height: 4096 } : { width: 1200, height: 800 }
   },
   physics: {
     default: 'arcade',
@@ -45,7 +47,7 @@ game.events.once('ready', () => {
 });
 
 window.addEventListener('keydown', (event: KeyboardEvent) => {
-  if (event.key !== 'Escape') return;
+  if (event.key !== 'Escape' || document.fullscreenElement) return;
   const activeGame = game.scene.isActive('Game');
   const activeGameOver = game.scene.isActive('GameOver');
   if (!activeGame && !activeGameOver) return;

@@ -69,7 +69,9 @@ PLAYER_MOVE_SPEED:   300
 
 ### Handy im Querformat
 
-Das Spiel passt den vollständigen 3:2-Ausschnitt an die verfügbare Höhe an. Links liegt das Steuerkreuz für Bewegung, Ranken und Röhren. Rechts liegen Sprung und Feuer. Ein Tipp auf Sprint schaltet das höhere Lauftempo bis zum erneuten Tippen oder Neustart um. Kurzes Antippen und Halten erzeugen unterschiedliche Sprunghöhen.
+Im Querformat nutzt das Spiel bei 1200 logischen Pixeln Breite eine variable Kamerahöhe von 480 bis 800 Pixeln. Dadurch erscheinen die Figur und die Umgebung auf breiten Handys größer. Die Kamera folgt vertikal, die Weltgrenzen bleiben erhalten. Die Vollbildtaste oben rechts schaltet auf unterstützten Geräten die Browserleisten aus. Als Alternative lässt sich das Spiel vom Home-Bildschirm starten.
+
+Links liegen die Richtungstasten für Bewegung, Ranken und Röhren. Rechts liegen Sprung und Feuer. Ein Tipp auf Sprint schaltet das höhere Lauftempo bis zum erneuten Tippen oder Neustart um. Kurzes Antippen und Halten erzeugen unterschiedliche Sprunghöhen.
 
 Im Hochformat pausiert das Spiel und zeigt einen Drehhinweis. Die Pausentaste öffnet Weiter, Neu starten und Levelwahl. Nach einem verlorenen Spiel startet Nochmal das zuletzt gespielte Level mit drei Leben.
 

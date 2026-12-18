@@ -19,7 +19,8 @@ async function checkFit(page: Page) {
     const rect = (window as any).__game.canvas.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0 && rect.left >= -1 && rect.top >= -1 &&
       rect.right <= innerWidth + 1 && rect.bottom <= innerHeight + 1 &&
-      Math.abs(rect.width - rect.height * 1.5) <= 2;
+      rect.width >= innerWidth - 2 && rect.height >= innerHeight - 2 &&
+      Math.abs(rect.width / rect.height - (window as any).__game.canvas.width / (window as any).__game.canvas.height) < 0.01;
   });
   for (const action of ['right', 'jump']) {
     const button = page.locator('[data-action="' + action + '"]');
@@ -100,4 +101,22 @@ test('touch retry returns to the failed level with a single set of controls', as
   await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').currentLevelData?.id === 8);
   await expect(page.locator('#touch-controls')).toHaveCount(1);
   await expect(page.locator('#touch-results')).toHaveCount(0);
+});
+
+test('touch fullscreen persists from level selection into gameplay and exits on tap', async ({ page }) => {
+  await page.goto('http://localhost:5173');
+  await expect(page.locator('#touch-menu')).toBeVisible();
+  const toggle = page.locator('#fullscreen-toggle');
+  await toggle.tap();
+  await page.waitForFunction(() => document.fullscreenElement !== null);
+  await page.locator('#start-level').tap();
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player?.body.blocked.down);
+  expect(await page.evaluate(() => {
+    const root = document.fullscreenElement;
+    return !!root?.contains((window as any).__game.canvas) && root.contains(document.querySelector('#touch-controls'));
+  })).toBe(true);
+  await toggle.tap();
+  await page.waitForFunction(() => document.fullscreenElement === null);
+  await page.locator('[data-action="jump"]').tap();
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player.body.velocity.y < 0);
 });

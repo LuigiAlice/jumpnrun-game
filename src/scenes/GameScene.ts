@@ -1,3 +1,4 @@
+import { mobileHeight } from '../input/fullscreen';
 import { isTouchDevice, TouchControls } from '../input/touchControls';
 import Phaser from 'phaser';
 import { standsOnMovingPlatform } from '../engine/MoverSupport';
@@ -257,6 +258,14 @@ export class GameScene extends Phaser.Scene {
     this.extraGoals = [];
   }
 
+  private fitPhone = () => {
+    this.scale.getParentBounds();
+    const height = mobileHeight(this.scale.parentSize.width, this.scale.parentSize.height);
+    if (this.scale.height !== height) this.scale.setGameSize(GAME_WIDTH, height);
+    else this.scale.refresh();
+    for (const tile of this.bgTiles) tile.y = tile.getData('originalY') * height / GAME_HEIGHT;
+  };
+
   create() {
     this.currentLevelData = loadLevel(this.levelIndex);
     const level = this.currentLevelData;
@@ -270,6 +279,11 @@ export class GameScene extends Phaser.Scene {
 
     this.terrainTextures = new TerrainTextures(this);
     this.setupWorld(level);
+    if (isTouchDevice()) {
+      this.fitPhone();
+      window.addEventListener('resize', this.fitPhone);
+      document.addEventListener('fullscreenchange', this.fitPhone);
+    }
     this.createGroups();
     this.spawnEntities(level);
     this.bellGarden = new BellGarden(this, level);
@@ -450,6 +464,7 @@ export class GameScene extends Phaser.Scene {
       const tile = this.add.tileSprite(GAME_WIDTH / 2, yPositions[i], widths[i], heights[i], `${prefix}_${i}`)
         .setScrollFactor(0, 0)
         .setDepth(depths[i]);
+      tile.setData('originalY', yPositions[i]);
       tile.setData('parallax', scrollFactors[i]);
       this.bgTiles.push(tile);
     }
@@ -1402,11 +1417,12 @@ export class GameScene extends Phaser.Scene {
     const labelStyle = { fontSize: '12px', fontFamily: 'Fredoka, Trebuchet MS, sans-serif', color: '#38565a', stroke: '#fff9e9', strokeThickness: 2 };
     const valueStyle = { fontSize: '22px', fontFamily: 'Fredoka, Trebuchet MS, sans-serif', color: '#38565a', stroke: '#fff9e9', strokeThickness: 2 };
     const hudPanel = this.add.graphics().setScrollFactor(0).setDepth(999);
-    drawHudCards(hudPanel);
+    const compact = isTouchDevice();
+    drawHudCards(hudPanel, compact);
     const hudY = 20;
     const valY = hudY + 18;
-    const scoreX = hudTextX('score'), coinX = hudTextX('coin'), worldX = hudTextX('world');
-    const timeX = hudTextX('time'), livesX = hudTextX('lives');
+    const scoreX = hudTextX('score', compact), coinX = hudTextX('coin', compact), worldX = hudTextX('world', compact);
+    const timeX = hudTextX('time', compact), livesX = hudTextX('lives', compact);
 
     this.scoreText = this.add.text(scoreX, hudY, 'PUNKTE', labelStyle).setScrollFactor(0).setDepth(1000);
     this.coinText = this.add.text(coinX, hudY, 'MÜNZEN', labelStyle).setScrollFactor(0).setDepth(1000);
@@ -2172,6 +2188,9 @@ export class GameScene extends Phaser.Scene {
   };
 
   shutdown(): void {
+    window.removeEventListener('resize', this.fitPhone);
+    document.removeEventListener('fullscreenchange', this.fitPhone);
+    if (this.touchPad && this.scale.height !== GAME_HEIGHT) this.scale.setGameSize(GAME_WIDTH, GAME_HEIGHT);
     this.touchPad?.destroy();
     this.touchPad = undefined;
     for (const { mask, graphics } of this.terrainMasks) { mask.destroy(); graphics.destroy(); }
