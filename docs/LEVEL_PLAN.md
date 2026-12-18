@@ -51,7 +51,7 @@ Alle Biome-Dateien nutzen diese Helfer.
 | Biome | Mechanik | Implementierung |
 |-------|----------|----------------|
 | **ice-snow** | Rutschige Eisflächen | Nur `ice` bei Bodenkontakt: Beschleunigung/Trägheit, zeitnormierte Reibung ×0.96; Schnee bleibt griffig |
-| **water** | Schwimmen | Gravity 600, `vY = -250` per up, Drift `vX * 0.95` |
+| **water** | Schwimmen | Gravity 600, Aufstieg −250 px/s, Absprung am Wasserspiegel −800 px/s, Drift ×0,95 |
 | **space-star** | Low-Gravity | world gravity = 1000 |
 | **sky-clouds** | Wind + Bröckel | Wind in Finale, Background-Animation |
 | **volcano-lava** | Lava-Schaden | `lava` nicht in SOLID_TYPES, Kollision → `die()` |

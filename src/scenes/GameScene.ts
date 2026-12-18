@@ -1,3 +1,4 @@
+import { EXIT_VELOCITY, swimSurface, WaterExit } from '../engine/WaterExit';
 import { mobileHeight } from '../input/fullscreen';
 import { isTouchDevice, TouchControls } from '../input/touchControls';
 import Phaser from 'phaser';
@@ -148,6 +149,7 @@ export class GameScene extends Phaser.Scene {
   private isDead: boolean = false;
   private isTransitioning: boolean = false;
   private isQuitting: boolean = false;
+  private waterExit = new WaterExit();
   private jumpState = createJumpState();
   private externalLaunchPending = false;
   private lastBeltX: number = 0;
@@ -232,6 +234,7 @@ export class GameScene extends Phaser.Scene {
     this.bossHpBar = undefined;
     this.starProtectionMs = 0;
     this.hitProtectionMs = 0;
+    this.waterExit = new WaterExit();
     this.jumpState = createJumpState();
     this.externalLaunchPending = false;
     this.lastCameraX = 0;
@@ -1686,10 +1689,9 @@ export class GameScene extends Phaser.Scene {
       body.velocity.x, direction, this.runKey.isDown || !!pad?.sprint, grounded, surface, delta,
     ));
 
-    const inWaterZone = (this.currentLevelData?.waterZones || []).some(z =>
-      this.inRect(z, this.player.x, this.player.y)
-    );
-    const swimming = (this.currentBiome === 'water' && body.y > 500) || inWaterZone;
+    const surfaceY = swimSurface(this.currentBiome === 'water', this.currentLevelData?.waterZones,
+      body.center.x, body.center.y, body.halfHeight);
+    const swimming = surfaceY !== undefined;
     const climb = this.classicElements?.handleClimbing({
       up, down,
       jumpDown: jumpKey, horizontal: direction,
@@ -1702,14 +1704,17 @@ export class GameScene extends Phaser.Scene {
       this.handlePipeEntry();
       if (this.isTransitioning) return;
     }
+    const surfacing = this.waterExit.step(surfaceY, body.center.y, body.velocity.y, jumpDown,
+      grounded || body.blocked.up || body.touching.up || climb.climbing || this.externalLaunchPending, delta);
+    if (surfacing) body.setVelocityY(Math.min(body.velocity.y, EXIT_VELOCITY));
     const jump = stepJump(this.jumpState, {
       grounded, jumpDown, velocityY: body.velocity.y, deltaMs: delta,
-      suppressed: enteringPipe || swimming || climb.climbing, externalLaunch: this.externalLaunchPending,
+      suppressed: enteringPipe || swimming || climb.climbing, externalLaunch: this.externalLaunchPending || surfacing,
     });
     this.jumpState = jump.state;
     this.externalLaunchPending = false;
     body.setVelocityY(jump.velocityY);
-    if (jump.jumped) this.playJumpSound();
+    if (jump.jumped || surfacing) this.playJumpSound();
 
     this.cameras.main.scrollX = constrainCameraX(
       this.cameras.main.scrollX, this.lastCameraX, this.currentLevelData?.cameraMode, this.currentLevelData?.coinGoal,

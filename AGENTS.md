@@ -110,6 +110,8 @@ Neue Elemente (LevelData-Felder: `springs?: {x,y}[]`, `spikes?: {x,y}[]`, `coinG
 - `cursors.up` → `vY = -250`
 - Horizontal-Drift: `vX * 0.95` pro Frame
 
+- `WaterExit.ts` verbindet die Biomgrenze und Wasserzonen. Beim Auftauchen mit gehaltener Sprungtaste oder innerhalb von 120 ms folgt ein einmaliger Absprung mit −800 px/s. Zustand bei Levelstart zurücksetzen. Tests in `WaterExit` und `e2e/water-exit.test.ts`.
+
 ## Secret Rooms
 - **15 Stück** (eines pro Biome, im 1. Level)
 - Bestehend aus 1 Plattform + 3–5 Coins + optionalem QB

@@ -156,6 +156,8 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 
 - **R-095** – Die mobile Spielansicht passt die Kamerahöhe an das Querformat an. Vollbild lässt sich im Menü und im Spiel umschalten, sofern der Browser es unterstützt. Touch-Steuerung und Statusanzeigen bleiben sichtbar.
 
+- **R-096** – Beim Auftauchen ermöglicht eine gehaltene oder innerhalb von 120 ms erneut gedrückte Sprungtaste den Sprung an Land. Dies gilt für beide Figurgrößen, Tastatur und Touch. Überlappende Wasserbereiche lösen unter Wasser keinen Absprung aus.
+
 ## Traceability
 
 Format: Eine Zeile pro Mapping (R-ID wird bei mehreren Tests wiederholt).
@@ -448,3 +450,6 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-094 | Neustart nach Spielende | e2e/mobile-controls.test.ts | touch retry returns to the failed level |
 | R-095 | Vollbild über den Levelstart hinweg | e2e/mobile-controls.test.ts | touch fullscreen persists |
 | R-095 | Angepasster Bildausschnitt | e2e/mobile-controls.test.ts | landscape fits the screen |
+| R-096 | Wasseroberfläche und Uferhöhe | tests/WaterExit.test.ts | clears high banks |
+| R-096 | Sprungfenster | tests/WaterExit.test.ts | allows a late press once |
+| R-096 | Ausstieg mit Tastatur und Touch | e2e/water-exit.test.ts | swims onto dry land |

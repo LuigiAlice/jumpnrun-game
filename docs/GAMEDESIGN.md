@@ -51,7 +51,7 @@ PLAYER_MOVE_SPEED:   300
 ### Schwimmen (water biome)
 - Aktiv bei `body.y > 500`
 - Gravity reduziert auf 600 (via `body.setGravityY`)
-- `cursors.up` → `vY = -250`
+- ↑, Z oder die Touch-Sprungtaste halten, um mit −250 px/s aufzusteigen. An der Oberfläche löst Halten oder erneutes Drücken innerhalb von 120 ms einen Absprung mit −800 px/s aus. Dabei in Richtung Ufer steuern. Seitliches Verlassen einer Zone unter Wasser löst keinen Absprung aus.
 - Horizontale Trägheit: `vX * 0.95` pro Frame
 
 ## Steuerung
