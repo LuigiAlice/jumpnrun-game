@@ -6,6 +6,10 @@ import { GameScene } from './scenes/GameScene';
 import { GameOverScene } from './scenes/GameOverScene';
 import { goToTitle } from './sceneNav';
 
+import { isTouchDevice } from './input/touchControls';
+import './input/touch.css';
+
+document.documentElement.classList.toggle('touch', isTouchDevice());
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   pixelArt: false,
@@ -18,7 +22,6 @@ const config: Phaser.Types.Core.GameConfig = {
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
-    min: { width: 600, height: 400 },
     max: { width: 1200, height: 800 }
   },
   physics: {

@@ -1,0 +1,103 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const landscape = { width: 844, height: 390 };
+test.use({ hasTouch: true, isMobile: true, viewport: landscape });
+
+async function startLevel(page: Page) {
+  await page.goto('http://localhost:5173');
+  await page.waitForFunction(() => (window as any).__game?.scene.isActive('Title'));
+  await page.evaluate(() => {
+    const game = (window as any).__game;
+    game.scene.stop('Title');
+    game.scene.start('Game', { levelIndex: 0 });
+  });
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player?.body.blocked.down);
+}
+
+async function checkFit(page: Page) {
+  await page.waitForFunction(() => {
+    const rect = (window as any).__game.canvas.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 && rect.left >= -1 && rect.top >= -1 &&
+      rect.right <= innerWidth + 1 && rect.bottom <= innerHeight + 1 &&
+      Math.abs(rect.width - rect.height * 1.5) <= 2;
+  });
+  for (const action of ['right', 'jump']) {
+    const button = page.locator('[data-action="' + action + '"]');
+    await expect(button).toBeInViewport({ ratio: 0.99 });
+    const bounds = await button.boundingBox();
+    expect(Math.min(bounds!.width, bounds!.height)).toBeGreaterThanOrEqual(44);
+  }
+}
+
+test('landscape fits the screen and keeps usable buttons after rotation', async ({ page }) => {
+  await startLevel(page);
+  await checkFit(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('#rotate-phone')).toBeVisible();
+  await page.waitForFunction(() => (window as any).__game.scene.isPaused('Game'));
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.waitForFunction(() => (window as any).__game.scene.isActive('Game'));
+  await checkFit(page);
+  await page.setViewportSize(landscape);
+  await checkFit(page);
+});
+
+test('two fingers run and jump together and release on touch end or cancellation', async ({ page }) => {
+  await startLevel(page);
+  const cdp = await page.context().newCDPSession(page);
+  const points = await Promise.all(['right', 'jump'].map(async (action, id) => {
+    const button = page.locator('[data-action="' + action + '"]');
+    await expect(button).toBeVisible();
+    const box = (await button.boundingBox())!;
+    return { id: id + 1, x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }));
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points });
+  await page.waitForFunction(() => {
+    const velocity = (window as any).__game.scene.getScene('Game').player.body.velocity;
+    return velocity.x > 0 && velocity.y < 0;
+  });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForFunction(() => {
+    const body = (window as any).__game.scene.getScene('Game').player.body;
+    return body.velocity.x === 0 && body.blocked.down;
+  });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points });
+  await page.waitForFunction(() => {
+    const velocity = (window as any).__game.scene.getScene('Game').player.body.velocity;
+    return velocity.x > 0 && velocity.y < 0;
+  });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player.body.velocity.x === 0);
+});
+
+test('touch menu starts the selected level, toggles sprint and returns from pause', async ({page}) => {
+  await page.goto('http://localhost:5173');
+  await page.locator('#next-world').tap();
+  await page.locator('[data-level="2"]').tap();
+  await expect(page.locator('#start-level')).toContainText('2–2');
+  await page.locator('#start-level').tap();
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').currentLevelData?.id === 8);
+  await page.locator('.sprint').tap();
+  await expect(page.locator('.sprint')).toHaveAttribute('aria-pressed','true');
+  await page.locator('.pause').tap();
+  await page.waitForFunction(() => (window as any).__game.scene.isPaused('Game'));
+  await page.getByText('Weiter', {exact:true}).tap();
+  await page.waitForFunction(() => (window as any).__game.scene.isActive('Game'));
+  await page.locator('.pause').tap();
+  await page.getByText('Levelwahl', {exact:true}).tap();
+  await expect(page.locator('#touch-menu')).toBeVisible();
+  await expect(page.locator('#touch-controls')).toHaveCount(0);
+});
+
+test('touch retry returns to the failed level with a single set of controls', async ({page}) => {
+  await startLevel(page);
+  await page.evaluate(() => {
+    const game = (window as any).__game;
+    game.scene.stop('Game');
+    game.scene.start('GameOver', {levelIndex: 7});
+  });
+  await page.locator('#retry-level').tap();
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').currentLevelData?.id === 8);
+  await expect(page.locator('#touch-controls')).toHaveCount(1);
+  await expect(page.locator('#touch-results')).toHaveCount(0);
+});

@@ -132,6 +132,9 @@ Neue Elemente (LevelData-Felder: `springs?: {x,y}[]`, `spikes?: {x,y}[]`, `coinG
 - Piranhas müssen eine Pipe in der Nähe haben (Code handled gracefully)
 - Question Blocks brauchen 56px Mindestabstand für Big Mario
 
+## Handy im Querformat
+- `src/input/touchControls.ts` und `touch.css` ergänzen Mehrfingersteuerung, umschaltbaren Sprint, Drehpause und Menüs. Canvas mit FIT ohne Mindesthöhe. Beim Shutdown alle Pointer und DOM-Elemente freigeben. Touch und Tastatur nutzen dieselben Bewegungsregeln. Tests in `e2e/mobile-controls.test.ts`.
+
 ## Klassisches Bewegungsgefühl
 - `src/engine/PlayerMovement.ts`: reine Game-Time-Steuerung; Walk 300, Shift-Sprint 400; sofortiges Starten/Stoppen/Umkehren auch in der Luft. Nur auf `ice` mit Bodenkontakt: Beschleunigung, Trägheit und zeitnormierte Eisreibung ×0.96. Schnee bleibt griffig.
 - ↑/Z: variable Sprunghöhe, Coyote 90 ms, Buffer 120 ms; kein Auto-Bounce. Springs/Stomps markieren `externalLaunchPending`, damit Jump-Cut externe Impulse nicht kürzt.

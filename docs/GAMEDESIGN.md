@@ -67,6 +67,12 @@ PLAYER_MOVE_SPEED:   300
 | N | Nächstes Level |
 | ESC | Zurück zum Titelmenü |
 
+### Handy im Querformat
+
+Das Spiel passt den vollständigen 3:2-Ausschnitt an die verfügbare Höhe an. Links liegt das Steuerkreuz für Bewegung, Ranken und Röhren. Rechts liegen Sprung und Feuer. Ein Tipp auf Sprint schaltet das höhere Lauftempo bis zum erneuten Tippen oder Neustart um. Kurzes Antippen und Halten erzeugen unterschiedliche Sprunghöhen.
+
+Im Hochformat pausiert das Spiel und zeigt einen Drehhinweis. Die Pausentaste öffnet Weiter, Neu starten und Levelwahl. Nach einem verlorenen Spiel startet Nochmal das zuletzt gespielte Level mit drei Leben.
+
 ## Spieler-Zustände
 
 | Zustand | Größe (body) | Texture | Verhalten |

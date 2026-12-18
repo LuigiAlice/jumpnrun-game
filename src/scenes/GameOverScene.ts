@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config';
-import { goToTitle } from '../sceneNav';
+import { isTouchDevice } from '../input/touchControls';
+import { goToTitle, startGameFromTitle } from '../sceneNav';
 
 export class GameOverScene extends Phaser.Scene {
+  private levelIndex = 0;
   private score: number = 0;
   private victory = false;
   private coins: number = 0;
@@ -17,6 +19,7 @@ export class GameOverScene extends Phaser.Scene {
   init(data: any) {
     this.victory = data?.victory === true;
     this.canRestart = false;
+    this.levelIndex = data?.levelIndex ?? 0;
     this.score = data?.score ?? 0;
     this.coins = data?.coins ?? 0;
   }
@@ -67,6 +70,30 @@ export class GameOverScene extends Phaser.Scene {
     this.add.text(centerX, 420, stars, {
       fontSize: '40px'
     }).setOrigin(0.5);
+
+    if (isTouchDevice()) {
+      const actions = document.createElement('div');
+      actions.id = 'touch-results';
+      actions.style.cssText = 'position:fixed;inset:62% 0 auto;z-index:5;display:flex;justify-content:center;gap:12px';
+      const button = (id: string, label: string, primary: boolean, action: () => void) => {
+        const item = document.createElement('button');
+        item.id = id;
+        item.textContent = label;
+        item.style.cssText = `min-height:46px;padding:0 16px;border:0;border-radius:16px;
+          font:600 clamp(16px,4vh,22px) Fredoka,sans-serif;touch-action:manipulation;
+          background:${primary ? '#167965' : '#ffe193'};color:${primary ? 'white' : '#234957'};
+          box-shadow:0 4px ${primary ? '#0e5246' : '#db9e46'}`;
+        item.onclick = action;
+        actions.append(item);
+      };
+      button('level-select', 'Levelauswahl', false, () => goToTitle(this.game, this));
+      button('retry-level', this.victory ? 'Von vorne' : 'Nochmal', true, () =>
+        startGameFromTitle(this.game, { levelIndex: this.victory ? 0 : this.levelIndex, lives: 3, score: 0 }));
+      document.body.append(actions);
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => actions.remove());
+      this.canRestart = true;
+      return;
+    }
 
     this.add.text(centerX, 560, 'ESC = HAUPTMENÜ', {
       fontSize: '18px',

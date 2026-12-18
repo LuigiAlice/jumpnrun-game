@@ -1,0 +1,85 @@
+#rotate-phone { display:none }
+html.touch, html.touch body { overscroll-behavior:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+html.touch #game-container { height:100dvh; touch-action:none }
+@media (orientation:portrait) {
+  .touch #rotate-phone {
+    display:grid; place-content:center; gap:20px; position:fixed; inset:0; z-index:100;
+    background:linear-gradient(#91d7ef,#e5f4d0); text-align:center; color:#214c51;
+    font:700 22px/1.35 'Trebuchet MS',sans-serif;
+  }
+  .touch #rotate-phone::before {
+    content:''; margin:auto; width:78px; height:40px; border:5px solid currentColor;
+    border-radius:12px; box-shadow:inset -9px 0 currentColor; transform:rotate(-12deg);
+  }
+}
+#touch-controls {
+  --key:clamp(46px,min(7.4vw,16dvh),78px);
+  --edge:max(12px,env(safe-area-inset-bottom));
+  position:fixed; inset:0; z-index:4; pointer-events:none; touch-action:none;
+}
+#touch-controls button {
+  pointer-events:auto; touch-action:none; color:#204750; background:#fffbeaeb;
+  border:2px solid #fff; border-radius:34%; box-shadow:0 4px #3762709c,0 6px 12px #22444926;
+  font:700 clamp(13px,3.8dvh,18px) 'Trebuchet MS',sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+#touch-controls .directions, #touch-controls .actions {
+  position:absolute; bottom:var(--edge); width:calc(3 * var(--key)); height:calc(3 * var(--key));
+}
+#touch-controls .directions { left:max(10px,env(safe-area-inset-left)); }
+#touch-controls .actions { right:max(10px,env(safe-area-inset-right)); }
+#touch-controls .directions button, #touch-controls .actions button { position:absolute; }
+#touch-controls .directions button { width:var(--key); height:var(--key); font:700 calc(.56 * var(--key)) sans-serif; }
+#touch-controls [data-action=left] { left:4%; top:34% }
+#touch-controls [data-action=right] { right:4%; top:34% }
+#touch-controls [data-action=up] { left:33.33%; top:1% }
+#touch-controls [data-action=down] { left:33.33%; bottom:0 }
+#touch-controls [data-action=jump] { bottom:14%; right:2%; width:49%; height:49%; border-radius:50%; background:#ffdf80 }
+#touch-controls [data-action=fire] { bottom:2%; left:4%; width:38%; height:38%; border-radius:50%; background:#ffb39e }
+#touch-controls .sprint { right:16%; top:0; width:51%; height:30%; min-height:44px; border-radius:25px }
+#touch-controls .pause { position:absolute; top:max(8px,env(safe-area-inset-top)); right:max(10px,env(safe-area-inset-right)); width:46px; height:44px }
+#touch-controls button.pressed, #touch-controls button:active, #touch-controls [aria-pressed=true] {
+  background:#75e4c2; transform:translateY(3px); box-shadow:0 1px #376270;
+}
+#touch-controls .pause-sheet:not([hidden]) { position:absolute; inset:0; display:grid; place-items:center; background:#163b4b99; pointer-events:auto }
+#touch-controls .pause-sheet div { display:grid; gap:12px; background:#e4f6e8; padding:20px; border-radius:22px; color:#204750; text-align:center; font:700 22px sans-serif }
+#touch-controls .pause-sheet button { width:190px; min-height:46px; border-radius:16px }
+
+#touch-menu {
+  position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: clamp(5px, 3vh, 24px);
+  padding: env(safe-area-inset-top) max(10px, env(safe-area-inset-right))
+    env(safe-area-inset-bottom) max(10px, env(safe-area-inset-left));
+  color: #234957; user-select: none; -webkit-user-select: none;
+}
+#touch-menu h1 {
+  font: 700 clamp(23px, 8vh, 48px) 'Fredoka', sans-serif;
+  color: #fff3ae; -webkit-text-stroke: 3px #315873; paint-order: stroke fill;
+  text-shadow: 0 3px #315873; letter-spacing: 1px;
+}
+#touch-menu .selection {
+  width: min(100%, 480px); display: grid; gap: clamp(8px, 3vh, 20px);
+  padding: clamp(10px, 4vh, 24px); background: #fffcf0f5;
+  border-radius: 26px; border: 2px solid white; box-shadow: 0 6px 0 #31587340;
+}
+#touch-menu .worlds, #touch-menu .levels {
+  display: grid; grid-template-columns: 48px 1fr 48px; gap: 7px;
+}
+#touch-menu .levels { grid-template-columns: repeat(6, 1fr); }
+#touch-menu button, #touch-menu select {
+  border: 1px solid #b5dcd5; border-radius: 15px; color: inherit;
+  background: white; box-shadow: 0 3px #b5dcd5; touch-action: manipulation;
+  font: 600 clamp(16px, 4.8vh, 21px) 'Fredoka', sans-serif;
+  height: clamp(44px, 13vh, 58px); min-width: 0; cursor: pointer;
+}
+#touch-menu select { width: 100%; text-align: center; text-align-last: center; }
+#touch-menu .worlds button { font-size: 30px; }
+#touch-menu [aria-pressed=true] { background: #ffe193; border-color: #db9e46; box-shadow: 0 3px #db9e46; }
+#touch-menu #start-level { background: #167965; color: white; border-color: #126555; box-shadow: 0 4px #0e5246; }
+#touch-menu button:active { transform: translateY(2px); box-shadow: none; }
+@media (max-height: 238px) { #touch-menu h1 { display: none; } }
+@media (max-width: 355px) { #touch-menu .levels { grid-template-columns: repeat(3, 1fr); } }
+@media (max-aspect-ratio: 19/10) {
+  #touch-controls .directions button, #touch-controls .actions button { opacity:.74 }
+  #touch-controls .pause { top:15% }
+}

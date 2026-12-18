@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { MusicPlayer } from '../audio/musicPlayer';
 import { BIOME_MUSIC } from '../audio/biomeMusic';
-import { getLevelCount, type Biome } from '../data/levels/index';
+import { isTouchDevice } from '../input/touchControls';
+import { type Biome } from '../data/levels/index';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config';
 import { startGameFromTitle } from '../sceneNav';
 
@@ -75,6 +76,10 @@ export class TitleScene extends Phaser.Scene {
         this.backgroundLayers = [];
         const layerY = [320, 360, 400, 440, 480, 520];
         for (let i = 1; i < 7; i++) this.backgroundLayers.push(this.add.image(centerX, layerY[i - 1], `bg_grasslands_${i}`));
+        if (isTouchDevice()) {
+            this.createTouchMenu();
+            return;
+        }
         const card = this.add.graphics();
         card.fillStyle(0x355568, 0.12).fillRoundedRect(252, 284, 696, 292, 28);
         card.fillStyle(0xfffcf0, 0.93).fillRoundedRect(252, 278, 696, 292, 28);
@@ -111,6 +116,57 @@ export class TitleScene extends Phaser.Scene {
         this.selectLevel(0);
     }
     
+    private createTouchMenu() {
+        const menu = document.createElement('section');
+        menu.id = 'touch-menu';
+        menu.setAttribute('aria-label', 'Levelauswahl');
+        menu.innerHTML = `
+          <h1>SUPER JUMP WORLD</h1>
+          <div class="selection">
+            <div class="worlds">
+              <button id="prev-world" aria-label="Vorherige Welt">‹</button>
+              <select id="world-select" aria-label="Welt"></select>
+              <button id="next-world" aria-label="Nächste Welt">›</button>
+            </div>
+            <div class="levels" role="group" aria-label="Level"></div>
+            <button id="start-level"></button>
+          </div>`;
+        const select = menu.querySelector('select')!;
+        this.BIOME_LABELS.forEach((name, i) => select.add(new Option(`Welt ${i + 1} · ${name}`, String(i))));
+        const start = menu.querySelector<HTMLButtonElement>('#start-level')!;
+        const levels = menu.querySelector('.levels')!;
+        const refresh = () => {
+            select.selectedIndex = this.selectedBiome;
+            Array.from(levels.children).forEach((button, i) =>
+                button.setAttribute('aria-pressed', String(i === this.selectedLevel)));
+            start.textContent = `Level ${this.selectedBiome + 1}–${this.selectedLevel + 1} spielen  ▶`;
+        };
+        const chooseWorld = (index: number) => {
+            const count = this.BIOME_NAMES.length;
+            this.selectBiome((index + count) % count);
+            this.startMusic();
+            refresh();
+        };
+        select.onchange = () => chooseWorld(select.selectedIndex);
+        menu.querySelector<HTMLButtonElement>('#prev-world')!.onclick = () => chooseWorld(this.selectedBiome - 1);
+        menu.querySelector<HTMLButtonElement>('#next-world')!.onclick = () => chooseWorld(this.selectedBiome + 1);
+        for (let i = 0; i < 6; i++) {
+            const button = document.createElement('button');
+            button.dataset.level = button.textContent = String(i + 1);
+            button.setAttribute('aria-label', `Level ${i + 1}`);
+            button.onclick = () => {
+                this.selectLevel(i);
+                this.startMusic();
+                refresh();
+            };
+            levels.append(button);
+        }
+        start.onclick = () => this.launchSelectedLevel();
+        refresh();
+        document.body.append(menu);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => menu.remove());
+    }
+
     private createBiomeTabs() {
         const cols = 5;
         const tabWidth = 200;
@@ -285,13 +341,15 @@ export class TitleScene extends Phaser.Scene {
             bg.strokeRoundedRect(-140, -30, 280, 60, 15);
         });
         
-        this.startButton.on('pointerdown', () => {
-            this.stopMusic();
-            startGameFromTitle(this.game, {
-                levelIndex: this.selectedBiome * 6 + this.selectedLevel,
-                lives: 3,
-                score: 0,
-            });
+        this.startButton.on('pointerdown', () => this.launchSelectedLevel());
+    }
+
+    private launchSelectedLevel() {
+        this.stopMusic();
+        startGameFromTitle(this.game, {
+            levelIndex: this.selectedBiome * 6 + this.selectedLevel,
+            lives: 3,
+            score: 0,
         });
     }
     
@@ -326,7 +384,7 @@ export class TitleScene extends Phaser.Scene {
         const biomeNo = this.selectedBiome + 1;
         const levelNo = this.selectedLevel + 1;
         const label = `Welt ${biomeNo} · Level ${levelNo}`;
-        this.levelLabel.setText(label);
+        if (this.levelLabel?.active) this.levelLabel.setText(label);
     }
     
     private updateLevelSelection() {

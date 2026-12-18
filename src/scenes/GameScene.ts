@@ -1,3 +1,4 @@
+import { isTouchDevice, TouchControls } from '../input/touchControls';
 import Phaser from 'phaser';
 import { standsOnMovingPlatform } from '../engine/MoverSupport';
 import { constrainCameraX } from '../engine/CameraRules';
@@ -119,6 +120,7 @@ export class GameScene extends Phaser.Scene {
   private powerUps!: Phaser.Physics.Arcade.Group;
   private fireballs!: Phaser.Physics.Arcade.Group;
   private goal!: Phaser.Physics.Arcade.Sprite;
+  private touchPad?: TouchControls;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private shootKey!: Phaser.Input.Keyboard.Key;
   private spaceShoot!: Phaser.Input.Keyboard.Key;
@@ -381,6 +383,22 @@ export class GameScene extends Phaser.Scene {
     this.restartKey.on('down', this.onRestartKey, this);
     this.nextKey.on('down', this.onNextKey, this);
     
+    if (isTouchDevice()) {
+      this.touchPad = new TouchControls({
+        audio: () => { if (!this.isDead && !this.isTransitioning) this.startBgm(); },
+        pause: paused => {
+          if (paused) {
+            this.game.scene.pause(this);
+            void this.audioContext?.suspend();
+          } else {
+            this.game.scene.resume(this);
+            void this.audioContext?.resume();
+          }
+        },
+        restart: this.onRestartKey,
+        menu: () => this.quitToTitle(),
+      });
+    }
     // Start music on first input (click or key)
     this.input.once('pointerdown', () => this.startBgm());
     this.input.keyboard!.once('keydown', () => this.startBgm());
@@ -1361,7 +1379,7 @@ export class GameScene extends Phaser.Scene {
       ease: 'Power1',
       onComplete: () => {
         this.lives--;
-        if (this.lives <= 0) this.scene.start('GameOver', { score: this.score, coins: this.coinCount });
+        if (this.lives <= 0) this.scene.start('GameOver', { score: this.score, coins: this.coinCount, levelIndex: this.levelIndex });
         else this.scene.restart({
           levelIndex: this.levelIndex,
           lives: this.lives,
@@ -1413,16 +1431,18 @@ export class GameScene extends Phaser.Scene {
     }).setOrigin(0.5).setScrollFactor(0).setDepth(1000);
     hudPanel.fillStyle(0xfffcf0, 0.92).fillRoundedRect(GAME_WIDTH / 2 - title.width / 2 - 12, 65, title.width + 24, 26, 10);
     
-    // ESC hint
-    const controls = this.add.text(GAME_WIDTH - 20, GAME_HEIGHT - 14, '← → Laufen · Shift Sprint · ↑/Z Sprung · ↑/↓ Ranken, Z Absprung · X Feuer · ESC Menü', {
-      fontSize: '12px',
-      fontFamily: 'Fredoka, Trebuchet MS, sans-serif',
-      color: '#38565a',
-      stroke: '#fff9e9',
-      strokeThickness: 1
-    }).setOrigin(1, 1).setScrollFactor(0).setDepth(1000);
-    hudPanel.fillStyle(0xfffcf0, 0.9).fillRoundedRect(GAME_WIDTH - 20 - controls.width - 10,
-      GAME_HEIGHT - controls.height - 19, controls.width + 20, controls.height + 10, 8);
+    if (!isTouchDevice()) {
+      // ESC hint
+      const controls = this.add.text(GAME_WIDTH - 20, GAME_HEIGHT - 14, '← → Laufen · Shift Sprint · ↑/Z Sprung · ↑/↓ Ranken, Z Absprung · X Feuer · ESC Menü', {
+        fontSize: '12px',
+        fontFamily: 'Fredoka, Trebuchet MS, sans-serif',
+        color: '#38565a',
+        stroke: '#fff9e9',
+        strokeThickness: 1
+      }).setOrigin(1, 1).setScrollFactor(0).setDepth(1000);
+      hudPanel.fillStyle(0xfffcf0, 0.9).fillRoundedRect(GAME_WIDTH - 20 - controls.width - 10,
+        GAME_HEIGHT - controls.height - 19, controls.width + 20, controls.height + 10, 8);
+    }
 
     if (levelData?.coinGoal || levelData?.timeGate || levelData?.id === 90) {
       this.coinGateText = this.add.text(GAME_WIDTH / 2, 100, '', {
@@ -1638,11 +1658,16 @@ export class GameScene extends Phaser.Scene {
       this.lastBeltX = 0;
     }
 
-    const direction = this.cursors.left.isDown ? -1 : this.cursors.right.isDown ? 1 : 0;
+    const pad = this.touchPad;
+    const up = this.cursors.up.isDown || !!pad?.down('up');
+    const down = this.cursors.down.isDown || !!pad?.down('down');
+    const jumpKey = this.jumpKey.isDown || !!pad?.read('jump');
+    const direction = this.cursors.left.isDown || pad?.down('left') ? -1
+      : this.cursors.right.isDown || pad?.down('right') ? 1 : 0;
     if (direction !== 0) this.player.setFlipX(direction < 0);
     const surface = groundType === 'ice' ? 'ice' : 'normal';
     body.setVelocityX(stepHorizontalVelocity(
-      body.velocity.x, direction, this.runKey.isDown, grounded, surface, delta,
+      body.velocity.x, direction, this.runKey.isDown || !!pad?.sprint, grounded, surface, delta,
     ));
 
     const inWaterZone = (this.currentLevelData?.waterZones || []).some(z =>
@@ -1650,13 +1675,13 @@ export class GameScene extends Phaser.Scene {
     );
     const swimming = (this.currentBiome === 'water' && body.y > 500) || inWaterZone;
     const climb = this.classicElements?.handleClimbing({
-      up: this.cursors.up.isDown, down: this.cursors.down.isDown,
-      jumpDown: this.jumpKey.isDown, horizontal: direction,
+      up, down,
+      jumpDown: jumpKey, horizontal: direction,
     }, swimming) ?? { climbing: false, launched: false };
     if (climb.launched) this.externalLaunchPending = true;
-    const jumpDown = this.cursors.up.isDown || this.jumpKey.isDown;
+    const jumpDown = up || jumpKey;
     // Pipe intent takes precedence over buffered jumping.
-    const enteringPipe = grounded && this.cursors.down.isDown && !climb.climbing;
+    const enteringPipe = grounded && down && !climb.climbing;
     if (enteringPipe) {
       this.handlePipeEntry();
       if (this.isTransitioning) return;
@@ -1714,7 +1739,7 @@ export class GameScene extends Phaser.Scene {
     } else {
       body.setGravityY(0);
     }
-    if ((this.shootKey.isDown || this.spaceShoot.isDown) && this.isPlayerFire && time > this.lastFired) { this.shootFireball(); this.lastFired = time + 250; }
+    if ((this.shootKey.isDown || this.spaceShoot.isDown || pad?.read('fire')) && this.isPlayerFire && time > this.lastFired) { this.shootFireball(); this.lastFired = time + 250; }
     
     // Keep every layer covering the viewport, even deep into the longest levels.
     // The texture scrolls inside a fixed rectangle rather than the rectangle leaving the screen.
@@ -2147,6 +2172,8 @@ export class GameScene extends Phaser.Scene {
   };
 
   shutdown(): void {
+    this.touchPad?.destroy();
+    this.touchPad = undefined;
     for (const { mask, graphics } of this.terrainMasks) { mask.destroy(); graphics.destroy(); }
     this.terrainMasks = [];
     this.bellGarden?.destroy();
