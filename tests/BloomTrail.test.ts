@@ -81,3 +81,27 @@ describe('Bloom trail', () => {
     for (const view of f.nodes) expect(view.destroy).toHaveBeenCalledTimes(1);
   });
 });
+
+it('parts the grass on approach but waits for contact before growing a platform', () => {
+  const { nodes, body, zone, trail } = fixture();
+  const [, light, left, right] = nodes;
+  trail.update(500);
+  expect(left.setAngle).not.toHaveBeenCalled();
+  Object.assign(body, { left: data.bud.x - 212, right: data.bud.x - 188 });
+  trail.update(175);
+  const mid = right.setAngle.mock.lastCall![0];
+  expect(mid).toBeGreaterThan(0);
+  expect(left.setAngle).toHaveBeenLastCalledWith(-mid);
+  trail.update(175);
+  expect(right.setAngle.mock.lastCall![0]).toBeGreaterThan(mid);
+  expect(zone).not.toHaveBeenCalled();
+  Object.assign(body, { left: data.bud.x - 12, right: data.bud.x + 12 });
+  trail.update(16);
+  expect(light.setVisible).toHaveBeenCalledWith(false);
+  expect(zone).toHaveBeenCalledOnce();
+});
+
+it('keeps patrols off the grass below the flowers', () => {
+  const floor = level.platforms.find(p => p.type === 'grass' && Math.abs(p.x - data.bud.x) < p.w / 2)!;
+  expect(level.enemies.some(e => Math.abs(e.x - floor.x) < floor.w / 2)).toBe(false);
+});

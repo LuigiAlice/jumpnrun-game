@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 async function startLevel(page: Page) {
   await page.goto('http://localhost:5173');
   await page.waitForFunction(() => (window as any).__game?.scene.isActive('Title'));
-  await page.evaluate(() => (window as any).__game.scene.start('Game', { levelIndex: 0 }));
+  await page.evaluate(() => { (window as any).__game.scene.start('Game', { levelIndex: 0 }); });
   await page.waitForFunction(() => {
     const s = (window as any).__game.scene.getScene('Game');
     return s.scene.isActive() && s.player?.body.blocked.down;

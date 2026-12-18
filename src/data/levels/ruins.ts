@@ -318,7 +318,7 @@ export const RUINS_LEVELS: LevelData[] = [
       id: 69, name: 'Säulengänge', width: 10900, height: 950, biome: 'ruins',
       platforms,
       movingPlatforms: [
-        createMovingPlat(3100, 520, 110, 24, 'platform_medium', 'circular', 90, 18),
+        { ...createMovingPlat(3100, 520, 110, 24, 'platform_medium', 'circular', 90, 18), oneWay: true },
       ],
       coins,
       questionBlocks: [

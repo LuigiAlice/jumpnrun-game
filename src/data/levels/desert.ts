@@ -514,3 +514,59 @@ const DESERT_AUTHORED_LEVELS: LevelData[] = [
 
 // Individually anchored landscape, reward and recovery polish; original jump tops stay fixed.
 export const DESERT_LEVELS: LevelData[] = DESERT_AUTHORED_LEVELS.map(polishNatureLevel);
+
+// These changes run after the canyon and pyramid rewrites and before stage routes.
+export function directDesert(level: LevelData): LevelData {
+  const { platforms, coins, enemies } = level;
+  const shelf = (x: number, top: number, width: number) => createPlat(x, top + 12, width, 24, 'platform_easy');
+  const hasShelf = (x: number, top: number) => platforms.some(p => p.x === x && p.y - p.h / 2 === top);
+  switch (level.id) {
+    case 7:
+      if (hasShelf(3600, 600)) return level;
+      // Solid roof over the short-jump lane. Both ends are open.
+      return { ...level, cameraMode: 'bidirectional',
+        keys: [createKey(1230, 320)], doors: [createDoor(663, 448, 30, 80)],
+        platforms: [...platforms.filter(p => p.x < 3430 || p.x > 4090 || p.type !== 'platform_medium'),
+          createPlat(3760, 496, 566, 32, 'sandstone'),
+          createPlat(3600, 620, 66, 40, 'stone'), createPlat(3880, 620, 66, 40, 'stone')],
+        enemies: enemies.map(e => e.x === 3720 ? { ...e, y: 460 } : e),
+        coins: [...coins, ...coinTrail(3680, 597, 3800, 597, 3)] };
+    case 8:
+      if (hasShelf(2290, 902)) return level;
+      // Keep the checkpoint underneath the existing island free.
+      return { ...level, platforms: [...platforms, shelf(2290, 902, 148)],
+        coins: [...coins, { x: 2290, y: 852 }] };
+    case 9:
+      if (hasShelf(2680, 925)) return level;
+      return { ...level, platforms: [...platforms, shelf(2680, 925, 172)],
+        coins: [...coins, ...coinTrail(2632, 878, 2728, 878, 3)] };
+    case 10: {
+      if (hasShelf(1910, 575)) return level;
+      // Two laps share the same centre. The upper spray is reached by jumping
+      // through the steps, the two lower arcs remain accessible in reverse.
+      const loops = [-1, 1].flatMap(side => [
+        ...coinTrail(1910 + side * 115, 425, 1910 + side * 345, 425, 5),
+        ...coinTrail(1910 + side * 115, 636, 1910 + side * 345, 636, 5),
+        { x: 1910 + side * 440, y: 526 },
+      ]);
+      return { ...level,
+        platforms: [...platforms.filter(p => p.x !== 2120),
+          shelf(1680, 470, 240), shelf(1910, 575, 140), shelf(2140, 470, 240),
+          createPlat(1750, 700, 100, 40, 'sand'), createPlat(2130, 700, 340, 40, 'sand')],
+        spikes: level.spikes?.map(s => s.x === 1600 ? { ...s, x: 1370 } : s),
+        coins: [...coins.filter(c => c.x < 1450 || c.x > 2380), ...loops, { x: 1910, y: 530 }],
+        enemies: enemies.map(e => e.x === 2250 ? { ...e, x: 2380 } : e) };
+    }
+    case 11:
+      if (hasShelf(715, 488)) return level;
+      return { ...level, platforms: [...platforms, shelf(715, 488, 148),
+        shelf(1685, 446, 146), shelf(1860, 588, 120), shelf(3220, 504, 128)] };
+    case 12:
+      if (hasShelf(1230, 576)) return level;
+      // Falling projectiles hit these roofs before reaching the floor.
+      return { ...level, platforms: [...platforms,
+        createPlat(1230, 592, 180, 32, 'sandstone'), createPlat(1810, 592, 180, 32, 'sandstone'),
+        createPlat(5480, 486, 186, 32, 'sandstone'), shelf(6550, 370, 116)] };
+    default: return level;
+  }
+}

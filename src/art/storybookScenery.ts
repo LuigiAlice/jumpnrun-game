@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { drawStorybookSkyDetails } from './storybookSkies';
 
 /** Soft distant scenery is decorative: it never changes the level's collision geometry. */
 export const STORYBOOK_LAYER_HEIGHTS = [800, 400, 450, 500, 550, 600, 650] as const;
@@ -198,17 +199,7 @@ export function createStorybookScenery(scene: Phaser.Scene): void {
           g.fillStyle(mix(skyTop, skyBottom, band / 63), 1);
           g.fillRect(0, band * height / 64, 1200, height / 64 + 1);
         }
-        const night = name === 'haunted' || name === 'space' || name === 'castle';
-        glow(g, night ? 0xe7e7ff : 0xfff2bd, 890, 125, 260, night ? 0.24 : 0.34);
-        ellipse(g, night ? 0xfff2db : 0xffefb3, 890, 125, night ? 68 : 86, night ? 68 : 86, 0.9);
-        ellipse(g, 0xffffff, 879, 112, night ? 21 : 28, night ? 15 : 19, 0.35);
-        if (name === 'water') {
-          for (let beam = 0; beam < 5; beam++) ellipse(g, 0xe4fff1, 110 + beam * 250, 210, 115, 640, 0.07);
-        } else if (night) {
-          for (let i = 0; i < 28; i++) star(g, (i * 173 + 53) % 1200, 38 + (i * 83) % 330, 2 + i % 3, 0xfff2d1, 0.25 + i % 4 * 0.12);
-        } else {
-          for (const [x, y, scale] of [[110, 150, 1.1], [470, 95, 0.76], [1090, 240, 0.9]]) wrapped(px => cloud(g, px, y, scale, 0.52), x);
-        }
+        drawStorybookSkyDetails(g, name);
       } else {
         const alpha = 0.48 + layer * 0.065;
         const color = layer < 3 ? far : layer < 5 ? middle : near;

@@ -67,14 +67,14 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 
 ## 7. UI / HUD
 
-- **R-038** – HUD zeigt permanent: World-Level (z. B. „1-1"), Score, Coins, Time und Lives; Boss-HP-Bar bei L90.
+- **R-038** – HUD zeigt permanent World-Level, Punkte, Münzen, Zeit und Leben. Statuskarten und Timer bleiben lesbar, der Münzzähler zeigt auch null. Boss-HP-Bar bei L90.
 - **R-039** – Canvas 1200×800 mit FIT-Skalierung; das Spiel lädt ohne kritische Konsolen-Fehler.
 
 ## 8. Audio
 
 - **R-040** – 15 handkomponierte Biome-Songs, deterministisch (kein Math.random), je ≥ 16 Takte à 16 Steps mit gleich langen melody/bassline/drums-Tracks.
 - **R-041** – Song-Struktur: Hook (erste 32 Steps) kehrt später in der Melodie wieder; Drums enthalten Kick, Snare und HiHat; Snare ausschließlich auf Beats 2 und 4.
-- **R-042** – Musik-Daten-Integrität: keine NaN/negativen Werte, BPM 110–180, Melodie-Register (Median) über dem Bass.
+- **R-042** – Musik-Daten-Integrität: keine NaN/negativen Werte, BPM 84–196, Melodie-Register (Median) über dem Bass.
 - **R-043** – Scheduler: Lookahead-Scheduling (25 ms Poll, 0.12 s Ahead) auf exakter `ctx.currentTime`-Timeline (stepTime); Musik startet beim ersten User-Input (AudioContext-Resume) und stoppt bei Tod, Pause und Levelwechsel.
 
 ## 9. Grafik / Assets
@@ -110,7 +110,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-064** – Melodische Biome-Musik: 15 unterschiedliche Motive mit harmonischen Taktankern, echten Notenlängen und Hook-Reprise; ruhige Biome mit weniger Percussion und langsameren Tempi als Action-Biome. Begleitdichte und Mischung sind pro Song steuerbar.
 - **R-065** – Musik-Wiedergabe: Akkordflächen einmal pro Takt, notenlängentreuer Lead, taktsynchrones Delay, deterministische Percussion sowie vollständige Audio-Knoten-Freigabe beim Stoppen.
 
-- **R-066** – Einheitliche Grafik mit maßgleichen Gegner-/Münzanimationsphasen und eigenem Panzer; Terrain nutzt native Deck-/Füllkacheln statt gestreckter Texturen.
+- **R-066** – Einheitliche Grafik mit maßgleichen Gegner-/Münzanimationsphasen und eigenem Panzer. Terrain nutzt native Deck- und Füllkacheln. Jedes Biom erhält einen eigenen, wiederholbaren Himmel.
 - **R-067** – Verlässliche Gegner-/Itemregeln: Treffer-Schutz ist kein Stern, bewegte Panzer von oben stoppbar, Spiny gefährlich, Bullet Bills ohne Gravitation, Piranhas warten bei Nähe; Pilz/Blume/Stern bewegen sich unterschiedlich.
 - **R-068** – Levelrhythmus aller 90 Level: kompakter gestaffelter Einstieg, individuelle Belohnungs-/Erholungsstellen, geschützte untere Routen und freiwillige Entdeckungsräume; alle Ziele und Bonusplattformen ohne Auto-Fixer erreichbar.
 - **R-069** – Röhrenzugänge prüfen die Fußposition auf dem Deckel; tiefe Levelstarts bleiben in der Kamera sichtbar und Hintergründe decken auch lange Level ab.
@@ -141,6 +141,16 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-086** – Individuelle Spielszenen reagieren auf den Standort, tatsächliche Landungen und Treffer. Die Route durch Kronenweg, Kolbenhalle, Buchten und Bossarena erhält sichtbare Hinweise auf den nächsten Schritt.
 
 - **R-087** – Haupt- und Bonusfahnen sind erreichbar. In jedem Level führt vom Start und von jedem Checkpoint ein Weg zur Hauptfahne über dauerhaft tragende Flächen. Nach jedem Checkpoint startet auch die große Figur außerhalb der Geometrie. Optionale Plattformrouten erlauben Hin- und Rückweg.
+
+- **R-088** – Optionale Spielaufgaben reagieren in den Welten 1–15 auf tatsächliche Kontakte, Bewegungen oder Spielzeit. Die Aufgaben verwenden vorhandene Wege und Mechaniken. In der Burgarena bleibt der Bossablauf unverändert. Belohnungen werden einmal vergeben und Szenen beim Neustart freigegeben.
+- **R-089** – Terrain zeigt materialabhängige Details auf nativen Texturen. Die Darstellung bleibt unabhängig von den Kollisionsflächen und verwendet deterministische Zeichnungen.
+- **R-090** – Freie Ecken von Böden und Plattformen sind sichtbar abgerundet. Zusammenhängende Flächen bleiben geschlossen. Die Kollisionsmaße bleiben erhalten.
+
+- **R-091** – Die 15 Weltenthemen haben eine dynamisch abgesetzte Reprise, eng geführte Streicher und rhythmische Akzente bei unverändertem Grundpuls.
+
+- **R-092** – Alle 15 Welten erhalten eigene Besetzungen mit Solowechsel, harmonischer Gegenstimme, räumlich getrennten Akkordstimmen und ergänzender Percussion.
+
+- **R-093** – Benachbarte Welten unterscheiden sich um mindestens 24 BPM. Jedes Biom besitzt einen eigenen Bass- und Schlagzeugrhythmus und eine neue Antwort auf das wiederkehrende Thema.
 
 ## Traceability
 
@@ -212,7 +222,10 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-035 | Scoring-Tabelle | e2e/elements.test.ts | stomp |
 | R-036 | Level-Clear +1000+TimeBonus | — | — |
 | R-037 | Leben & Tod (Lives--) | e2e/elements.test.ts | spike overlap kills player |
-| R-038 | HUD-Anzeigen | — | — |
+| R-038 | HUD-Karten und Timer-Kontrast | tests/HudPresentation.test.ts | uses dark timer colors for normal, warning and urgent states |
+| R-038 | Kartenpositionen | tests/HudPresentation.test.ts | aligns each label and value to the inset of its own card |
+| R-038 | Statussymbole | tests/HudPresentation.test.ts | draws five framed panels and their status symbols |
+| R-038 | HUD und Bossleiste im Spiel | e2e/rendering-polish.test.ts | shows status values and the boss health bar |
 | R-039 | Canvas fehlerfrei | e2e/game.test.ts | game canvas loads without errors |
 | R-039 | Canvas fehlerfrei | e2e/game.test.ts | game runs without critical console errors |
 | R-040 | 15 deterministische Songs | tests/Music.test.ts | every biome has a song |
@@ -222,7 +235,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-041 | Hook- & Drum-Struktur | tests/Music.test.ts | drums contain kick(1), hat(2) and snare(3) |
 | R-041 | Hook- & Drum-Struktur | tests/Music.test.ts | snare only on beats 2 and 4 |
 | R-042 | Musik-Daten-Integrität | tests/Music.test.ts | no NaN, no negative values in any track |
-| R-042 | Musik-Daten-Integrität | tests/Music.test.ts | bpm within 110-180 for all songs |
+| R-042 | Musik-Daten-Integrität | tests/Music.test.ts | bpm within 84-196 for all songs |
 | R-042 | Musik-Daten-Integrität | tests/Music.test.ts | melody register (median) between 60 and 96 |
 | R-043 | Lookahead-Scheduler & Start/Stop | tests/Music.test.ts | stepTime: one 16th note at 150 bpm equals 0.1s |
 | R-044 | Texturen generiert/gültig | tests/AssetCoverage.test.ts | all platform types in levels should use valid texture names |
@@ -275,6 +288,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-066 | Native Animationsgrößen | tests/PixelAssets.test.ts | generates actual animation frames |
 | R-066 | Terrain-Raster | tests/TerrainRendering.test.ts | repeats original-size pixels |
 | R-066 | Runtime-Terrain | e2e/rendering-polish.test.ts | terrain repeats native pixels |
+| R-066 | Eigenständige Himmel | tests/StorybookSkies.test.ts | draws fifteen distinct deterministic skies |
 | R-067 | Treffer und Stern | tests/EnemyRules.test.ts | keeps hit protection separate |
 | R-067 | Panzer und Stacheln | tests/EnemyRules.test.ts | stops moving shells from above |
 | R-067 | Item-Bewegung | tests/EnemyRules.test.ts | gives flowers, walking mushrooms |
@@ -313,6 +327,9 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-076 | Runde Silhouetten ohne Zuschnitt | tests/StorybookPlayer.test.ts | draws rounded shaded silhouettes |
 | R-077 | Sieben Ebenen je Biom | tests/StorybookScenery.test.ts | generates seven correctly sized |
 | R-077 | Individuelle Motive | tests/StorybookScenery.test.ts | uses distinctive biome motifs |
+| R-077 | Himmelsmotive | tests/StorybookSkies.test.ts | draws fifteen distinct deterministic skies |
+| R-077 | Nahtlose Aurora | tests/StorybookSkies.test.ts | joins the ice aurora at both edges |
+| R-077 | Ringplanet | tests/StorybookSkies.test.ts | draws a ringed planet and a constellation in space |
 
 | R-078 | Stabiler Zielabschluss | tests/GoalFinish.test.ts | holds the player at the reached position |
 | R-078 | Gesperrte Ziele | tests/GoalFinish.test.ts | leaves a locked goal fully playable |
@@ -350,12 +367,33 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 
 | R-064 | Zielkadenz im Welttempo | tests/GoalFanfare.test.ts | lands together on a major chord |
 
+| R-086 | Lichtung vor der Knospe | tests/BloomTrail.test.ts | parts the grass on approach |
+| R-086 | Freie Landung unter den Blüten | tests/BloomTrail.test.ts | keeps patrols off the grass |
+| R-086 | Aufstieg am Stamm | tests/WonderDetours.test.ts | climbs the diagonal trunk from the low path |
+| R-086 | Specht | tests/CanopyFork.test.ts | answers each low landing |
+| R-086 | Holz und Metall | tests/BloomChime.test.ts | plays a short wooden tap |
+| R-086 | Kolben und Paket | tests/PistonHall.test.ts | sounds one strike per landing window |
+| R-086 | Kopffreiheit in der Fabrik | tests/PistonHall.test.ts | leaves room above the first cap |
+| R-086 | Wüste und Münzschleifen | tests/DesertDirection.test.ts | can complete the two oasis loops |
+| R-086 | Meer und Wasserfontäne | tests/SeaDirection.test.ts | reads the real fountain body |
+| R-086 | Warnung vor Eiszapfen | tests/IceDirection.test.ts | warns before each icicle and lets a retreating player escape |
 | R-086 | Apfel im Obstgarten | tests/OrchardApple.test.ts | rolls over the second hill |
 | R-086 | Kronenweg | tests/CanopyFork.test.ts | opens the canopy at the upper fork |
 | R-086 | Wolkensprung und Rückweg | tests/EarlyScenes.test.ts | shows a walk-speed jump arc from cloud contact and allows recovery from below |
 | R-086 | Maschinenhalle | tests/PistonHall.test.ts | staggers the three visual cues |
 | R-086 | Muschelspur | tests/MiddleWorldScenes.test.ts | reveals and rewards the optional shell trail |
 | R-086 | Wappen in der Bossarena | tests/LateWonderScenes.test.ts | sheds one crest piece per hit |
+| R-086 | Begehbare Eichel im Wald | tests/MiddleDirection.test.ts | rolls the acorn into a real landing |
+| R-086 | Vorwarnung für fallende Äste | tests/MiddleDirection.test.ts | warns before a branch falls |
+| R-086 | Panzer am hohlen Stamm | tests/MiddleDirection.test.ts | rewards a moving shell |
+| R-086 | Auftrieb der Bojen | tests/RisingBuoys.test.ts | follows the water surface |
+| R-086 | Bewegliche Landungen an Strand, Fabrik und Vulkan | tests/MiddleMovingLandmarks.test.ts | keeps every moving landing clear of authored fixed terrain throughout its cycle |
+| R-086 | Perle und sammelbarer Münzring | tests/PearlDiveRoute.test.ts | reveals six real pickups at the ring |
+| R-086 | Paketfahrt durch die Fabrik | tests/ParcelRoute.test.ts | visits the lift, stack, rail and counter-belt in order |
+| R-086 | Rollende Sandsteintrommel | tests/SandstoneDrum.test.ts | carries grounded riders without changing a jump |
+| R-086 | Fallender Stempel | tests/LateDirection1112.test.ts | warns before the stamp falls |
+| R-086 | Windhinweise | tests/LateDirection1314.test.ts | matches the direction and warning |
+| R-086 | Turmglocke | tests/LateDirection15.test.ts | rings at actual tower landings |
 
 | R-087 | Bonusfahnen und Weiterweg nach Checkpoints | tests/StrictPhysicsAudit.test.ts | reaches bonus flags and can still finish from every checkpoint |
 | R-087 | Freier Respawn | tests/StrictPhysicsAudit.test.ts | spawns big players clear of terrain |
@@ -370,3 +408,33 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-087 | Dauerhaft tragende Hauptrouten ab Start und Checkpoint | tests/StrictPhysicsAudit.test.ts | connects every start to the main flag on permanent terrain |
 | R-087 | Sprungfolge am ersten Lavasee in 10-2 | tests/LavaCrossing.test.ts | crosses the first Magmasprünge lake |
 | R-087 | Abgetastete Sprungbahnen für beide Körpergrößen | tests/VarietyTraversal.test.ts | has collision-clear fixed fallback routes for both player sizes |
+| R-087 | Zusammenhängende Bodenprofile in Wald bis Vulkan | tests/MiddleRoutes.test.ts | reshapes each authored stretch into continuous, varied ground |
+| R-087 | Feste Wege durch Spukhaus und Ruinen | tests/LateRoutes1112.test.ts | shapes nine distinct stretches |
+| R-087 | Feste Wege durch Canyon und Weltraum | tests/LateRoutes1314.test.ts | keeps the fixed route to the goal reachable |
+| R-087 | Burgwege und Bossarena | tests/LateDirection15.test.ts | reshapes three distinct stretches |
+| R-088 | Kontaktfolgen in den ersten fünf Welten | tests/WorldScenes0105.test.ts | only responds to actual landings, and rewards a route once |
+| R-088 | Kontaktfolgen in den mittleren Welten | tests/WorldScenes0610.test.ts | requires ground contact for landings and upward motion for jumps |
+| R-088 | Freiwillige Fundaufgaben der späten Welten | tests/WorldScenes1115.test.ts | unfolds a one-way ledge and grants the prize only on landing, then cleans up |
+| R-088 | Spiegelung zur Grabkammer | tests/MirrorBasin.test.ts | reveals only after a continuous pause on the basin floor |
+| R-088 | Grabkammer im Spiel | e2e/mirror-basin.test.ts | opens the mirrored niche and reaches it with two jumps |
+| R-088 | Goldene Borte und Uhrwerknische | tests/ClockCornice.test.ts | follows the gold trim in order using real landings |
+| R-088 | Uhrwerknische im Spiel | e2e/clock-cornice.test.ts | follows the gold trim under the railing |
+| R-088 | Empfangsring der Antenne | tests/AntennaSweep.test.ts | requires a falling airborne brush and pays once |
+| R-088 | Antennenring im Spiel | e2e/antenna-sweep.test.ts | brushes the antenna ring while walking off the upper deck |
+| R-088 | Panzerkegel | tests/CastleFinds.test.ts | kicks the physical shell from the side and pays once after the pins fall |
+| R-088 | Blüte nach dem Boss | tests/CastleFinds.test.ts | requires a grounded pause after the boss and plays the four notes once |
+| R-088 | Alle Levelstarts und Spielersteuerung | e2e/all-levels-runtime.test.ts | all 90 levels start, settle and accept a jump and a run |
+| R-089 | Materialdetails und transparente Deckflächen | tests/TerrainDetails.test.ts | draws native-size material fills and transparent caps |
+| R-089 | Terrain ohne Texturstreckung | tests/TerrainRendering.test.ts | composes the wider material and its transparent cap at native size |
+| R-090 | Geschlossene Bodenübergänge | tests/TerrainTopology.test.ts | keeps continuous floor seams square |
+| R-090 | Gerundete Materialflächen | tests/TerrainRounding.test.ts | clips exposed corners once and repeats native-size material without stretching |
+| R-090 | Durchgehende Plattformkanten | tests/PlatformRibbons.test.ts | paints a continuous highlight and outline without seams between tiles |
+| R-090 | Rundungen und Kollisionen im Spiel | e2e/rounded-terrain.test.ts | exposed terrain corners are rounded while bodies and shared seams stay intact |
+| R-091 | Stimmführung bis zum Schleifenanfang | tests/Orchestration.test.ts | keeps every string triad in a compact register through the loop |
+| R-091 | Dynamik und Rhythmus | tests/Orchestration.test.ts | varies the reprise and keeps swing on subdivisions across all worlds |
+| R-092 | Besetzung und Stereo | tests/MusicPlayer.test.ts | switches soloists in every bridge |
+| R-092 | Gegenstimmen | tests/Counterpoint.test.ts | reserves an independent inner voice |
+| R-092 | Rhythmische Akzente | tests/RhythmSection.test.ts | gives each world its own sparse groove |
+| R-093 | Tempokontrast und zweite Antwort | tests/MusicArrangement.test.ts | separates adjacent worlds by tempo |
+| R-093 | Bass und Schlagzeug | tests/WorldGrooves.test.ts | distinguishes all fifteen openings |
+| R-093 | Zielkadenz bei langsamen Tempi | tests/GoalFanfare.test.ts | before the flag transition |

@@ -1,27 +1,48 @@
 import type Phaser from 'phaser';
 
 // Upper fork in the forest route. The supporting ledge ends at x1450.
-// The grass ledge at x1530 is the first landing across the opening.
+// The green one-way ledge at x1530 is the first landing across the opening.
 const BRANCH = { start: 1030, end: 1450, top: 430 };
 const LANDING = { x: 1548, y: 480 };
 const LEAVES = [0x2b7954, 0x479658, 0x6cb461, 0x9acd66];
 
 export class CanopyFork {
+  private readonly trunk: Phaser.GameObjects.Graphics;
   private readonly art: Phaser.GameObjects.Graphics;
+  private grounded = false;
+  private replyMs = 0;
   private bent = 0;
   private opening = 0;
 
-  constructor(scene: Phaser.Scene, private readonly player: Phaser.Physics.Arcade.Sprite) {
+  constructor(
+    scene: Phaser.Scene,
+    private readonly player: Phaser.Physics.Arcade.Sprite,
+    private readonly note?: (step: number) => void,
+  ) {
+    // The trunk sits behind the player and the collidable branch edges.
+    this.trunk = scene.add.graphics().setDepth(-10);
+    this.drawTrunk(this.trunk);
     this.art = scene.add.graphics().setDepth(6);
     this.draw();
   }
 
   update(delta: number): void {
     const body = this.player.body;
-    const onBranch = !!body?.enable && (body.blocked.down || body.touching.down) &&
+    const grounded = !!body?.enable && (body.blocked.down || body.touching.down);
+    const onBranch = grounded &&
       body.center.x >= BRANCH.start && body.center.x <= BRANCH.end &&
       Math.abs(body.bottom - BRANCH.top) < 3;
     const elapsed = Math.max(0, delta);
+    if (this.replyMs > 0) {
+      this.replyMs = Math.max(0, this.replyMs - elapsed);
+      if (this.replyMs === 0) this.note?.(0);
+    }
+    if (grounded && !this.grounded && body.bottom >= 600 &&
+        body.center.x >= 1050 && body.center.x <= 1830) {
+      this.note?.(1);
+      this.replyMs = 115;
+    }
+    this.grounded = grounded;
     const bent = approach(this.bent, onBranch ? 1 : 0, elapsed, 65);
     // Keep the opening visible across the jump and any return to the fork.
     const opening = onBranch || this.opening > 0
@@ -31,6 +52,35 @@ export class CanopyFork {
     this.bent = bent;
     this.opening = opening;
     this.draw();
+  }
+
+  private drawTrunk(g: Phaser.GameObjects.Graphics): void {
+    // A diagonal trunk ties the lower stair to the permeable crown.
+    for (const [width, color] of [[114, 0x684433], [93, 0x956346], [47, 0xae8054]]) {
+      g.lineStyle(width, color).beginPath().moveTo(1447, 890)
+        .lineTo(1540, 728).lineTo(1720, 612).lineTo(1767, 511).strokePath();
+    }
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle(LEAVES[i % 4]).fillEllipse(1570 + i * 58, 510 - i % 2 * 4, 79, 29);
+      g.fillStyle(0xffed9a, 0.6).fillEllipse(1580 + i * 58, 509 - i % 2 * 4, 21, 5);
+    }
+    // A red-capped woodpecker clings to the hollow between the steps.
+    g.fillStyle(0x50322c).fillEllipse(1610, 675, 43, 62);
+    g.fillStyle(0x233d47).fillEllipse(1583, 680, 27, 38);
+    g.fillStyle(0xffedc1).fillEllipse(1589, 680, 14, 29);
+    g.fillStyle(0xd99135).fillEllipse(1598, 663, 23, 5);
+    g.fillStyle(0x233d47).fillEllipse(1582, 661, 28, 26);
+    g.fillStyle(0xffedc1).fillEllipse(1586, 662, 19, 17);
+    g.fillStyle(0x233d47).fillEllipse(1589, 660, 5, 6);
+    g.fillStyle(0xe65342).fillEllipse(1579, 651, 27, 11);
+
+    // A woven nest on the shelf opposite the first step.
+    g.fillStyle(0x754133).fillEllipse(1300, 638, 76, 26);
+    g.fillStyle(0xe4aa5f).fillEllipse(1300, 630, 81, 15);
+    g.fillStyle(0x603828).fillEllipse(1300, 629, 62, 10);
+    for (let i = 0; i < 5; i++) {
+      g.fillStyle(0xc28543).fillEllipse(1275 + i * 12, 639 + i % 2 * 3, 21, 4);
+    }
   }
 
   private draw(): void {
@@ -66,7 +116,10 @@ export class CanopyFork {
     }
   }
 
-  destroy(): void { this.art.destroy(); }
+  destroy(): void {
+    this.trunk.destroy();
+    this.art.destroy();
+  }
 }
 
 function approach(from: number, to: number, delta: number, timeConstant: number): number {

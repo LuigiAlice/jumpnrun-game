@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 async function start(page: Page, levelIndex: number) {
   await page.goto('http://localhost:5173');
   await page.waitForFunction(() => (window as any).__game?.scene.isActive('Title'));
-  await page.evaluate(index => (window as any).__game.scene.start('Game', { levelIndex: index }), levelIndex);
+  await page.evaluate(index => { (window as any).__game.scene.start('Game', { levelIndex: index }); }, levelIndex);
   await page.waitForFunction(() => {
     const scene = (window as any).__game.scene.getScene('Game');
     return scene.scene.isActive() && !!scene.player && scene.player.body.blocked.down;
@@ -17,21 +17,43 @@ test('terrain repeats native pixels with full-size colliders and the correct pip
     const floor = scene.solidPlatforms.getChildren().find((p: any) => p.platformType === 'grass' && p.width >= 400);
     const rim = scene.platforms.getChildren().find((p: any) => p.platformType === 'pipe_top');
     const mover = scene.movingPlatforms.getChildren()[0];
+    const column = floor.texture.getSourceImage() as HTMLCanvasElement;
+    const detail = scene.textures.get('ground_grass_detail').getSourceImage() as HTMLCanvasElement;
+    const pixel = (canvas: HTMLCanvasElement, x: number, y: number) =>
+      Array.from(canvas.getContext('2d')!.getImageData(x, y, 1, 1).data);
     return {
       type: floor.type, width: floor.width, colliderWidth: floor.body.width,
       height: floor.height, colliderHeight: floor.body.height,
-      columnWidth: floor.displayTexture.getSourceImage().width, scaleX: floor.scaleX,
+      columnWidth: column.width, cornerAlpha: pixel(column, 0, 0)[3],
+      nativePixel: pixel(column, 15, 35), detailPixel: pixel(detail, 15, 3), scaleX: floor.scaleX,
       rimKey: rim.texture.key,
       moverWidth: mover.displayWidth, moverTextureWidth: mover.texture.getSourceImage().width,
     };
   });
-  expect(result.type).toBe('TileSprite');
-  expect(result.width).toBe(result.colliderWidth);
-  expect(result.height).toBe(result.colliderHeight);
-  expect(result.columnWidth).toBe(32);
+  expect(result.type).toBe('Image');
+  expect(result.width).toBeCloseTo(result.colliderWidth, 1);
+  expect(result.height).toBeCloseTo(result.colliderHeight, 1);
+  expect(result.columnWidth).toBe(result.width);
+  expect(result.cornerAlpha).toBe(0);
+  expect(result.nativePixel).toEqual(result.detailPixel);
   expect(result.scaleX).toBe(1);
   expect(result.rimKey).toBe('pipe_top');
   expect(result.moverTextureWidth).toBe(result.moverWidth);
+});
+
+test('shows status values and the boss health bar', async ({ page }) => {
+  await start(page, 0);
+  const values = await page.evaluate(() => {
+    const scene = (window as any).__game.scene.getScene('Game');
+    return [scene.scoreValText.text, scene.coinValText.text, scene.worldValText.text,
+      scene.timerValText.text, scene.livesValText.text];
+  });
+  expect(values).toEqual(['000000', 'x00', '1-1', expect.stringMatching(/^\d{3}$/), '3']);
+  await start(page, 89);
+  await page.waitForFunction(() => {
+    const scene = (window as any).__game.scene.getScene('Game');
+    return scene.bossHpBar?.visible && scene.bossHpBar.commandBuffer?.length > 0;
+  });
 });
 
 test('deep level starts stay visible and background layers cover the camera', async ({ page }) => {

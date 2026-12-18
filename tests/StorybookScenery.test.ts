@@ -11,6 +11,10 @@ function capture() {
     fillEllipse: (...args: unknown[]) => calls.push(['ellipse', ...args]),
     fillRoundedRect: (...args: unknown[]) => calls.push(['rounded', ...args]),
     fillRect: (...args: unknown[]) => calls.push(['rect', ...args]),
+    fillPoints: (...args: unknown[]) => calls.push(['points', ...args]),
+    lineStyle: (...args: unknown[]) => calls.push(['lineStyle', ...args]),
+    lineBetween: (...args: unknown[]) => calls.push(['line', ...args]),
+    strokeEllipse: (...args: unknown[]) => calls.push(['strokeEllipse', ...args]),
     generateTexture: (key: string, width: number, height: number) => assets.set(key, { width, height, calls: calls.map(call => [...call]) }),
     destroy: vi.fn(),
   };

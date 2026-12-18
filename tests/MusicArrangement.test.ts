@@ -76,3 +76,14 @@ describe('Melodic biome arrangements', () => {
     }
   });
 });
+
+it('separates adjacent worlds by tempo and gives each returning theme a new answer', () => {
+  const tempos = entries.map(([, song]) => song.bpm);
+  expect(new Set(tempos).size).toBe(15);
+  expect(Math.max(...tempos) - Math.min(...tempos)).toBeGreaterThanOrEqual(100);
+  entries.forEach(([biome, song], i) => {
+    if (i) expect(Math.abs(song.bpm - tempos[i - 1]), biome).toBeGreaterThanOrEqual(24);
+    expect(song.melody.slice(160, 192), biome).not.toEqual(song.melody.slice(32, 64));
+    expect(song.drums.slice(0, 32), biome).not.toEqual(song.drums.slice(128, 160));
+  });
+});

@@ -41,6 +41,8 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
       plat(1180, 470, 150, 24, 'platform_medium'),
       plat(1430, 430, 300, 40, 'cloud'),
       plat(1900, 400, 280, 40, 'cloud'),
+      // A missed second arc has its own return, well below the launch edge.
+      plat(1665, 594, 202, 24, 'platform_easy'),
       ...islandCluster(2250, 400, [
         { dx: 0, dy: 0, w: 170, type: 'cloud' },
         { dx: 230, dy: 70, w: 130, type: 'platform_easy' },
@@ -63,6 +65,7 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
       plat(7700, 180, 420, 40, 'cloud'),
     ],
     coins: [
+      ...coinTrail(1615, 554, 1715, 554, 3),
       ...coinTrail(620, 500, 1150, 425, 5),
       ...coinArc(1500, 350, 4, 70, 60),
       ...coinArc(1700, 380, 5, 90, 70),
@@ -112,6 +115,8 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
     platforms: [
       plat(300, 620, 520, 40, 'cloud'),
       plat(900, 600, 420, 40, 'cloud'),
+      plat(1040, 412, 128, 24, 'platform_medium'),
+      plat(1360, 324, 144, 24, 'platform_easy'),
       plat(1300, 560, 180, 24, 'platform_easy'),
       plat(1580, 520, 220, 24, 'platform_medium'),
       plat(2050, 520, 700, 40, 'cloud'),
@@ -139,6 +144,7 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
       plat(10450, 300, 460, 40, 'cloud'),
     ],
     coins: [
+      ...coinArc(1210, 277, 5, 146, 67),
       ...coinTrail(700, 540, 1600, 460, 6),
       ...coinArc(2150, 440, 5, 140, 60),
       ...coinArc(8450, 240, 5, 80, 70),
@@ -182,7 +188,7 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
     springs: [createSpring(6300, 300), createSpring(8450, 320)],
     spikes: [createSpike(1900, 512), createSpike(2260, 512)],
     windZones: [
-      createWindZone(660, 430, 480, 200, 120, 2500),
+      createWindZone(660, 150, 700, 480, 120, 2500),
       createWindZone(1720, 340, 660, 200, 160, 3000),
     ],
   },
@@ -199,6 +205,7 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
       plat(780, 580, 200, 24, 'platform_easy'),
       plat(1080, 560, 300, 40, 'cloud'),
       ...pipeSection(1, 1200, 620, 3),
+      ...[1330, 1675, 2025].map(x => plat(x, 584, 130, 32, 'cloud')),
       plat(2480, 560, 320, 40, 'cloud'),
       ...plateauSection(2800, 560, [
         { dx: 0, dy: 0, w: 260, h: 40, type: 'cloud' },
@@ -207,6 +214,8 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
         { dx: 700, dy: 60, w: 220, h: 40, type: 'cloud' },
       ]),
       ...pipeSection(1, 3700, 580, 4),
+      ...[3860, 4175, 4525, 4875].map((x, i) => plat(x, 506 - i * 58, 158, 24, 'platform_medium')),
+      plat(5150, 280, 152, 24, 'platform_easy'),
       plat(5330, 520, 340, 40, 'cloud'),
       plat(5400, 240, 160, 24, 'platform_easy'),
       ...gapWithPlatforms(1, 5500, 532, 1200, 4, {
@@ -423,6 +432,7 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
       ...coinArc(1500, 460, 5, 90, 70),
       ...coinDiamond(1900, 440, 60),
       ...coinArc(3150, 340, 5, 90, 70),
+      ...coinTrail(3500, 248, 3750, 188, 4),
       ...coinDiamond(4050, 120, 60),
       ...coinTrail(3865, 380, 4685, 350, 5),
       ...coinArc(4950, 310, 5, 80, 70),
@@ -438,10 +448,8 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
     enemies: [
       createEnemy(1100, 564, 'goomba'),
       createEnemy(1850, 504, 'spiny'),
-      createEnemy(2500, 260, 'lakitu'),
       createEnemy(2800, 240, 'ufo'),
       createEnemy(3000, 320, 'bullet_bill'),
-      createEnemy(3250, 220, 'boo'),
       createEnemy(5400, 160, 'ufo'),
       createEnemy(5900, 200, 'lakitu'),
       createEnemy(6500, 140, 'bullet_bill'),
@@ -530,6 +538,7 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
       plat(12350, 60, 500, 40, 'cloud'),
     ],
     coins: [
+      ...coinLadder(1750, 548, 452, 3),
       ...coinTrail(1400, 620, 2800, 580, 6),
       ...coinTrail(1430, 430, 2380, 250, 5),
       ...coinDiamond(2700, 180, 60),
@@ -547,9 +556,6 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
     ],
     enemies: [
       createEnemy(1080, 634, 'goomba'),
-      createEnemy(2000, 500, 'ufo'),
-      createEnemy(2200, 634, 'koopa'),
-      createEnemy(2500, 480, 'boo'),
       createEnemy(3300, 520, 'bullet_bill'),
       createEnemy(4300, 440, 'lakitu'),
       createEnemy(4600, 544, 'spiny'),
@@ -583,7 +589,7 @@ const SKY_CLOUDS_AUTHORED_LEVELS: LevelData[] = [
     spikes: [createSpike(10850, 252)],
     checkpoints: [createCheckpoint(4600, 560), createCheckpoint(9050, 300)],
     windZones: [
-      createWindZone(1350, 470, 320, 210, 150, 2800),
+      createWindZone(1350, 470, 300, 210, 115, 2800),
       createWindZone(2610, 440, 240, 220, 150, 3200),
       createWindZone(5970, 460, 360, 220, 160, 3000),
     ],

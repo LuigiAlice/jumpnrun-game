@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { createStorybookPlayer } from '../art/storybookPlayer';
 import { createStorybookScenery, createStorybookDecorations } from '../art/storybookScenery';
 import { createClassicAssets } from '../art/classicAssets';
+import { createTerrainDetails } from '../art/terrainDetails';
 import { createPixelEnemies, createPixelCoins, createPixelBlocks, createPixelItems } from '../art/pixelAssets';
 
 export class BootScene extends Phaser.Scene {
@@ -21,6 +22,7 @@ export class BootScene extends Phaser.Scene {
     this.createEnemyTextures();
     this.createCoinTextures();
     this.createBlockTextures();
+    createTerrainDetails(this);
     this.createDecorationTextures();
     createStorybookDecorations(this);
     this.createBackgroundTextures();

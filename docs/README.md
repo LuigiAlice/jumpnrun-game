@@ -7,6 +7,7 @@ Die [Projektregeln](../AGENTS.md) gelten für Änderungen im Repository. Lies di
 | [GAMEDESIGN.md](GAMEDESIGN.md) | Mechaniken, Steuerung, Physik, Gegner, Grafik und Musik |
 | [LEVEL_PLAN.md](LEVEL_PLAN.md) | Aufbau der 90 Level, Ausbauphasen und Abnahmekriterien |
 | [REQUIREMENTS.md](REQUIREMENTS.md) | Anforderungen mit Links zu den zugehörigen Tests |
+| [LEVEL_REGIE.md](LEVEL_REGIE.md) | Designvorschlag für 90 Hauptwege, Bild, Klang, Entdeckungen und Spielproben |
 | [WONDER_SPIELPLAN.md](WONDER_SPIELPLAN.md) | Umsetzungsstand und Entwürfe der reaktiven Szenen |
 | [WONDER_WELTEN_01_05.md](WONDER_WELTEN_01_05.md) | Szenen der Level 1 bis 30 |
 | [WONDER_WELTEN_06_10.md](WONDER_WELTEN_06_10.md) | Szenen der Level 31 bis 60 |

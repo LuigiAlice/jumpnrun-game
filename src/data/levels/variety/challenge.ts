@@ -18,7 +18,9 @@ function machineShaft(): LevelData {
     deck(620, 880, 700, 'stone', 48),
     deck(300, 480, 580, 'metal', 40),
     deck(620, 820, 460, 'metal', 40),
-    deck(900, 1440, 460, 'metal', 64),
+    // The grate above the first piston leaves headroom for the second jump.
+    deck(900, 1300, 460, 'metal', 64),
+    deck(1300, 1440, 460, 'platform_easy', 24),
     deck(1550, 1840, 420, 'platform_easy', 24),
     deck(1970, 2250, 350, 'platform_medium', 24),
     deck(2360, 2670, 420, 'platform_easy', 24),
@@ -40,7 +42,7 @@ function machineShaft(): LevelData {
     questionBlocks: [{ x: 550, y: 1300, contents: 'mushroom' }, { x: 2100, y: 1060, contents: 'flower' }],
     enemies: [
       { x: 1040, y: 1402, type: 'robot' }, { x: 2450, y: 1162, type: 'buzzy_beetle' },
-      { x: 1700, y: 802, type: 'robot' }, { x: 1220, y: 442, type: 'goomba' },
+      { x: 3010, y: 442, type: 'robot' }, { x: 1220, y: 442, type: 'goomba' },
     ],
     decorations: [
       { x: 500, y: 1490, type: 'gear' }, { x: 1800, y: 1250, type: 'pipe' },

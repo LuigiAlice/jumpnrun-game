@@ -4,7 +4,7 @@ test('climbs the three flowers with ordinary jumps and earns the summit reward',
   test.setTimeout(90000);
   await page.goto('http://localhost:5173');
   await page.waitForFunction(() => (window as any).__game?.scene.isActive('Title'));
-  await page.evaluate(() => (window as any).__game.scene.start('Game', { levelIndex: 0, lives: 3, score: 0 }));
+  await page.evaluate(() => void (window as any).__game.scene.start('Game', { levelIndex: 0, lives: 3, score: 0 }));
   await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player?.body.blocked.down);
 
   const flowers = await page.evaluate(() => {

@@ -186,7 +186,7 @@ test.describe('Pilot elements runtime verification', () => {
     expect(guard.dead).toBe(false);
     expect(guard.lives).toBe(locked.lives);
     expect(guard.gateText).toContain('Ziel gesperrt');
-    expect(guard.worldText).toContain('25 Münzen');
+    expect(guard.worldText).toMatch(/noch \d+ Münzen/);
 
     await inGame(page, `
       // Leave the sensor before unlocking so the open-state assertions are observable.

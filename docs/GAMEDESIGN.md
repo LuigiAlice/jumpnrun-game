@@ -233,6 +233,8 @@ Spiny ist wegen seiner Stacheln nicht stompbar. Koopa: Stomp → eigener Panzer;
 - Auch für Rising-Lava-Mechanik genutzt
 
 ### One-Way Plattformen
+
+Bewegliche Plattformen können mit `oneWay: true` ebenfalls nur von oben tragen. Der kreisende Aufzug in 12-3 nutzt das Feld, damit Sprünge von der Sandsteintrommel zur Seitenstufe von unten frei bleiben.
 `platform_easy` `platform_medium` `platform_hard`
 
 - Spieler kann nur von oben landen (checkCollision.down/left/right = false)
@@ -345,34 +347,36 @@ Spiny ist wegen seiner Stacheln nicht stompbar. Koopa: Stomp → eigener Panzer;
 
 ## Audio
 
-Die Themen laufen je nach Welt mit 122 bis 178 BPM. In geeigneten Melodiepausen antwortet ein Holzbläser mit zwei kurzen Akkordtönen. An der Fahne endet jede Welt mit einer eigenen Durkadenz auf ihrem Grundton und in ihrem Tempo.
+Die Suite „Weltenreise“ umfasst 15 neu komponierte Themen. Die gezupfte Begleitung wechselt je nach Welt zwischen fünf Figuren. Der Mittelteil beginnt mit zurückgenommenem Schlagzeug. In der Reprise kehrt die Zupffigur in umgekehrter Reihenfolge zurück. Die Streicher führen ihre Stimmen in enger Lage. Kurze Reflexionen verteilen den Soloklang im Stereobild. Eis, Weltraum, Strand, Wald und Fabrik erhalten eigene Anschläge mit zusätzlichen Obertönen.
+
+Die Themen laufen je nach Welt mit 84 bis 196 BPM. Jedes Biom hat drei eigene Takte für Bass und Schlagzeug, die sich als Ruf, Antwort und Kontrast abwechseln. In Takt 11–12 erklingt eine neue melodische Antwort. Die Zielfanfare kürzt bei langsamen Tempi den Schlussakkord auf die verbleibende Zeit vor dem Szenenwechsel. In geeigneten Melodiepausen antwortet ein Holzbläser mit zwei kurzen Akkordtönen. An der Fahne endet jede Welt mit einer eigenen Durkadenz auf ihrem Grundton und in ihrem Tempo.
 
 - **15 eigenständige handkomponierte Biome-Songs** (`src/audio/biomeMusic.ts`), mit eingängigen Motiven, Antwortphrasen und Hook-Reprise in Takt 9; 16 Takte × 16 Steps. Keine Nintendo-Melodien.
 - **Tondauern**: `melodyDurations` erhält die komponierten Notenlängen in Steps; 0 im Melodie-Track bedeutet Pause oder Fortsetzung ohne neuen Anschlag. Längere Noten klingen tatsächlich aus.
 - **Arrangement pro Biom**: `arpEverySteps`, `percussionGain`, `leadGain`, `padGain`, `delaySend` steuern Dichte und Mischung. Die Melodie bleibt vorn, ruhige Biome haben weniger Schlagzeug und mehr Raum.
 - **Harmonie**: Bassfiguren berücksichtigen Dur/Moll; Akkordflächen wechseln einmal pro Takt, statt sich vierfach über Akkordwechsel zu überlagern.
-- Je nach Biom führen synthetische Flöte, Klarinette, Fagott oder Horn die Melodie. Ein gezupfter Bass und kurze Streicherarpeggien begleiten die gehaltenen Streicherakkorde. Im Titelmenü spielt die Auswahl einer Welt ihr Arrangement an.
+- Jede Welt hat eine eigene Besetzung. In Takt 5–8 wechselt das Soloinstrument. In Takt 5–12 ergänzt eine tiefere Gegenstimme die Melodie. Marimba, Celesta, Steelpan, E-Piano und Harfe haben einen schnellen Anschlag und klingen ab. Die drei Akkordstimmen verteilen sich auf Mitte, links und rechts. Congas, Shaker, Randschläge und Toms ergänzen die freien Plätze im Schlagzeugmuster. Ein gezupfter Bass mit zusätzlichem Grundton und wechselnde Arpeggien begleiten die gehaltenen Akkorde. Im Titelmenü spielt die Auswahl einer Welt ihr Arrangement an.
 - **Scheduler**: `src/audio/musicPlayer.ts` — Lookahead-Scheduling (25ms-Poll, 0.12s Ahead) auf exakter `ctx.currentTime`-Timeline. Audio-Knoten werden bei Ende/Stop freigegeben; Percussion-Noise verwendet einen festen Seed.
 - **SFX** separat via GameScene playNote/playChord (Coin, Gate-Arpeggio, QB).
 - Start bei erstem User-Input (AudioContext-Resume), Stop bei Tod/Pause/Levelwechsel.
 
-| Biom | Musikalische Stimmung |
-|------|-----------------------|
-| grasslands | Fröhlich, federnd, einprägsame Abenteuermelodie |
-| desert | Geheimnisvoll, orientalisch gefärbte Melodik |
-| water | Fließend, sanft und schwebend |
-| ice-snow | Glitzernd, leicht und klar |
-| sky-clouds | Luftig, aufsteigende Melodiebögen |
-| forest | Warm, verspielt und märchenhaft |
-| village | Gemütlich, tänzerisch und freundlich |
-| beach-island | Sonnig und beschwingt |
-| factory | Rhythmisch, präzise und vorwärtsdrängend |
-| volcano-lava | Treibend und spannungsvoll |
-| haunted-mansion | Gespenstisch und zurückhaltend |
-| ruins | Geheimnisvoll und erkundend |
-| canyon-base | Weit, abenteuerlich und beweglich |
-| space-star | Funkelnd, ruhig und schwerelos |
-| castle-final | Dramatisch, entschlossen und melodisch |
+| Biom | BPM | Musikalische Stimmung |
+|------|----:|-----------------------|
+| grasslands | 158 | Fröhlich, federnd, einprägsame Abenteuermelodie |
+| desert | 116 | Geheimnisvoll, orientalisch gefärbte Melodik |
+| water | 88 | Fließend, sanft und schwebend |
+| ice-snow | 128 | Glitzernd, leicht und klar |
+| sky-clouds | 166 | Luftig, aufsteigende Melodiebögen |
+| forest | 110 | Warm, verspielt und märchenhaft |
+| village | 146 | Gemütlich, tänzerisch und freundlich |
+| beach-island | 102 | Sonnig und beschwingt |
+| factory | 154 | Rhythmisch, präzise und vorwärtsdrängend |
+| volcano-lava | 190 | Treibend und spannungsvoll |
+| haunted-mansion | 84 | Gespenstisch und zurückhaltend |
+| ruins | 120 | Geheimnisvoll und erkundend |
+| canyon-base | 178 | Weit, abenteuerlich und beweglich |
+| space-star | 94 | Funkelnd, ruhig und schwerelos |
+| castle-final | 196 | Dramatisch, entschlossen und melodisch |
 
 ## Level Solver (Physics.ts BFS)
 
@@ -435,6 +439,10 @@ Die Grafik orientiert sich an der freundlichen, ausdrucksstarken Stimmung modern
 
 `storybookScenery.ts` erzeugt sieben Parallax-Ebenen je Biom (105 Texturen) mit individuellen Motiven, sanftem Himmelslicht und nahtlos wiederholten Rändern. Neun zentrale Dekotexturen erhalten passende runde Silhouetten. Menü, HUD und Ergebnisbildschirm verwenden helle, gerundete Karten und gut lesbare dunkle Schrift. Levelgeometrie, Kollisionsgrößen und direkte Steuerung bleiben unverändert. Es handelt sich um eine eigene prozedurale 2D-Bilderbuchoptik.
 
+`storybookSkies.ts` zeichnet die Himmelsmotive der 15 Biome, darunter Polarlicht, Unterwasserstrahlen, ein Fabrikzahnrad und einen Ringplaneten. Die Motive werden mit der ersten Hintergrundebene erzeugt und wiederholen sich an den Bildrändern. Sie haben keine Kollisionen.
+
+Die Statuskarten in `src/rendering/hud.ts` besitzen eigene Symbole und bleiben mit Rand innerhalb des Bildes. Die Zeit nutzt dunkle Farben für Warnstufen. Leveltitel und Steuerung erhalten helle Hintergründe, damit sie vor allen Biomen lesbar bleiben. `HudPresentation` prüft Kartenränder, Symbole und Schriftkontrast.
+
 ## Levelvielfalt — 18 neue Hauptwege
 
 Referenzanalyse und Umsetzung: [LEVEL_VARIETY_ANALYSIS.md](LEVEL_VARIETY_ANALYSIS.md). L8/9/14/20/28/32/33/38/44/50/58/62/68/70/74/80/86/87 besitzen vollständig neue Geometrie: Schlucht, Becken/Galerien, Eisfelder, Turm, lange Verzweigungen, Dächer, Buchten, Maschinenetagen, Krater, Spuksäle, Felsbänder und Orbitinseln. Alle 18 sind unter 5000 px breit; der Turm ist 2800 px hoch. Sie haben individuelle Abschnittslängen und Checkpoints statt gleicher Vollausstattung mit Movern/Federn/Stacheln.
@@ -448,3 +456,24 @@ Die zweite Welle ergänzt L9 als Pyramide mit inneren Rückwegen, L33 mit Wurzel
 Die erste Wiese führt eine optionale Folge von drei begehbaren Blüten mit einem vierstufigen Klangmotiv ein. Eine Berührung der Knospe beginnt die Folge. Die dritte Blüte belohnt ihre erste Landung mit 500 Punkten. Kleine Glockenpflanzen reagieren in allen 15 Biomen auf die Nähe der Figur. Die Figuren in allen drei Formen zeigen eigene Aufstiegs- und Fallposen. Die Entwürfe für alle 90 Level und ihre Abnahmekriterien stehen im [Spielplan für lebendigere Welten](WONDER_SPIELPLAN.md).
 
 Der Kronenweg in 6-2 legt beim Betreten des Astes die Sicht auf den nächsten Absatz frei. Die rhythmische Kolbenfolge in 9-2 verbindet den Wartungsgang mit der oberen Etage. Lampen und Klänge melden das Ausfahren der Kolben.
+
+### Erste drei Pilotabschnitte des Regieplans
+
+In 1-1 öffnet sich das Gras bei Annäherung innerhalb von 350 ms. Erst die Berührung der Knospe erzeugt die erste Blüte. Der Wiesenboden darunter bleibt frei von Patrouillen. In 6-2 führt ein schräger Stamm vom unteren Weg durch eine einseitig begehbare Krone. Links liegt ein Nest. Auf Landungen am unteren Stamm antwortet der Specht mit zwei kurzen Holzschlägen.
+
+In 9-2 startet die Bodenplatte einen Zyklus von 3240 ms. Die drei Warnlampen folgen im Abstand von 540 ms. Nach 120 ms beginnt der Hub. 245 ms nach dem jeweiligen Lichtsignal ist der Kolben oben, trägt die Figur und klingt. Das rote Paket erreicht mit dem dritten Schlag das obere Stockwerk. Ein Gitter lässt die Figur von unten durchspringen. Der feste Weg über die Westtreppe bleibt offen.
+
+### Weitere Szenen in Wald bis Vulkan
+
+Die Kokosnuss in 8-3, die Kabinen in 9-4 und die Flöße in 10-2 tragen die Figur auf ihren sichtbaren Bahnen. In 8-6 bewegen sich die Bojen mit der steigenden Wasseroberfläche.
+
+In 8-1 führt eine Perle zu sechs roten Münzen unter dem Steg. Eine Trittstufe führt zurück ans Ufer. In 9-1 fährt ein Paket über beide Bänder und eine Schiene. Das Etikett über der Rampe bringt einmalig Punkte. In 12-3 rastet eine rollende Sandsteintrommel ein und dient als Tritt zur seitlichen Stufe.
+
+24 Bodenprofile ergänzen die bestehenden Hauptwege der Welten 6–10. An den freiwilligen Kontaktstrecken folgen Motive aus den jeweiligen Biomen. Die Eichel in 6-1 trägt erst nach dem Stillstand. Ein bewegter Panzer kann in 6-5 den hohlen Stamm treffen. Der Ast in 6-6 zeigt vor dem Fall Laub und einen Schatten. Die Szenen verwenden Spielzeit und geben Grafik sowie gegebenenfalls Kollisionen beim Szenenwechsel frei. Die noch offenen Spielhandlungen sind im [Regieplan](REGIE_06_10.md) vermerkt.
+## Material und Spielaufgaben
+
+Die Landschaft erhält pro Material eigene Schichten und Oberflächendetails. Gras zeigt Wurzeln und Kiesel, Ruinen zeigen Fugen und Risse, Eis zeigt Adern und Metall zeigt Nieten. Die Grafik folgt den bestehenden Kollisionsflächen.
+
+Freiliegende Ecken von Böden und Plattformen erhalten sanfte Rundungen. Zusammenhängende Flächen behalten geschlossene Übergänge. Schwebende Plattformen erhalten durchgehende Farbverläufe und Lichtkanten. Die Kollisionsflächen und Sprungwege bleiben unverändert.
+
+Die Regiepläne ergänzen freiwillige Aufgaben an vorhandenen Wegen. Kontakte, Sprünge, Pausen und Rückwege lösen sichtbare und hörbare Antworten aus. Der Punktefund ist einmalig. Die Hauptfahne bleibt ohne diese Aufgaben erreichbar. In der Burgarena bleibt der Bosskampf unverändert. Die Kapitelpläne halten die konkreten Aufgaben und offenen Spielproben fest.

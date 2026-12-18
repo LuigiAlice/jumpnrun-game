@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { ALL_LEVELS } from '../src/data/levels';
+import { directDesert } from '../src/data/levels/desert';
 import { applyLevelIdentity, LEVEL_IDENTITIES } from '../src/data/levels/variety';
 
 it('loads eighteen complete main-route identities while leaving the other seventy-two levels untouched', () => {
@@ -13,7 +14,7 @@ it('loads eighteen complete main-route identities while leaving the other sevent
     }
     expect(level.cameraMode).toBe('bidirectional');
     const { stageEvents: _stageEvents, ...levelBeforeStageEvents } = level;
-    const reapplied = applyLevelIdentity(level);
+    const reapplied = directDesert(applyLevelIdentity(level));
     const { stageEvents: _reappliedStageEvents, ...reappliedIdentity } = reapplied;
     expect(reappliedIdentity).toEqual(levelBeforeStageEvents);
     expect(level.width).toBeLessThan(5000);

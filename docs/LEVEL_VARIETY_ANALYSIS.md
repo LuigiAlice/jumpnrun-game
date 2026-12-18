@@ -1,6 +1,6 @@
 # Levelvielfalt: Vergleich und Umbauplan
 
-Stand: 20. November 2026. Analyse der aktuellen 90 Level aus `ALL_LEVELS`, der vorhandenen Engine und veröffentlichter Entwicklerberichte. Keine Behauptung, die Vergleichsspiele hier selbst durchgespielt zu haben. Die zwölf unten beschriebenen Hauptweg-Rewrites sind umgesetzt. Die Messwerte im Befundabschnitt dokumentieren den Zustand vor diesem Umbau.
+Die ursprüngliche Analyse vom 20. November 2026 beschreibt den Zustand vor den ersten zwölf Hauptweg-Rewrites. Inzwischen sind 18 Hauptwege vollständig umgebaut und weitere Bodenabschnitte gestaltet. Das laufende Audit liest `ALL_LEVELS` vor dem Auto-Fixer.
 
 ## Befund im eigenen Spiel
 
@@ -11,9 +11,9 @@ Die Ähnlichkeit betrifft vor allem die Handlungsfolge: nach rechts laufen, klei
 - Die sechs wiederkehrenden Weltslots sind weiterhin erkennbar: Einstieg, Lücken, Röhren, Aufstieg, Horde, Finale. Bereits Phase 9 hat dieses Problem beschrieben; die späteren Politurphasen haben es nicht grundlegend beseitigt.
 - Vielfaltstests prüfen z. B. Plattformbreiten, Höhenschichten, Elementvorkommen und Erreichbarkeit. Sie beweisen weder unterschiedliche Hauptwege noch interessante Entscheidungen.
 
-### Messung der aktuellen Daten
+### Historische Messung vor den Rewrites
 
-Reproduzierbares Audit: `scripts/audit-level-variety.ts` (Aufruf im Dateikopf); Snapshots: [vorher](level-variety-metrics-before.json) und [nachher](level-variety-metrics.json).
+Die folgende Tabelle beschreibt den Ausgangsstand. Das reproduzierbare [aktuelle Audit](level-variety-metrics.json) wird mit `scripts/audit-level-variety.ts` erzeugt. Der [frühere Snapshot](level-variety-metrics-before.json) bleibt zum Vergleich erhalten.
 
 Die Elementzahlen zählen Level mit mindestens einem entsprechenden Element, nicht Objekte. Sie beschreiben Präsenz, nicht tatsächliche Nutzung auf dem Pflichtweg.
 
@@ -64,7 +64,7 @@ Der bisherige Solver kennt weder Lianen noch Federn, Wasser-/Windzonen und Schl�
 
 ## Umgesetzte gezielte Rewrites
 
-Die Auswahl mischt Formen über die Kampagne; sie ist keine neue pro Biom wiederholte Sechserfolge. Die Geometrie liegt in `src/data/levels/variety/`; jedes Level wird vollständig ersetzt, die übrigen 78 bleiben unverändert.
+Die Auswahl mischt Formen über die Kampagne. Die ersten zwölf vollständigen Rewrites liegen in `src/data/levels/variety/`. Sechs weitere Rewrites und lokale Bodenprofile ergänzen die Kampagne. Die folgende Tabelle beschreibt die erste Auswahl.
 
 | Level | Prägende Aufgabe | Hauptweg und Rhythmus | Technik |
 |---|---|---|---|
@@ -122,4 +122,4 @@ L1/L2 behalten ihre Einführungen, L11 seinen Gegner-Pin, L37 den tragenden Bric
 
 Die Kampagne hat weiterhin 90 Level. Bewusste statische Rewrites senken Mover-Vorkommen von 90 auf 78 Level, Federn von 87 auf 76 und Stacheln von 81 auf 69. Die Gesamtbreite sinkt von 1.017.800 auf 946.030 px (71.770 px weniger). Das ist eine Längenmessung, keine behauptete Spielzeitverkürzung. Alle Änderungen bleiben deterministisch und überschreiben veraltete Objektkoordinaten vollständig.
 
-Neue Unit-Tests prüfen unterschiedliche Hauptwegformen, Solver-Erreichbarkeit ohne Mover, Idempotenz, feste Pins, Spawn-/Checkpoint-Sicherheit und beispielhaft durchgehende kollisionsfreie Sprungkurven für kleine/große Körper. Die zusätzliche Kurvenabtastung erkennt Seiten-/Deckenkollisionen, die der reine Ballistiksolver nicht modelliert. Sie ist ebenfalls kein vollständiger Runtime-Beweis. Die 15 neuen E2E-Fälle decken Spawns, Turmsprung, Rückwärtskamera und Zielabschluss ab. Ihre Ausführung ist hier durch `listen EPERM` beim lokalen Serverstart blockiert; echte Playtests bleiben offen.
+Unit-Tests prüfen Hauptwegformen, Erreichbarkeit, Idempotenz, feste Pins, Spawn- und Checkpoint-Sicherheit sowie kollisionsfreie Sprungkurven für beide Körpergrößen. Browserproben decken Spawns, Turmsprung, Rückwärtskamera und Zielabschluss ab. Durchgehende Spielproben bleiben offen. Die Messwerte oben beziehen sich auf die ersten zwölf Rewrites. Der aktuelle Stand steht im [Audit](level-variety-metrics.json).

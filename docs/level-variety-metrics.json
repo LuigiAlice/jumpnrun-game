@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "ALL_LEVELS after biome polish, classic expansion and twelve main-route rewrites, before ensureSolvable",
+  "source": "ALL_LEVELS after authored routes, local contours and scene additions, before ensureSolvable",
   "limitations": [
     "Element presence does not measure player use, distinctiveness or quality.",
     "Widths do not measure play time; heights are world bounds, not path elevation.",
@@ -12,7 +12,7 @@
   "biomeCount": 15,
   "widths": {
     "min": 2200,
-    "median": 10750,
+    "median": 9750,
     "max": 18200
   },
   "worldHeights": {
@@ -20,42 +20,42 @@
     "median": 950,
     "max": 2800
   },
-  "levelsAtLeast12000Wide": 36,
-  "totalWidth": 946030,
+  "levelsAtLeast12000Wide": 34,
+  "totalWidth": 900730,
   "featurePresence": {
-    "springs": 76,
-    "spikes": 69,
-    "checkpoints": 49,
+    "springs": 71,
+    "spikes": 63,
+    "checkpoints": 54,
     "windZones": 9,
     "waterZones": 10,
-    "keys": 17,
-    "doors": 17,
-    "cannons": 8,
+    "keys": 14,
+    "doors": 14,
+    "cannons": 6,
     "vines": 4,
     "fireBars": 4,
     "redCoinChallenges": 6,
     "goals": 3,
     "pipeWarps": 1
   },
-  "movingPlatforms": 78,
+  "movingPlatforms": 72,
   "enemyPresence": {
     "goomba": 68,
     "koopa": 61,
-    "robot": 37
+    "robot": 33
   },
   "coinGates": 16,
   "timeGates": 2,
   "risingFinales": 3,
   "fallingHazardFinales": 5,
   "recurringWorldOrder": {
-    "firstIsShortestIncludingTies": 2,
+    "firstIsShortestIncludingTies": 1,
     "sixthAmongTwoLongestIncludingTies": 13,
     "fifthHasMostEnemiesIncludingTies": 12
   },
   "dominantSurfaceLevels": {
-    "0.5": 22,
-    "0.65": 9,
-    "0.7": 4
+    "0.5": 18,
+    "0.65": 5,
+    "0.7": 3
   },
   "enemyHorizontalGaps": {
     "min": 0,
@@ -79,7 +79,7 @@
         7800,
         7600,
         6900,
-        12000
+        8500
       ],
       "heights": [
         800,
@@ -91,11 +91,11 @@
       ],
       "enemyCounts": [
         4,
-        6,
+        5,
         9,
         8,
-        17,
-        13
+        15,
+        9
       ],
       "enemyKinds": [
         "goomba",
@@ -118,7 +118,7 @@
       "widths": [
         5600,
         4800,
-        6600,
+        3560,
         6600,
         6800,
         7600
@@ -126,7 +126,7 @@
       "heights": [
         800,
         1380,
-        900,
+        1500,
         900,
         850,
         950
@@ -134,7 +134,7 @@
       "enemyCounts": [
         4,
         5,
-        7,
+        5,
         8,
         18,
         11
@@ -215,12 +215,12 @@
         900
       ],
       "enemyCounts": [
-        8,
+        6,
         3,
+        15,
         16,
         17,
-        20,
-        19
+        17
       ],
       "enemyKinds": [
         "buzzy_beetle",
@@ -262,8 +262,8 @@
         8,
         15,
         3,
-        14,
-        15
+        12,
+        12
       ],
       "enemyKinds": [
         "boo",
@@ -290,7 +290,7 @@
       "widths": [
         7000,
         4550,
-        11000,
+        4480,
         12500,
         7600,
         15200
@@ -298,15 +298,15 @@
       "heights": [
         800,
         1100,
-        950,
+        1120,
         950,
         850,
         1000
       ],
       "enemyCounts": [
         8,
-        6,
-        11,
+        5,
+        5,
         11,
         20,
         14
@@ -552,25 +552,25 @@
       ],
       "widths": [
         8800,
-        11200,
+        4800,
         10900,
-        16200,
+        4600,
         12600,
         16200
       ],
       "heights": [
         950,
+        1320,
         950,
-        950,
-        1000,
+        1740,
         950,
         1000
       ],
       "enemyCounts": [
         8,
-        9,
+        4,
         13,
-        14,
+        4,
         17,
         18
       ],
@@ -684,24 +684,24 @@
       ],
       "widths": [
         9500,
-        11500,
-        11200,
+        4680,
+        3780,
         16000,
         16000,
         7600
       ],
       "heights": [
         1000,
-        1000,
-        1000,
+        1440,
+        1460,
         1000,
         1000,
         1000
       ],
       "enemyCounts": [
         12,
-        14,
-        16,
+        4,
+        3,
         22,
         25,
         1
@@ -710,6 +710,7 @@
         "bobomb",
         "boo",
         "boss",
+        "buzzy_beetle",
         "crab",
         "ghost",
         "goomba",
@@ -744,9 +745,9 @@
       "name": "Röhren und verborgene Nischen",
       "dominantTop": 480,
       "dominantWidth": 3300,
-      "totalSurfaceWidth": 9200,
-      "dominantShare": 0.3587,
-      "distinctTops": 19
+      "totalSurfaceWidth": 9440,
+      "dominantShare": 0.3496,
+      "distinctTops": 21
     },
     {
       "id": 4,
@@ -762,26 +763,26 @@
       "name": "Münzjagd auf den Terrassen",
       "dominantTop": 640,
       "dominantWidth": 3900,
-      "totalSurfaceWidth": 6930,
-      "dominantShare": 0.5628,
-      "distinctTops": 14
+      "totalSurfaceWidth": 7170,
+      "dominantShare": 0.5439,
+      "distinctTops": 15
     },
     {
       "id": 6,
       "name": "Wiesenwind-Finale",
       "dominantTop": 640,
-      "dominantWidth": 6600,
-      "totalSurfaceWidth": 11220,
-      "dominantShare": 0.5882,
-      "distinctTops": 19
+      "dominantWidth": 4700,
+      "totalSurfaceWidth": 8430,
+      "dominantShare": 0.5575,
+      "distinctTops": 14
     },
     {
       "id": 7,
       "name": "Sandy Deserts",
       "dominantTop": 640,
       "dominantWidth": 2590,
-      "totalSurfaceWidth": 5824,
-      "dominantShare": 0.4447,
+      "totalSurfaceWidth": 5982,
+      "dominantShare": 0.433,
       "distinctTops": 12
     },
     {
@@ -789,26 +790,26 @@
       "name": "Dünental: hinab zur Oase",
       "dominantTop": 630,
       "dominantWidth": 1100,
-      "totalSurfaceWidth": 5130,
-      "dominantShare": 0.2144,
-      "distinctTops": 11
+      "totalSurfaceWidth": 5278,
+      "dominantShare": 0.2084,
+      "distinctTops": 12
     },
     {
       "id": 9,
-      "name": "Scorpion Sands",
-      "dominantTop": 640,
-      "dominantWidth": 2500,
-      "totalSurfaceWidth": 6790,
-      "dominantShare": 0.3682,
-      "distinctTops": 14
+      "name": "Durch die Pyramide zur Sonnenterrasse",
+      "dominantTop": 1280,
+      "dominantWidth": 2460,
+      "totalSurfaceWidth": 7872,
+      "dominantShare": 0.3125,
+      "distinctTops": 10
     },
     {
       "id": 10,
       "name": "Tomb Raider",
       "dominantTop": 680,
-      "dominantWidth": 1560,
-      "totalSurfaceWidth": 5760,
-      "dominantShare": 0.2708,
+      "dominantWidth": 2000,
+      "totalSurfaceWidth": 6700,
+      "dominantShare": 0.2985,
       "distinctTops": 19
     },
     {
@@ -816,26 +817,26 @@
       "name": "Quicksand Canyon",
       "dominantTop": 640,
       "dominantWidth": 4100,
-      "totalSurfaceWidth": 6460,
-      "dominantShare": 0.6347,
-      "distinctTops": 8
+      "totalSurfaceWidth": 7002,
+      "dominantShare": 0.5855,
+      "distinctTops": 12
     },
     {
       "id": 12,
       "name": "Pharaoh's Tomb",
       "dominantTop": 740,
       "dominantWidth": 1710,
-      "totalSurfaceWidth": 7260,
-      "dominantShare": 0.2355,
-      "distinctTops": 17
+      "totalSurfaceWidth": 7922,
+      "dominantShare": 0.2159,
+      "distinctTops": 20
     },
     {
       "id": 13,
       "name": "Aqua Lagoon",
       "dominantTop": 500,
       "dominantWidth": 2280,
-      "totalSurfaceWidth": 7270,
-      "dominantShare": 0.3136,
+      "totalSurfaceWidth": 7510,
+      "dominantShare": 0.3036,
       "distinctTops": 13
     },
     {
@@ -852,8 +853,8 @@
       "name": "Coral Labyrinth",
       "dominantTop": 300,
       "dominantWidth": 2380,
-      "totalSurfaceWidth": 9820,
-      "dominantShare": 0.2424,
+      "totalSurfaceWidth": 9760,
+      "dominantShare": 0.2439,
       "distinctTops": 11
     },
     {
@@ -870,8 +871,8 @@
       "name": "Abyssal Horde",
       "dominantTop": 680,
       "dominantWidth": 2940,
-      "totalSurfaceWidth": 12550,
-      "dominantShare": 0.2343,
+      "totalSurfaceWidth": 12810,
+      "dominantShare": 0.2295,
       "distinctTops": 18
     },
     {
@@ -879,44 +880,44 @@
       "name": "The Mariana Trench",
       "dominantTop": 500,
       "dominantWidth": 1460,
-      "totalSurfaceWidth": 11860,
-      "dominantShare": 0.1231,
-      "distinctTops": 19
+      "totalSurfaceWidth": 12100,
+      "dominantShare": 0.1207,
+      "distinctTops": 20
     },
     {
       "id": 19,
       "name": "Snowy Path",
       "dominantTop": 560,
-      "dominantWidth": 5200,
-      "totalSurfaceWidth": 9040,
-      "dominantShare": 0.5752,
-      "distinctTops": 8
+      "dominantWidth": 5600,
+      "totalSurfaceWidth": 8820,
+      "dominantShare": 0.6349,
+      "distinctTops": 6
     },
     {
       "id": 20,
       "name": "Eisfelder und Schneeinseln",
       "dominantTop": 650,
       "dominantWidth": 2100,
-      "totalSurfaceWidth": 4620,
-      "dominantShare": 0.4545,
-      "distinctTops": 8
+      "totalSurfaceWidth": 4980,
+      "dominantShare": 0.4217,
+      "distinctTops": 10
     },
     {
       "id": 21,
       "name": "Frozen Tunnels",
       "dominantTop": 600,
-      "dominantWidth": 7900,
-      "totalSurfaceWidth": 14896,
-      "dominantShare": 0.5303,
-      "distinctTops": 13
+      "dominantWidth": 8100,
+      "totalSurfaceWidth": 15476,
+      "dominantShare": 0.5234,
+      "distinctTops": 16
     },
     {
       "id": 22,
       "name": "Iceberg Ascent",
       "dominantTop": 610,
       "dominantWidth": 3370,
-      "totalSurfaceWidth": 12290,
-      "dominantShare": 0.2742,
+      "totalSurfaceWidth": 12498,
+      "dominantShare": 0.2696,
       "distinctTops": 22
     },
     {
@@ -924,45 +925,45 @@
       "name": "Polar Heights",
       "dominantTop": 620,
       "dominantWidth": 8480,
-      "totalSurfaceWidth": 12740,
-      "dominantShare": 0.6656,
-      "distinctTops": 9
+      "totalSurfaceWidth": 13460,
+      "dominantShare": 0.63,
+      "distinctTops": 11
     },
     {
       "id": 24,
       "name": "Frozen Finale",
       "dominantTop": 640,
-      "dominantWidth": 12710,
-      "totalSurfaceWidth": 17550,
-      "dominantShare": 0.7242,
-      "distinctTops": 6
+      "dominantWidth": 12810,
+      "totalSurfaceWidth": 17820,
+      "dominantShare": 0.7189,
+      "distinctTops": 7
     },
     {
       "id": 25,
       "name": "Cloud Hop",
       "dominantTop": 250,
       "dominantWidth": 1220,
-      "totalSurfaceWidth": 6300,
-      "dominantShare": 0.1937,
-      "distinctTops": 20
+      "totalSurfaceWidth": 6632,
+      "dominantShare": 0.184,
+      "distinctTops": 22
     },
     {
       "id": 26,
       "name": "Wind Channel",
       "dominantTop": 520,
       "dominantWidth": 920,
-      "totalSurfaceWidth": 6860,
-      "dominantShare": 0.1341,
-      "distinctTops": 19
+      "totalSurfaceWidth": 7692,
+      "dominantShare": 0.1196,
+      "distinctTops": 24
     },
     {
       "id": 27,
       "name": "Cloud Pipes",
       "dominantTop": 560,
       "dominantWidth": 880,
-      "totalSurfaceWidth": 7270,
-      "dominantShare": 0.121,
-      "distinctTops": 23
+      "totalSurfaceWidth": 8644,
+      "dominantShare": 0.1018,
+      "distinctTops": 29
     },
     {
       "id": 28,
@@ -978,72 +979,72 @@
       "name": "Air Battle",
       "dominantTop": 340,
       "dominantWidth": 960,
-      "totalSurfaceWidth": 6920,
-      "dominantShare": 0.1387,
-      "distinctTops": 23
+      "totalSurfaceWidth": 7760,
+      "dominantShare": 0.1237,
+      "distinctTops": 27
     },
     {
       "id": 30,
       "name": "Cloud Islands Finale",
       "dominantTop": 560,
       "dominantWidth": 1240,
-      "totalSurfaceWidth": 10300,
-      "dominantShare": 0.1204,
-      "distinctTops": 35
+      "totalSurfaceWidth": 10665,
+      "dominantShare": 0.1163,
+      "distinctTops": 37
     },
     {
       "id": 31,
       "name": "Waldweg",
       "dominantTop": 640,
-      "dominantWidth": 5620,
+      "dominantWidth": 5362,
       "totalSurfaceWidth": 6854,
-      "dominantShare": 0.82,
-      "distinctTops": 10
+      "dominantShare": 0.7823,
+      "distinctTops": 11
     },
     {
       "id": 32,
       "name": "Waldweg oder Baumkronen?",
       "dominantTop": 790,
       "dominantWidth": 720,
-      "totalSurfaceWidth": 7660,
-      "dominantShare": 0.094,
-      "distinctTops": 18
+      "totalSurfaceWidth": 7500,
+      "dominantShare": 0.096,
+      "distinctTops": 20
     },
     {
       "id": 33,
-      "name": "Wurzel-Labyrinth",
-      "dominantTop": 680,
-      "dominantWidth": 6830,
-      "totalSurfaceWidth": 10450,
-      "dominantShare": 0.6536,
-      "distinctTops": 14
+      "name": "Unter Wurzeln und durch Lichtungen",
+      "dominantTop": 760,
+      "dominantWidth": 1150,
+      "totalSurfaceWidth": 5930,
+      "dominantShare": 0.1939,
+      "distinctTops": 11
     },
     {
       "id": 34,
       "name": "Baumkronen",
       "dominantTop": 680,
-      "dominantWidth": 3700,
+      "dominantWidth": 3135.7142857142862,
       "totalSurfaceWidth": 11760,
-      "dominantShare": 0.3146,
-      "distinctTops": 20
+      "dominantShare": 0.2666,
+      "distinctTops": 25
     },
     {
       "id": 35,
       "name": "Käfer-Plage",
       "dominantTop": 680,
-      "dominantWidth": 6270,
+      "dominantWidth": 5870,
       "totalSurfaceWidth": 8010,
-      "dominantShare": 0.7828,
-      "distinctTops": 9
+      "dominantShare": 0.7328,
+      "distinctTops": 12
     },
     {
       "id": 36,
       "name": "Wipfelpfad",
       "dominantTop": 780,
-      "dominantWidth": 7480,
-      "totalSurfaceWidth": 15600,
-      "dominantShare": 0.4795,
-      "distinctTops": 19
+      "dominantWidth": 6894.285714285714,
+      "totalSurfaceWidth": 15600.000000000002,
+      "dominantShare": 0.4419,
+      "distinctTops": 24
     },
     {
       "id": 37,
@@ -1052,7 +1053,7 @@
       "dominantWidth": 3100,
       "totalSurfaceWidth": 8530,
       "dominantShare": 0.3634,
-      "distinctTops": 14
+      "distinctTops": 16
     },
     {
       "id": 38,
@@ -1067,46 +1068,46 @@
       "id": 39,
       "name": "Kanalisation",
       "dominantTop": 860,
-      "dominantWidth": 2700,
-      "totalSurfaceWidth": 8110,
-      "dominantShare": 0.3329,
-      "distinctTops": 16
+      "dominantWidth": 2660,
+      "totalSurfaceWidth": 8550,
+      "dominantShare": 0.3111,
+      "distinctTops": 21
     },
     {
       "id": 40,
       "name": "Schornsteine",
       "dominantTop": 640,
       "dominantWidth": 1400,
-      "totalSurfaceWidth": 8100,
-      "dominantShare": 0.1728,
-      "distinctTops": 21
+      "totalSurfaceWidth": 8372,
+      "dominantShare": 0.1672,
+      "distinctTops": 24
     },
     {
       "id": 41,
       "name": "Stadthorde",
       "dominantTop": 700,
       "dominantWidth": 2570,
-      "totalSurfaceWidth": 9910,
-      "dominantShare": 0.2593,
-      "distinctTops": 13
+      "totalSurfaceWidth": 10080,
+      "dominantShare": 0.255,
+      "distinctTops": 16
     },
     {
       "id": 42,
       "name": "Dach-Rennen",
       "dominantTop": 740,
-      "dominantWidth": 4550,
-      "totalSurfaceWidth": 12120,
-      "dominantShare": 0.3754,
-      "distinctTops": 20
+      "dominantWidth": 4310,
+      "totalSurfaceWidth": 13050,
+      "dominantShare": 0.3303,
+      "distinctTops": 27
     },
     {
       "id": 43,
       "name": "Sandy Shores",
       "dominantTop": 550,
-      "dominantWidth": 3540,
-      "totalSurfaceWidth": 7500,
-      "dominantShare": 0.472,
-      "distinctTops": 15
+      "dominantWidth": 3240,
+      "totalSurfaceWidth": 7580,
+      "dominantShare": 0.4274,
+      "distinctTops": 19
     },
     {
       "id": 44,
@@ -1124,7 +1125,7 @@
       "dominantWidth": 1160,
       "totalSurfaceWidth": 9490,
       "dominantShare": 0.1222,
-      "distinctTops": 17
+      "distinctTops": 21
     },
     {
       "id": 46,
@@ -1133,7 +1134,7 @@
       "dominantWidth": 1870,
       "totalSurfaceWidth": 11600,
       "dominantShare": 0.1612,
-      "distinctTops": 21
+      "distinctTops": 23
     },
     {
       "id": 47,
@@ -1142,7 +1143,7 @@
       "dominantWidth": 2760,
       "totalSurfaceWidth": 16430,
       "dominantShare": 0.168,
-      "distinctTops": 15
+      "distinctTops": 17
     },
     {
       "id": 48,
@@ -1160,7 +1161,7 @@
       "dominantWidth": 2480,
       "totalSurfaceWidth": 7572,
       "dominantShare": 0.3275,
-      "distinctTops": 16
+      "distinctTops": 18
     },
     {
       "id": 50,
@@ -1176,18 +1177,18 @@
       "name": "Pipeworks",
       "dominantTop": 580,
       "dominantWidth": 2440,
-      "totalSurfaceWidth": 10202,
-      "dominantShare": 0.2392,
-      "distinctTops": 20
+      "totalSurfaceWidth": 11302,
+      "dominantShare": 0.2159,
+      "distinctTops": 26
     },
     {
       "id": 52,
       "name": "Smokestack Climb",
       "dominantTop": 760,
       "dominantWidth": 1400,
-      "totalSurfaceWidth": 5892,
-      "dominantShare": 0.2376,
-      "distinctTops": 13
+      "totalSurfaceWidth": 6496,
+      "dominantShare": 0.2155,
+      "distinctTops": 21
     },
     {
       "id": 53,
@@ -1196,43 +1197,43 @@
       "dominantWidth": 4250,
       "totalSurfaceWidth": 9870,
       "dominantShare": 0.4306,
-      "distinctTops": 10
+      "distinctTops": 12
     },
     {
       "id": 54,
       "name": "Conveyor Chaos",
       "dominantTop": 660,
-      "dominantWidth": 4400,
-      "totalSurfaceWidth": 13092,
-      "dominantShare": 0.3361,
-      "distinctTops": 17
+      "dominantWidth": 4070,
+      "totalSurfaceWidth": 13308,
+      "dominantShare": 0.3058,
+      "distinctTops": 20
     },
     {
       "id": 55,
       "name": "Lavasteg",
       "dominantTop": 200,
       "dominantWidth": 1980,
-      "totalSurfaceWidth": 13962,
-      "dominantShare": 0.1418,
-      "distinctTops": 29
+      "totalSurfaceWidth": 14529,
+      "dominantShare": 0.1363,
+      "distinctTops": 35
     },
     {
       "id": 56,
       "name": "Magmasprünge",
       "dominantTop": 470,
-      "dominantWidth": 2450,
-      "totalSurfaceWidth": 12840,
-      "dominantShare": 0.1908,
-      "distinctTops": 22
+      "dominantWidth": 2460,
+      "totalSurfaceWidth": 14184,
+      "dominantShare": 0.1734,
+      "distinctTops": 25
     },
     {
       "id": 57,
       "name": "Obsidianröhren",
       "dominantTop": 620,
-      "dominantWidth": 7170,
-      "totalSurfaceWidth": 14132,
-      "dominantShare": 0.5074,
-      "distinctTops": 18
+      "dominantWidth": 6992,
+      "totalSurfaceWidth": 14948,
+      "dominantShare": 0.4678,
+      "distinctTops": 27
     },
     {
       "id": 58,
@@ -1248,27 +1249,27 @@
       "name": "Aschesturm-Horde",
       "dominantTop": 520,
       "dominantWidth": 2200,
-      "totalSurfaceWidth": 13970,
-      "dominantShare": 0.1575,
-      "distinctTops": 22
+      "totalSurfaceWidth": 14730,
+      "dominantShare": 0.1494,
+      "distinctTops": 28
     },
     {
       "id": 60,
       "name": "Eruptions-Finale",
       "dominantTop": 120,
       "dominantWidth": 2110,
-      "totalSurfaceWidth": 13252,
-      "dominantShare": 0.1592,
-      "distinctTops": 20
+      "totalSurfaceWidth": 13730,
+      "dominantShare": 0.1537,
+      "distinctTops": 26
     },
     {
       "id": 61,
       "name": "Eingangshalle",
       "dominantTop": 720,
-      "dominantWidth": 4520,
+      "dominantWidth": 4232,
       "totalSurfaceWidth": 7850,
-      "dominantShare": 0.5758,
-      "distinctTops": 15
+      "dominantShare": 0.5391,
+      "distinctTops": 17
     },
     {
       "id": 62,
@@ -1282,11 +1283,11 @@
     {
       "id": 63,
       "name": "Geistertreppen",
-      "dominantTop": 800,
-      "dominantWidth": 3200,
+      "dominantTop": 760,
+      "dominantWidth": 2970,
       "totalSurfaceWidth": 11812,
-      "dominantShare": 0.2709,
-      "distinctTops": 20
+      "dominantShare": 0.2514,
+      "distinctTops": 22
     },
     {
       "id": 64,
@@ -1295,88 +1296,88 @@
       "dominantWidth": 4520,
       "totalSurfaceWidth": 12342,
       "dominantShare": 0.3662,
-      "distinctTops": 13
+      "distinctTops": 15
     },
     {
       "id": 65,
       "name": "Banshee-Horde",
       "dominantTop": 800,
-      "dominantWidth": 7200,
+      "dominantWidth": 6830.000000000001,
       "totalSurfaceWidth": 11220,
-      "dominantShare": 0.6417,
-      "distinctTops": 11
+      "dominantShare": 0.6087,
+      "distinctTops": 14
     },
     {
       "id": 66,
       "name": "Krypta-Finale",
       "dominantTop": 900,
-      "dominantWidth": 11800,
+      "dominantWidth": 11518,
       "totalSurfaceWidth": 30232,
-      "dominantShare": 0.3903,
-      "distinctTops": 18
+      "dominantShare": 0.381,
+      "distinctTops": 20
     },
     {
       "id": 67,
       "name": "Ausgrabung",
       "dominantTop": 736,
-      "dominantWidth": 5240,
-      "totalSurfaceWidth": 8304,
-      "dominantShare": 0.631,
-      "distinctTops": 17
+      "dominantWidth": 5110,
+      "totalSurfaceWidth": 8792,
+      "dominantShare": 0.5812,
+      "distinctTops": 21
     },
     {
       "id": 68,
-      "name": "Tempelbrücken",
-      "dominantTop": 736,
-      "dominantWidth": 8150,
-      "totalSurfaceWidth": 11360,
-      "dominantShare": 0.7174,
-      "distinctTops": 16
+      "name": "Tempelhöfe unter den Steinbögen",
+      "dominantTop": 1000,
+      "dominantWidth": 1700,
+      "totalSurfaceWidth": 7050,
+      "dominantShare": 0.2411,
+      "distinctTops": 11
     },
     {
       "id": 69,
       "name": "Säulengänge",
       "dominantTop": 736,
-      "dominantWidth": 6400,
+      "dominantWidth": 6235,
       "totalSurfaceWidth": 9222,
-      "dominantShare": 0.694,
-      "distinctTops": 13
+      "dominantShare": 0.6761,
+      "distinctTops": 16
     },
     {
       "id": 70,
-      "name": "Stufenpyramide",
-      "dominantTop": 736,
-      "dominantWidth": 4420,
-      "totalSurfaceWidth": 13360,
-      "dominantShare": 0.3308,
-      "distinctTops": 25
+      "name": "Die versunkene Stufenpyramide",
+      "dominantTop": 1260,
+      "dominantWidth": 810,
+      "totalSurfaceWidth": 4410,
+      "dominantShare": 0.1837,
+      "distinctTops": 13
     },
     {
       "id": 71,
       "name": "Wächter-Horde",
       "dominantTop": 736,
-      "dominantWidth": 8650,
+      "dominantWidth": 8374,
       "totalSurfaceWidth": 13352,
-      "dominantShare": 0.6478,
-      "distinctTops": 16
+      "dominantShare": 0.6272,
+      "distinctTops": 18
     },
     {
       "id": 72,
       "name": "Fallender Tempel",
-      "dominantTop": 916,
-      "dominantWidth": 1620,
-      "totalSurfaceWidth": 13920,
-      "dominantShare": 0.1164,
-      "distinctTops": 33
+      "dominantTop": 876,
+      "dominantWidth": 1400,
+      "totalSurfaceWidth": 14576,
+      "dominantShare": 0.096,
+      "distinctTops": 40
     },
     {
       "id": 73,
       "name": "Abgrundpfad",
       "dominantTop": 760,
-      "dominantWidth": 5600,
+      "dominantWidth": 4726,
       "totalSurfaceWidth": 8602,
-      "dominantShare": 0.651,
-      "distinctTops": 9
+      "dominantShare": 0.5494,
+      "distinctTops": 13
     },
     {
       "id": 74,
@@ -1391,46 +1392,46 @@
       "id": 75,
       "name": "Windkanaele",
       "dominantTop": 740,
-      "dominantWidth": 4770,
-      "totalSurfaceWidth": 9982,
-      "dominantShare": 0.4779,
-      "distinctTops": 12
+      "dominantWidth": 4356,
+      "totalSurfaceWidth": 10142,
+      "dominantShare": 0.4295,
+      "distinctTops": 18
     },
     {
       "id": 76,
       "name": "Kletterwaende",
       "dominantTop": 620,
       "dominantWidth": 1620,
-      "totalSurfaceWidth": 7740,
-      "dominantShare": 0.2093,
-      "distinctTops": 20
+      "totalSurfaceWidth": 7980,
+      "dominantShare": 0.203,
+      "distinctTops": 27
     },
     {
       "id": 77,
       "name": "Adlerhorde",
       "dominantTop": 700,
-      "dominantWidth": 1600,
-      "totalSurfaceWidth": 7860,
-      "dominantShare": 0.2036,
-      "distinctTops": 15
+      "dominantWidth": 1252,
+      "totalSurfaceWidth": 8130,
+      "dominantShare": 0.154,
+      "distinctTops": 22
     },
     {
       "id": 78,
       "name": "Felssturz-Finale",
       "dominantTop": 800,
       "dominantWidth": 3330,
-      "totalSurfaceWidth": 17272,
-      "dominantShare": 0.1928,
-      "distinctTops": 25
+      "totalSurfaceWidth": 18084,
+      "dominantShare": 0.1841,
+      "distinctTops": 38
     },
     {
       "id": 79,
       "name": "Orbit",
       "dominantTop": 820,
-      "dominantWidth": 1400,
-      "totalSurfaceWidth": 5730,
-      "dominantShare": 0.2443,
-      "distinctTops": 14
+      "dominantWidth": 1220,
+      "totalSurfaceWidth": 6060,
+      "dominantShare": 0.2013,
+      "distinctTops": 20
     },
     {
       "id": 80,
@@ -1444,38 +1445,38 @@
     {
       "id": 81,
       "name": "Raumstation",
-      "dominantTop": 840,
-      "dominantWidth": 1600,
-      "totalSurfaceWidth": 10610,
-      "dominantShare": 0.1508,
-      "distinctTops": 19
+      "dominantTop": 860,
+      "dominantWidth": 1400,
+      "totalSurfaceWidth": 10912,
+      "dominantShare": 0.1283,
+      "distinctTops": 26
     },
     {
       "id": 82,
       "name": "Satelliten-Kletterer",
       "dominantTop": 1020,
-      "dominantWidth": 1400,
-      "totalSurfaceWidth": 9372,
-      "dominantShare": 0.1494,
-      "distinctTops": 24
+      "dominantWidth": 1040,
+      "totalSurfaceWidth": 9832,
+      "dominantShare": 0.1058,
+      "distinctTops": 33
     },
     {
       "id": 83,
       "name": "UFO-Horde",
       "dominantTop": 540,
       "dominantWidth": 1810,
-      "totalSurfaceWidth": 8660,
-      "dominantShare": 0.209,
-      "distinctTops": 12
+      "totalSurfaceWidth": 9311,
+      "dominantShare": 0.1944,
+      "distinctTops": 19
     },
     {
       "id": 84,
       "name": "Nova-Finale",
       "dominantTop": 880,
-      "dominantWidth": 2200,
-      "totalSurfaceWidth": 12112,
-      "dominantShare": 0.1816,
-      "distinctTops": 27
+      "dominantWidth": 1930,
+      "totalSurfaceWidth": 13088,
+      "dominantShare": 0.1475,
+      "distinctTops": 39
     },
     {
       "id": 85,
@@ -1484,34 +1485,34 @@
       "dominantWidth": 2450,
       "totalSurfaceWidth": 8994,
       "dominantShare": 0.2724,
-      "distinctTops": 16
+      "distinctTops": 19
     },
     {
       "id": 86,
-      "name": "Zugbruecke",
-      "dominantTop": 760,
-      "dominantWidth": 6300,
-      "totalSurfaceWidth": 11610,
-      "dominantShare": 0.5426,
-      "distinctTops": 11
+      "name": "Zugbrücke oder Burggraben?",
+      "dominantTop": 1080,
+      "dominantWidth": 1170,
+      "totalSurfaceWidth": 6250,
+      "dominantShare": 0.1872,
+      "distinctTops": 13
     },
     {
       "id": 87,
-      "name": "Kerkerkanaele",
-      "dominantTop": 660,
-      "dominantWidth": 2600,
-      "totalSurfaceWidth": 13142,
-      "dominantShare": 0.1978,
-      "distinctTops": 21
+      "name": "Kerkerkammern und Lichthöfe",
+      "dominantTop": 1160,
+      "dominantWidth": 850,
+      "totalSurfaceWidth": 4850,
+      "dominantShare": 0.1753,
+      "distinctTops": 13
     },
     {
       "id": 88,
       "name": "Turm-Kletterer",
       "dominantTop": 680,
-      "dominantWidth": 5100,
-      "totalSurfaceWidth": 16140,
-      "dominantShare": 0.316,
-      "distinctTops": 24
+      "dominantWidth": 4385.714285714285,
+      "totalSurfaceWidth": 16140.000000000002,
+      "dominantShare": 0.2717,
+      "distinctTops": 28
     },
     {
       "id": 89,
@@ -1520,7 +1521,7 @@
       "dominantWidth": 3400,
       "totalSurfaceWidth": 16482,
       "dominantShare": 0.2063,
-      "distinctTops": 19
+      "distinctTops": 21
     },
     {
       "id": 90,

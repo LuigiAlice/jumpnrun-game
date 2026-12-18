@@ -3,19 +3,39 @@ import { standsOnMovingPlatform } from '../engine/MoverSupport';
 import { constrainCameraX } from '../engine/CameraRules';
 import { BloomTrail } from '../engine/BloomTrail';
 import { playGoalFanfare } from '../audio/goalFanfare';
-import { playBloomNote } from '../audio/bloomChime';
+import { playBloomNote, playImpact } from '../audio/bloomChime';
 import { ClassicElements } from '../engine/ClassicElements';
 import { EARLY_SCENE_IDS } from '../data/levels/earlyScenes';
+import { IceDirection } from '../engine/IceDirection';
+import { DesertDirection } from '../engine/DesertDirection';
+import { SeaDirection } from '../engine/SeaDirection';
 import { EarlyScenes } from '../engine/EarlyScenes';
+import { WorldScenes0105 } from '../engine/WorldScenes0105';
+import { WorldScenes0610 } from '../engine/WorldScenes0610';
+import { WorldScenes1115 } from '../engine/WorldScenes1115';
+import { MirrorBasin } from '../engine/MirrorBasin';
+import { ClockCornice } from '../engine/ClockCornice';
+import { AntennaSweep } from '../engine/AntennaSweep';
 import { MiddleWorldScenes } from '../engine/MiddleWorldScenes';
+import { MiddleDirection, MIDDLE_DIRECTION_IDS } from '../engine/MiddleDirection';
+import { RisingBuoys } from '../engine/RisingBuoys';
+import { MiddleMovingLandmarks } from '../engine/MiddleMovingLandmarks';
+import { PearlDiveRoute } from '../engine/PearlDiveRoute';
+import { ParcelRoute } from '../engine/ParcelRoute';
+import { SandstoneDrum } from '../engine/SandstoneDrum';
 import { LateWonderScenes } from '../engine/LateWonderScenes';
+import { LateDirection1112 } from '../engine/LateDirection1112';
+import { LateDirection1314, CANYON_SPACE_DIRECTION_IDS } from '../engine/LateDirection1314';
+import { LateDirection15 } from '../engine/LateDirection15';
 import { CanopyFork } from '../engine/CanopyFork';
 import { PistonHall } from '../engine/PistonHall';
 import { OrchardApple } from '../engine/OrchardApple';
 import { StageEvents } from '../engine/StageEvents';
 import { advanceBombFuse, BOMB_FUSE_MS, BOMB_BLAST_RADIUS, fireHitEffect, isInBombBlast, parakoopaOffset } from '../engine/ClassicEnemyRules';
 import { BellGarden } from '../rendering/BellGarden';
-import { TerrainTextures } from '../rendering/terrain';
+import { MAX_TERRAIN_TEXTURE_SIZE, terrainCornerRadii, TerrainTextures, type TerrainCorners } from '../rendering/terrain';
+import { isRoundedTerrain, terrainCorners } from '../rendering/terrainCorners';
+import { drawHudCards, hudTextX, timerColor } from '../rendering/hud';
 import { goalConditionsMet, goalRequirementHint, nextCampaignLevel } from '../engine/GoalRules';
 import { loadLevel, getLevelName, getLevelCount } from '../generator/LevelLoader';
 import type { LevelData, Biome, Rect } from '../data/levels/index';
@@ -62,12 +82,31 @@ export class GameScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
   private bellGarden?: BellGarden;
   private terrainTextures!: TerrainTextures;
+  private terrainMasks: { mask: Phaser.Display.Masks.GeometryMask; graphics: Phaser.GameObjects.Graphics }[] = [];
   private classicElements?: ClassicElements;
   private stageEvents?: StageEvents;
   private orchardApple?: OrchardApple;
   private earlyScenes?: EarlyScenes;
+  private worldScenes0105?: WorldScenes0105;
+  private worldScenes0610?: WorldScenes0610;
+  private worldScenes1115?: WorldScenes1115;
+  private mirrorBasin?: MirrorBasin;
+  private clockCornice?: ClockCornice;
+  private antennaSweep?: AntennaSweep;
+  private iceDirection?: IceDirection;
+  private desertDirection?: DesertDirection;
+  private seaDirection?: SeaDirection;
   private middleWorldScenes?: MiddleWorldScenes;
+  private middleDirection?: MiddleDirection;
+  private risingBuoys?: RisingBuoys;
+  private middleMovingLandmarks?: MiddleMovingLandmarks;
+  private pearlDiveRoute?: ReturnType<typeof PearlDiveRoute.create>;
+  private parcelRoute?: ReturnType<typeof ParcelRoute.create>;
+  private sandstoneDrum?: SandstoneDrum;
   private lateWonderScenes?: ReturnType<typeof LateWonderScenes.create>;
+  private lateDirection1112?: ReturnType<typeof LateDirection1112.create>;
+  private lateDirection1314?: LateDirection1314;
+  private lateDirection15?: ReturnType<typeof LateDirection15.create>;
   private canopyFork?: CanopyFork;
   private pistonHall?: PistonHall;
   private bloomTrail?: BloomTrail;
@@ -234,11 +273,30 @@ export class GameScene extends Phaser.Scene {
     this.bellGarden = new BellGarden(this, level);
     this.setupPlayer(level);
     if (level.id === 2) this.orchardApple = new OrchardApple(this, this.player);
-    if (level.id === 32) this.canopyFork = new CanopyFork(this, this.player);
     const playSceneNote = (step: number) => {
       if (this.audioContext && this.audioMaster) playBloomNote(this.audioContext, this.audioMaster, step);
     };
-    if (level.id === 50) this.pistonHall = new PistonHall(this, this.player, playSceneNote);
+    const sceneReward = () => {
+      if (this.isDead || this.isTransitioning) return;
+      this.score += 500;
+      this.showScorePopup('+500', this.player.x, this.player.y - 40);
+    };
+    if (level.id >= 1 && level.id <= 30) {
+      this.worldScenes0105 = new WorldScenes0105(this, this.player, level, this.coins, this.enemies, playSceneNote, sceneReward);
+    }
+    this.worldScenes0610 = WorldScenes0610.create(this, this.player, level, playSceneNote, sceneReward);
+    this.worldScenes1115 = WorldScenes1115.create(this, level, this.player, playSceneNote, sceneReward, this.enemies);
+    this.mirrorBasin = MirrorBasin.create(this, this.player, level.id, playSceneNote, sceneReward);
+    this.clockCornice = ClockCornice.create(this, this.player, level.id, playSceneNote, sceneReward);
+    this.antennaSweep = AntennaSweep.create(this, this.player, level, playSceneNote, sceneReward);
+    const strike = (material: 'wood' | 'metal') => (step: number) => {
+      if (this.audioContext && this.audioMaster) playImpact(this.audioContext, this.audioMaster, step, material);
+    };
+    if (level.id === 32) this.canopyFork = new CanopyFork(this, this.player, strike('wood'));
+    if (level.id === 50) this.pistonHall = new PistonHall(this, this.player, strike('metal'));
+    if (level.id >= 19 && level.id <= 24) this.iceDirection = new IceDirection(this, this.player, level, this.coins, playSceneNote, () => this.playerHit());
+    if (level.id >= 7 && level.id <= 12) this.desertDirection = new DesertDirection(this, this.player, level, this.coins, playSceneNote, this.enemies);
+    if (level.id >= 13 && level.id <= 18) this.seaDirection = new SeaDirection(this, this.player, level, this.coins, playSceneNote, this.enemies, this.movingPlatforms);
     if (EARLY_SCENE_IDS.has(level.id)) this.earlyScenes = new EarlyScenes(this, this.player, level, this.coins, playSceneNote);
     if ([38, 44, 55, 58].includes(level.id)) {
       this.middleWorldScenes = new MiddleWorldScenes(this, this.player, level.id, playSceneNote, () => {
@@ -246,10 +304,41 @@ export class GameScene extends Phaser.Scene {
         this.showScorePopup('+500', this.player.x, this.player.y - 40);
       });
     }
+    if ((MIDDLE_DIRECTION_IDS as readonly number[]).includes(level.id) && level.stageEvents?.length) {
+      this.middleDirection = new MiddleDirection(this, this.player, level, this.enemies, playSceneNote,
+        () => this.playerHit(), () => {
+          this.score += 500;
+          this.showScorePopup('+500', this.player.x, this.player.y - 40);
+        });
+    }
+    if (level.id === 48) {
+      const water = this.platforms.getChildren().find(p => p.getData('risingLava')) as Phaser.Physics.Arcade.Image | undefined;
+      this.risingBuoys = new RisingBuoys(this, this.player, () => water?.body?.y, playSceneNote);
+    }
+    this.middleMovingLandmarks = MiddleMovingLandmarks.create(this, level.id, this.player, playSceneNote);
+    this.pearlDiveRoute = PearlDiveRoute.create(this, this.player, level, playSceneNote, () => {
+      if (!this.isDead && !this.isTransitioning) this.addCoin();
+    });
+    this.parcelRoute = ParcelRoute.create(this, this.player, level, playSceneNote, () => {
+      if (this.isDead || this.isTransitioning) return;
+      this.score += 500;
+      this.showScorePopup('+500', this.player.x, this.player.y - 40);
+    });
+    this.sandstoneDrum = SandstoneDrum.create(this, level.id, this.player, playSceneNote);
     this.lateWonderScenes = LateWonderScenes.create(this, level, this.player, this.enemies);
-    this.stageEvents = new StageEvents(this, this.player, level, (type, height) => {
+    this.lateDirection1112 = LateDirection1112.create(this, level, this.player, this.enemies, playSceneNote,
+      () => this.playerHit(), () => {
+        this.score += 500;
+        this.showScorePopup('+500', this.player.x, this.player.y - 40);
+      });
+    if ((CANYON_SPACE_DIRECTION_IDS as readonly number[]).includes(level.id)) {
+      this.lateDirection1314 = new LateDirection1314(this, this.player, level, this.enemies, playSceneNote);
+    }
+    this.lateDirection15 = LateDirection15.create(this, level, this.player, this.enemies, playSceneNote, () => this.coinCount);
+    this.stageEvents = new StageEvents(this, this.player, level, (type, height, width) => {
       const texture = STAGE_SURFACES[type] ?? 'ground_stone';
-      return this.terrainTextures.surface(texture, height);
+      return this.terrainTextures.roundedSurface(texture, width, height,
+        { topLeft: true, topRight: true, bottomLeft: true, bottomRight: true });
     }, (x, y) => {
       if (this.isDead || this.isTransitioning) return;
       this.score += 200;
@@ -365,6 +454,18 @@ export class GameScene extends Phaser.Scene {
     this.keyGroup = this.physics.add.staticGroup();
   }
 
+  /** Very wide floors use the repeating texture and one world-space mask. */
+  private maskLargeTerrain(platform: Phaser.GameObjects.TileSprite, x: number, y: number,
+    width: number, height: number, corners: TerrainCorners): void {
+    const r = terrainCornerRadii(width, height, corners);
+    const graphics = this.make.graphics({ x, y }, false);
+    graphics.fillStyle(0xffffff).fillRoundedRect(0, 0, width, height,
+      { tl: r.topLeft, tr: r.topRight, bl: r.bottomLeft, br: r.bottomRight });
+    const mask = graphics.createGeometryMask();
+    platform.setMask(mask);
+    this.terrainMasks.push({ mask, graphics });
+  }
+
   private spawnEntities(level: LevelData) {
     // Render decorations in background
     if (level.decorations) {
@@ -425,6 +526,8 @@ export class GameScene extends Phaser.Scene {
       });
       particles.setDepth(-60);
     }
+    // Visible neighbours keep shared edges straight, even when their materials differ.
+    const terrainNeighbours = level.platforms.filter(p => !['hidden', 'lava', 'water', 'pipe', 'pipe_top'].includes(p.type));
     level.platforms.forEach(p => {
       let tex = 'ground_grass';
       const platType = p.type as string;
@@ -455,13 +558,22 @@ export class GameScene extends Phaser.Scene {
       const isSolid = SOLID_TYPES.includes(p.type);
       const targetGroup = isSolid ? this.solidPlatforms : this.platforms;
       
-      // Pipes have purpose-built silhouettes. Terrain repeats native-size pixels.
+      // Special blocks and hazards keep their authored silhouettes.
       let platform: any;
       if (platType === 'pipe' || platType === 'pipe_top') {
         platform = targetGroup.create(p.x, p.y, tex);
         platform.setDisplaySize(p.w, p.h).refreshBody();
       } else {
-        platform = this.add.tileSprite(p.x, p.y, p.w, p.h, this.terrainTextures.surface(tex, p.h));
+        const corners = isRoundedTerrain(platType) && p.conveyor === undefined
+          ? terrainCorners(p, terrainNeighbours) : undefined;
+        const exposed = corners && Object.values(corners).some(Boolean);
+        if (corners && exposed && p.w <= MAX_TERRAIN_TEXTURE_SIZE && p.h <= MAX_TERRAIN_TEXTURE_SIZE) {
+          const texture = this.terrainTextures.roundedSurface(tex, p.w, p.h, corners);
+          platform = this.add.image(p.x, p.y, texture).setDisplaySize(p.w, p.h);
+        } else {
+          platform = this.add.tileSprite(p.x, p.y, p.w, p.h, this.terrainTextures.surface(tex, p.h));
+          if (corners && exposed) this.maskLargeTerrain(platform, p.x - p.w / 2, p.y - p.h / 2, p.w, p.h, corners);
+        }
         targetGroup.add(platform); // StaticGroup attaches the exact-size Arcade body.
       }
       (platform as any).platformType = p.type;
@@ -492,12 +604,17 @@ export class GameScene extends Phaser.Scene {
         if (mp.type === 'platform_medium') tex = 'platform_medium';
         else if (mp.type === 'platform_hard') tex = 'platform_hard';
         
-        const mplat = this.movingPlatforms.create(mp.x, mp.y, this.terrainTextures.panel(tex, mp.w, mp.h));
+        const mplat = this.movingPlatforms.create(mp.x, mp.y, this.terrainTextures.roundedSurface(tex, mp.w, mp.h,
+          { topLeft: true, topRight: true, bottomLeft: true, bottomRight: true }));
         mplat.setDisplaySize(mp.w, mp.h).refreshBody();
         mplat.body.setAllowGravity(false);
         // The scene moves the sprite and syncs its body explicitly.
         mplat.body.moves = false;
         mplat.setImmovable(true);
+        if (mp.oneWay) {
+          const collision = (mplat.body as Phaser.Physics.Arcade.Body).checkCollision;
+          collision.down = collision.left = collision.right = false;
+        }
         
         this.movingPlatformData.set(mplat, {
           startX: mp.x,
@@ -813,6 +930,7 @@ export class GameScene extends Phaser.Scene {
       const platType = (b as any).platformType || b.getData?.('platformType') || b.texture?.key;
       if (b.body?.touching?.down && p.body?.touching?.up) {
         this.earlyScenes?.hitBlock(b.x, b.y);
+        this.worldScenes0105?.hitBlock(b.x, b.y);
         if (platType === 'hidden') {
           b.setTexture('question_used');
           b.platformType = 'question_used';
@@ -971,8 +1089,9 @@ export class GameScene extends Phaser.Scene {
           e.setData('shellDir', e.body.velocity.x > 0 ? 1 : -1);
           e.setVelocity(0, 0).setBounce(0).setScale(1, 1).setTexture(enemyType === 'buzzy_beetle' ? 'buzzy_shell' : 'koopa_shell');
           e.body.setSize(28, 16, false).setOffset(2, 18);
-          e.setY(feet - 17);
-          e.body.updateFromGameObject();
+          // Reset the body at the new shell origin. Updating it in-place during
+          // a collision also applies the offset again in Arcade's postUpdate.
+          e.body.reset(e.x, feet - 17);
           e.setData('shellTimer', 4000);
           e.setData('noEdgeDetection', true);
         } else {
@@ -1265,43 +1384,45 @@ export class GameScene extends Phaser.Scene {
     const labelStyle = { fontSize: '12px', fontFamily: 'Fredoka, Trebuchet MS, sans-serif', color: '#38565a', stroke: '#fff9e9', strokeThickness: 2 };
     const valueStyle = { fontSize: '22px', fontFamily: 'Fredoka, Trebuchet MS, sans-serif', color: '#38565a', stroke: '#fff9e9', strokeThickness: 2 };
     const hudPanel = this.add.graphics().setScrollFactor(0).setDepth(999);
-    for (const x of [10, 150, 290, 430, GAME_WIDTH - 110]) {
-      hudPanel.fillStyle(0x355568, 0.12).fillRoundedRect(x, 15, 128, 57, 15);
-      hudPanel.fillStyle(0xfffcf0, 0.93).fillRoundedRect(x, 11, 128, 57, 15);
-    }
+    drawHudCards(hudPanel);
     const hudY = 20;
     const valY = hudY + 18;
+    const scoreX = hudTextX('score'), coinX = hudTextX('coin'), worldX = hudTextX('world');
+    const timeX = hudTextX('time'), livesX = hudTextX('lives');
 
-    this.scoreText = this.add.text(20, hudY, 'PUNKTE', labelStyle).setScrollFactor(0).setDepth(1000);
-    this.coinText = this.add.text(160, hudY, 'MÜNZEN', labelStyle).setScrollFactor(0).setDepth(1000);
-    this.worldText = this.add.text(300, hudY, 'WELT', labelStyle).setScrollFactor(0).setDepth(1000);
-    this.timerText = this.add.text(440, hudY, 'ZEIT', labelStyle).setScrollFactor(0).setDepth(1000);
-    this.livesText = this.add.text(GAME_WIDTH - 100, hudY, 'LEBEN', labelStyle).setScrollFactor(0).setDepth(1000);
+    this.scoreText = this.add.text(scoreX, hudY, 'PUNKTE', labelStyle).setScrollFactor(0).setDepth(1000);
+    this.coinText = this.add.text(coinX, hudY, 'MÜNZEN', labelStyle).setScrollFactor(0).setDepth(1000);
+    this.worldText = this.add.text(worldX, hudY, 'WELT', labelStyle).setScrollFactor(0).setDepth(1000);
+    this.timerText = this.add.text(timeX, hudY, 'ZEIT', labelStyle).setScrollFactor(0).setDepth(1000);
+    this.livesText = this.add.text(livesX, hudY, 'LEBEN', labelStyle).setScrollFactor(0).setDepth(1000);
 
     // Value texts that get updated
-    this.scoreValText = this.add.text(20, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
-    this.coinValText = this.add.text(160, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
-    this.worldValText = this.add.text(300, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
-    this.timerValText = this.add.text(440, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
-    this.livesValText = this.add.text(GAME_WIDTH - 100, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
+    this.scoreValText = this.add.text(scoreX, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
+    this.coinValText = this.add.text(coinX, valY, 'x00', valueStyle).setScrollFactor(0).setDepth(1000);
+    this.worldValText = this.add.text(worldX, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
+    this.timerValText = this.add.text(timeX, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
+    this.livesValText = this.add.text(livesX, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
 
     // Level name display - centered below HUD
-    this.add.text(GAME_WIDTH / 2, 75, levelName, {
+    const title = this.add.text(GAME_WIDTH / 2, 78, levelName, {
       fontSize: '16px',
       fontFamily: 'Fredoka, Trebuchet MS, sans-serif',
       color: '#38565a',
       stroke: '#fff9e9',
       strokeThickness: 2
     }).setOrigin(0.5).setScrollFactor(0).setDepth(1000);
+    hudPanel.fillStyle(0xfffcf0, 0.92).fillRoundedRect(GAME_WIDTH / 2 - title.width / 2 - 12, 65, title.width + 24, 26, 10);
     
     // ESC hint
-    this.add.text(GAME_WIDTH - 20, GAME_HEIGHT - 20, '← → Laufen · Shift Sprint · ↑/Z Sprung · ↑/↓ Ranken, Z Absprung · X Feuer · ESC Menü', {
+    const controls = this.add.text(GAME_WIDTH - 20, GAME_HEIGHT - 14, '← → Laufen · Shift Sprint · ↑/Z Sprung · ↑/↓ Ranken, Z Absprung · X Feuer · ESC Menü', {
       fontSize: '12px',
       fontFamily: 'Fredoka, Trebuchet MS, sans-serif',
       color: '#38565a',
       stroke: '#fff9e9',
       strokeThickness: 1
     }).setOrigin(1, 1).setScrollFactor(0).setDepth(1000);
+    hudPanel.fillStyle(0xfffcf0, 0.9).fillRoundedRect(GAME_WIDTH - 20 - controls.width - 10,
+      GAME_HEIGHT - controls.height - 19, controls.width + 20, controls.height + 10, 8);
 
     if (levelData?.coinGoal || levelData?.timeGate || levelData?.id === 90) {
       this.coinGateText = this.add.text(GAME_WIDTH / 2, 100, '', {
@@ -1391,13 +1512,15 @@ export class GameScene extends Phaser.Scene {
       this.coinValText.setText('x' + this.displayedCoinCount.toString().padStart(2, '0'));
     } else if (this.displayedCoinCount > this.coinCount) {
       this.displayedCoinCount = this.coinCount;
+      this.coinValText.setText('x' + this.displayedCoinCount.toString().padStart(2, '0'));
     }
     const biomeIdx = Math.floor(this.levelIndex / 6);
     const levelInBiome = this.levelIndex % 6;
     this.worldValText.setText(`${biomeIdx + 1}-${levelInBiome + 1}`);
     const time = Math.max(0, this.timeLeft);
     this.timerValText.setText(time.toString().padStart(3, '0'));
-    this.timerValText.setColor(time < 50 ? '#ff4444' : time < 100 ? '#ffaa00' : '#ffffff');
+    const color = timerColor(time);
+    if (this.timerValText.style.color !== color) this.timerValText.setColor(color);
     this.livesValText.setText(String(this.lives));
     const coinGoal = this.currentLevelData?.coinGoal;
     if (coinGoal && !this.coinGateOpen) {
@@ -1640,6 +1763,19 @@ export class GameScene extends Phaser.Scene {
     this.solidPlatforms.getChildren().forEach(updateCrumble);
     
     this.earlyScenes?.update(delta);
+    if (this.worldScenes0105) {
+      const fountain = this.levelId === 18
+        ? this.movingPlatforms.getChildren().find(p => Math.abs((p as Phaser.GameObjects.Sprite).x - 4470) < 1)
+        : undefined;
+      this.worldScenes0105.update(delta, this.keysCollected, (fountain?.body as Phaser.Physics.Arcade.Body | undefined)?.top);
+    }
+    this.worldScenes0610?.update(delta);
+    this.worldScenes1115?.update(delta);
+    this.mirrorBasin?.update(delta);
+    this.clockCornice?.update(delta);
+    this.antennaSweep?.update(delta);
+    this.iceDirection?.update(delta);
+    this.desertDirection?.update(delta);
 
     // Wind zones (Phase 9): deterministic alternating gust while inside the zone
     (this.currentLevelData?.windZones || []).forEach((z) => {
@@ -1931,7 +2067,7 @@ export class GameScene extends Phaser.Scene {
     
     // Biome finales: falling hazards (data-driven via level.fallingHazards)
     const hazardCfg = this.currentLevelData?.fallingHazards;
-    if (hazardCfg) {
+    if (hazardCfg && !(this.levelId === 24 && this.player.x < 3900)) {
       const intervalMs = hazardCfg.intervalMs ?? 2500;
       if (time - this.lastHazardSpawn > intervalMs) {
         this.lastHazardSpawn = time;
@@ -1966,11 +2102,21 @@ export class GameScene extends Phaser.Scene {
     }
     
     this.lateWonderScenes?.update(delta);
+    this.lateDirection1112?.update(delta, this.keysCollected);
+    this.lateDirection1314?.update(delta, time, this.windZoneTimers, this.keysCollected);
+    this.lateDirection15?.update(delta);
     this.middleWorldScenes?.update(delta);
+    this.middleDirection?.update(delta);
+    this.risingBuoys?.update();
+    this.middleMovingLandmarks?.update(delta);
+    this.pearlDiveRoute?.update(delta);
+    this.parcelRoute?.update(delta);
+    this.sandstoneDrum?.update(delta);
     this.orchardApple?.update(delta);
     this.canopyFork?.update(delta);
     this.pistonHall?.update(delta);
     this.bloomTrail?.update(delta);
+    this.seaDirection?.update(delta, this.keysCollected);
     this.classicElements?.update(delta);
 
     // Safety Threshold for death - player dies when falling out of level bounds
@@ -2001,17 +2147,55 @@ export class GameScene extends Phaser.Scene {
   };
 
   shutdown(): void {
+    for (const { mask, graphics } of this.terrainMasks) { mask.destroy(); graphics.destroy(); }
+    this.terrainMasks = [];
     this.bellGarden?.destroy();
     this.bellGarden = undefined;
     this.bloomTrail?.destroy();
     this.bloomTrail = undefined;
     this.classicElements?.destroy();
+    this.iceDirection?.destroy();
+    this.iceDirection = undefined;
+    this.desertDirection?.destroy();
+    this.desertDirection = undefined;
+    this.seaDirection?.destroy();
+    this.seaDirection = undefined;
     this.earlyScenes?.destroy();
     this.earlyScenes = undefined;
+    this.worldScenes0105?.destroy();
+    this.worldScenes0105 = undefined;
+    this.worldScenes0610?.destroy();
+    this.worldScenes0610 = undefined;
+    this.worldScenes1115?.destroy();
+    this.worldScenes1115 = undefined;
+    this.mirrorBasin?.destroy();
+    this.mirrorBasin = undefined;
+    this.clockCornice?.destroy();
+    this.clockCornice = undefined;
+    this.antennaSweep?.destroy();
+    this.antennaSweep = undefined;
     this.middleWorldScenes?.destroy();
     this.middleWorldScenes = undefined;
+    this.middleDirection?.destroy();
+    this.middleDirection = undefined;
+    this.risingBuoys?.destroy();
+    this.risingBuoys = undefined;
+    this.middleMovingLandmarks?.destroy();
+    this.middleMovingLandmarks = undefined;
+    this.pearlDiveRoute?.destroy();
+    this.pearlDiveRoute = undefined;
+    this.parcelRoute?.destroy();
+    this.parcelRoute = undefined;
+    this.sandstoneDrum?.destroy();
+    this.sandstoneDrum = undefined;
     this.lateWonderScenes?.destroy();
     this.lateWonderScenes = undefined;
+    this.lateDirection1112?.destroy();
+    this.lateDirection1112 = undefined;
+    this.lateDirection1314?.destroy();
+    this.lateDirection1314 = undefined;
+    this.lateDirection15?.destroy();
+    this.lateDirection15 = undefined;
     this.canopyFork?.destroy();
     this.canopyFork = undefined;
     this.pistonHall?.destroy();

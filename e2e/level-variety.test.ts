@@ -5,9 +5,9 @@ const REWRITTEN_LEVELS = [8, 9, 14, 20, 28, 32, 33, 38, 44, 50, 58, 62, 68, 70, 
 async function startLevel(page: Page, id: number) {
   await page.goto('http://localhost:5173');
   await page.waitForFunction(() => (window as any).__game?.scene.isActive('Title'));
-  await page.evaluate(levelId => (window as any).__game.scene.start('Game', {
+  await page.evaluate(levelId => { (window as any).__game.scene.start('Game', {
     levelIndex: levelId - 1, lives: 3, score: 0,
-  }), id);
+  }); }, id);
   await page.waitForFunction(levelId => {
     const scene = (window as any).__game.scene.getScene('Game');
     return scene.scene.isActive() && scene.currentLevelData?.id === levelId

@@ -27,17 +27,15 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
       // Start terrace
       createPlat(600, 580, 1200, 40, 'snow'),                       // top 560  [0,1200]
       // Two-tier terrace: safe lower route, risky upper route
-      ...twoTierSection(1200, 560, 600, 'snow', 'platform_medium'), // lower top 560, upper top 400
-      // Crevasse with ledges (escape route on both sides)
-      ...pitFloor(1800, 560, 400, 140, 'stone'),           // floor top 700 [1800,2200]
-      createPlat(1860, 650, 110, 24, 'platform_easy'),              // ledge top 638
-      createPlat(2140, 650, 110, 24, 'platform_easy'),              // ledge top 638
+      ...twoTierSection(1200, 560, 600, 'ice', 'platform_medium'), // lower top 560, upper top 400
+      // A snow apron catches the first slide before the red ring.
+      createPlat(2000, 572, 400, 24, 'snow'),
       // Snow ground B
       createPlat(2800, 580, 1200, 40, 'snow'),                      // top 560 [2200,3400]
       // Staircase up to the plateau
       ...staircase(3400, 560, 3, 60, 160, 40, 'snow'),              // tops 500/440/380
       createPlat(4260, 400, 600, 40, 'snow'),                       // top 380 [3960,4560]
-      // First ice slide (wide, braking room before the gap)
+      // Longer ice slide before the gap
       createIcePlat(5000, 392, 900, 24),                            // top 380 [4550,5450]
       // Landing ground after the ice
       createPlat(6130, 580, 1000, 40, 'snow'),                      // top 560 [5630,6630]
@@ -55,7 +53,7 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
       ...coinTrail(360, 500, 1120, 500, 5),
       ...coinLadder(300, 420, 220, 4),
       ...coinTrail(1240, 330, 1760, 330, 5),
-      ...coinArc(2000, 630, 5, 170, 90),
+      ...coinTrail(1830, 523, 2170, 523, 5),
       ...coinTrail(3460, 440, 3900, 320, 5),
       ...coinDiamond(4260, 300, 60),
       ...coinTrail(4650, 320, 5350, 320, 5),
@@ -75,8 +73,6 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
     ],
     enemies: [
       createEnemy(900, 552, 'goomba'),
-      createEnemy(1500, 552, 'spiny'),
-      createEnemy(2600, 552, 'goomba'),
       createEnemy(3480, 492, 'robot'),
       createEnemy(4200, 372, 'spiny'),
       createEnemy(5050, 372, 'goomba'),
@@ -101,7 +97,7 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
     timeBonus: 120,
     springs: [createSpring(300, 560)],
     movingPlatforms: [
-      createMovingPlat(2000, 560, 120, 24, 'platform_medium', 'vertical', 80, 24),
+      createMovingPlat(3720, 275, 120, 24, 'platform_medium', 'vertical', 60, 24),
       createMovingPlat(7300, 400, 110, 24, 'platform_medium', 'circular', 60, 26),
     ],
   },
@@ -213,6 +209,11 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
       ...overhangSection(1200, 600, 1400, 1800, 200, 'cave'),       // floors [1200,1800] + [2000,2600]
       createPlat(1500, 460, 500, 40, 'cave'),                       // ceiling top 440
       createPlat(2300, 460, 500, 40, 'cave'),                       // ceiling top 440
+      // A low snow bridge joins the two galleries. Jump back through the
+      // skylight from the far side to reach the key above the window.
+      createPlat(1900, 612, 200, 24, 'snow'),
+      createPlat(2650, 530, 130, 20, 'platform_easy'),
+      ...staircase(2160, 440, 2, 88, 125, 24, 'platform_easy'),
       // Ice corridor with ceiling
       createIcePlat(3100, 612, 1000, 24),                           // top 600 [2600,3600]
       createPlat(3100, 460, 600, 40, 'cave'),                       // ceiling top 440 [2800,3400]
@@ -222,7 +223,7 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
       createPlat(3950, 690, 110, 24, 'platform_easy'),              // ledge top 678
       // Two-tier cave section
       ...twoTierSection(4000, 600, 600, 'cave', 'platform_medium'), // lower top 600, upper top 440
-      // Bonus alcove behind a locked door (key found earlier on the main path)
+      // Bonus alcove behind a locked door (key above the first gallery)
       createPlat(4720, 452, 280, 24, 'cave'),                       // bonus floor top 440 [4580,4860]
       // Main ground with pipes and piranhas
       createPlat(5500, 620, 1600, 40, 'snow'),                      // top 600 [4700,6300]
@@ -275,7 +276,7 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
     ],
     questionBlocks: [
       createQB(900, 510, 'mushroom'),
-      createQB(2750, 510, 'coin'),
+      createQB(2800, 510, 'coin'),
       createQB(4400, 350, 'flower'),
       createQB(6200, 510, 'star'),
       createQB(8400, 510, 'mushroom'),
@@ -286,7 +287,6 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
     enemies: [
       createEnemy(700, 592, 'goomba'),
       createEnemy(1300, 592, 'spiny'),
-      createEnemy(2400, 592, 'robot'),
       createEnemy(3100, 592, 'goomba'),
       createEnemy(4200, 592, 'spiny'),
       createEnemy(5100, 500, 'piranha'),
@@ -323,7 +323,7 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
     springs: [createSpring(340, 600), createSpring(9800, 390)],
     spikes: [createSpike(3300, 592), createSpike(6800, 592)],
     checkpoints: [createCheckpoint(6100, 580), createCheckpoint(8200, 580)],
-    keys: [createKey(2150, 540)],
+    keys: [createKey(2150, 388)],
     doors: [createDoor(4720, 400, 32, 80)],
     movingPlatforms: [
       createMovingPlat(3800, 560, 120, 24, 'platform_medium', 'vertical', 120, 26),
@@ -337,8 +337,8 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
     platforms: [
       createPlat(725, 820, 1450, 40, 'snow'),                       // top 800 [0,1450]
       // Zig-zag climb #1
-      ...zigzagClimb(1450, 800, 6, 90, 110, 140, 'platform_medium'),// tops 710..260
-      createPlat(1750, 280, 600, 40, 'snow'),                       // top 260 [1450,2050]
+      ...zigzagClimb(1430, 800, 6, 90, 168, 102, 'platform_medium'),// tops 710..260
+      createPlat(1820, 280, 460, 40, 'snow'),                       // top 260 [1590,2050]
       // Descent islands to the valley
       ...islandCluster(2100, 260, [
         { dx: 0, dy: -70, w: 140, type: 'platform_easy' },
@@ -378,7 +378,7 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
     coins: [
       ...coinTrail(300, 740, 1100, 740, 5),
       ...coinLadder(340, 660, 480, 4),
-      ...coinLadder(1590, 650, 300, 4),
+      ...Array.from({ length: 6 }, (_, i) => ({x: i % 2 ? 1328 : 1532, y: 662 - 90 * i})),
       ...coinTrail(1500, 200, 2000, 200, 4),
       ...coinTrail(2150, 280, 2750, 440, 5),
       ...coinTrail(2750, 550, 3350, 550, 5),
@@ -409,7 +409,6 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
     ],
     enemies: [
       createEnemy(700, 792, 'goomba'),
-      createEnemy(1200, 792, 'spiny'),
       createEnemy(1800, 252, 'robot'),
       createEnemy(2900, 602, 'goomba'),
       createEnemy(3525, 537, 'spiny'),
@@ -463,8 +462,12 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
       createPlat(2580, 640, 1640, 40, 'snow'),                      // top 620 [1760,3400]
       // Wide ice arena
       createIcePlat(4280, 632, 1440, 24),                           // top 620 [3560,5000]
-      // Pit with ledges in the arena
-      ...pitFloor(5000, 620, 420, 150, 'ice'),             // floor top 770 [5000,5420]
+      // High traverse over the hollow. The middle opening drops to the snow fox.
+      createPlat(4620, 492, 200, 24, 'platform_easy'),
+      createPlat(4890, 422, 190, 24, 'platform_easy'),
+      createPlat(5230, 422, 170, 24, 'platform_easy'),
+      createPlat(5470, 492, 160, 24, 'platform_easy'),
+      ...pitFloor(5000, 620, 420, 150, 'snow'),             // floor top 770 [5000,5420]
       createPlat(5050, 710, 110, 24, 'platform_easy'),              // ledge top 698
       createPlat(5330, 710, 110, 24, 'platform_easy'),              // ledge top 698
       createPlat(6210, 640, 1580, 40, 'snow'),                      // top 620 [5420,7000]
@@ -486,7 +489,8 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
       ...coinTrail(1850, 560, 3300, 560, 6),
       ...coinArc(3400, 540, 5, 140, 70),
       ...coinTrail(3700, 560, 4900, 560, 6),
-      ...coinArc(5200, 680, 5, 150, 80),
+      ...coinTrail(5050, 730, 5330, 730, 5),
+      ...coinArc(5065, 364, 7, 355, 56),
       ...coinTrail(5600, 560, 6900, 560, 6),
       ...coinTrail(7050, 400, 7550, 400, 4),
       ...coinTrail(7900, 560, 9300, 560, 6),
@@ -514,9 +518,6 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
       createEnemy(2900, 612, 'robot'),
       createEnemy(3250, 612, 'goomba'),
       createEnemy(3700, 612, 'spiny'),
-      createEnemy(4100, 612, 'goomba'),
-      createEnemy(4500, 612, 'robot'),
-      createEnemy(4800, 612, 'spiny'),
       createEnemy(5700, 612, 'goomba'),
       createEnemy(6100, 612, 'spiny'),
       createEnemy(7900, 612, 'goomba'),
@@ -562,8 +563,9 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
     platforms: [
       createPlat(600, 660, 1200, 40, 'snow'),                       // top 640 [0,1200]
       createPlat(1875, 660, 1050, 40, 'snow'),                      // top 640 [1350,2400]
-      // Cover corridor 1 (ceiling catches the falling icicles; the gap between
-      // the two covered sections is crossed in the open)
+      createPlat(1530, 482, 170, 24, 'cave'),
+      createPlat(2950, 652, 100, 24, 'snow'),
+      // The first two low ceilings are joined by a safe step beneath the opening.
       ...overhangSection(2400, 640, 1200, 2900, 100, 'cave'),       // floors [2400,2900] + [3000,3800]
       createPlat(2650, 492, 500, 24, 'cave'),                       // ceiling top 480 [2400,2900]
       createPlat(3400, 492, 800, 24, 'cave'),                       // ceiling top 480 [3000,3800]
@@ -621,8 +623,6 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
     enemies: [
       createEnemy(700, 632, 'goomba'),
       createEnemy(1100, 632, 'spiny'),
-      createEnemy(1800, 632, 'robot'),
-      createEnemy(2200, 632, 'goomba'),
       createEnemy(3200, 632, 'spiny'),
       createEnemy(3600, 632, 'robot'),
       createEnemy(4900, 632, 'goomba'),
@@ -667,7 +667,7 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
     goal: { x: 14200, y: 568 },
     timeBonus: 220,
     springs: [createSpring(360, 640), createSpring(8600, 640)],
-    spikes: [createSpike(1700, 632), createSpike(7300, 632)],
+    spikes: [createSpike(4500, 632), createSpike(7300, 632)],
     checkpoints: [createCheckpoint(2700, 620), createCheckpoint(9900, 620)],
     movingPlatforms: [
       createMovingPlat(5300, 510, 120, 24, 'platform_medium', 'vertical', 110, 26),

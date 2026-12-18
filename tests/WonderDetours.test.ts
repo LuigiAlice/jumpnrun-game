@@ -17,7 +17,7 @@ function authored(level: LevelData, x: number, top: number): Surface {
 }
 
 /** Search a timed jump, stopping at its aim point. Both directions use walking speed. */
-function canJump(level: LevelData, from: Surface, to: Surface, height: number, obstacles: Surface[]) {
+function canJump(level: LevelData, from: Surface, to: Surface, height: number, obstacles: Surface[], aimX?: number) {
   const gravity = getBiomeGravity(level.biome);
   const bounds = (p: Surface) => [p.x - p.width / 2, p.x + p.width / 2];
   const candidates = (p: Surface) => {
@@ -54,7 +54,7 @@ function canJump(level: LevelData, from: Surface, to: Surface, height: number, o
     }
     return false;
   };
-  return candidates(from).some(start => candidates(to).some(aim =>
+  return candidates(from).some(start => (aimX === undefined ? candidates(to) : [aimX]).some(aim =>
     [Infinity, 14, 24, 34].some(release => land(start, aim, release))));
 }
 
@@ -82,6 +82,14 @@ it('finds walk-speed jumps into and back out of the handcrafted bonus routes', (
   const routes: { level: LevelData; path: Surface[]; optional?: Surface[] }[] = [
     { level: meadow, path: [slab(bloom.bud.x, 530, 52), ...flowers, grass], optional: flowers },
     { level: forest, path: [authored(forest, 1400, 430), authored(forest, 1550, 480), authored(forest, 1540, 720)] },
+    { level: forest, path: [
+      authored(forest, 1370, 850), authored(forest, 1500, 720), authored(forest, 1700, 600),
+      authored(forest, 1840, 480), authored(forest, 2090, 400), authored(forest, 2530, 470),
+      authored(forest, 2960, 540),
+    ] },
+    { level: forest, path: [
+      authored(forest, 1500, 720), authored(forest, 1300, 645), authored(forest, 1500, 720),
+    ] },
     { level: roofs, path: [authored(roofs, 1750, 760), firstAwning, authored(roofs, 1900, 650)], optional: [firstAwning] },
     { level: roofs, path: [authored(roofs, 3100, 780), secondAwning, authored(roofs, 3300, 670)], optional: [secondAwning] },
     { level: factory, path: [slab(PISTON_STAMP.x, PISTON_STAMP.y, PISTON_STAMP.width), ...pistons, authored(factory, 1410, 460)], optional: pistons },
@@ -132,5 +140,18 @@ it('lets both body sizes collect the shell trail on the basin floor and rejoin t
       [second, authored(level, 2900, 750)],
       [authored(level, 2900, 750), authored(level, 3070, 620)],
     ]) expect(canJump(level, from, to, height, []), `${height}: ${from.x},${from.top} to ${to.x},${to.top}`).toBe(true);
+  }
+});
+
+it('climbs the diagonal trunk from the low path without a running start', () => {
+  const forest = ALL_LEVELS[31];
+  const steps = [[1376, 850], [1500, 720], [1700, 600], [1840, 480]];
+  for (const height of [32, 48]) {
+    for (let i = 1; i < steps.length; i++) {
+      const [x, y] = steps[i - 1];
+      const [aim, top] = steps[i];
+      expect(canJump(forest, slab(x, y, 24), authored(forest, aim, top), height, [], aim),
+        `${height}px body from ${x} to ${aim}`).toBe(true);
+    }
   }
 });

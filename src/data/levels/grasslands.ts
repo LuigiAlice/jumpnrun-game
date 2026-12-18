@@ -117,7 +117,8 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
         createEnemy(800, 510, 'goomba'),
         createEnemy(1440, 200, 'goomba'),
         createEnemy(2350, 510, 'koopa'),
-        createEnemy(4900, 510, 'goomba'),
+        // Keep the entire landing below the flowers clear on a missed jump.
+        createEnemy(3100, 510, 'goomba'),
       ],
       decorations: [
         createDeco(200, 510, 'tree'),
@@ -196,7 +197,7 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
       enemies: [
         createEnemy(850, 510, 'goomba'), createEnemy(1740, 390, 'goomba'),
         createEnemy(2660, 510, 'koopa'), createEnemy(3310, 510, 'goomba'),
-        createEnemy(5230, 410, 'koopa'), createEnemy(6720, 510, 'goomba'),
+        createEnemy(6720, 510, 'goomba'),
       ],
       decorations: [
         createDeco(260, 510, 'tree'), createDeco(1020, 510, 'bush'),
@@ -228,6 +229,9 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
     // Elevated ground with pipe group 2
     platforms.push(createPlat(3000, 500, 1600, 40, 'grass'));
     platforms.push(...pipeSection(1, 2300, 512, 3));
+    // Dry stepping stones between the mouths let the player wait out each plant.
+    platforms.push(createPlat(2775, 394, 116, 24, 'platform_easy'));
+    platforms.push(createPlat(3125, 354, 124, 24, 'platform_medium'));
     // Secret room (brick_secret platform + approach)
     platforms.push(createPlat(3450, 430, 120, 24, 'platform_medium'));
     platforms.push(createPlat(3620, 350, 140, 24, 'brick_secret'));
@@ -253,6 +257,7 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
     coins.push(...coinTrail(140, 500, 860, 500, 4));
     coins.push(...coinArc(1950, 360, 5, 70, 60));
     coins.push(...coinTrail(2250, 440, 2900, 440, 4));
+    coins.push(...coinArc(2775, 350, 3, 42, 30), ...coinArc(3125, 310, 3, 42, 30));
     coins.push(...coinLadder(3620, 320, 240, 3));
     coins.push(...coinTrail(3950, 640, 4350, 640, 4));
     coins.push(...coinDiamond(4900, 90, 60));
@@ -327,6 +332,7 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
     platforms.push(createPlat(1400, 330, 200, 40, 'grass'));
     platforms.push(createPlat(1650, 420, 130, 24, 'platform_hard'));
     platforms.push(createPlat(1850, 530, 130, 24, 'platform_medium'));
+    // The branch at the top of the vine leads out across the wind field.
     // Calm run with wind zone
     platforms.push(createPlat(2200, 660, 700, 40, 'grass'));
     // Hill staircase (solid grass steps for guards)
@@ -429,6 +435,9 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
       { dx: 440, dy: 100, w: 160, type: 'stone' },
     ]));
     platforms.push(createPlat(1850, 660, 800, 40, 'grass'));
+    // Enter the terraces from either side and float back down through the middle.
+    platforms.push(createPlat(2260, 574, 120, 24, 'platform_easy'));
+    platforms.push(createPlat(3150, 574, 120, 24, 'platform_easy'));
     // Two-tier combat route
     platforms.push(...twoTierSection(2350, 640, 700, 'grass', 'stone'));
     platforms.push(createPlat(3250, 660, 700, 40, 'grass'));
@@ -447,7 +456,8 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
     coins.push(...coinTrail(150, 580, 800, 580, 5));
     coins.push(...coinArc(1050, 500, 5, 70, 70));
     coins.push(...coinDiamond(1280, 400, 60));
-    coins.push(...coinTrail(1600, 580, 2200, 580, 4));
+    coins.push(...coinTrail(1600, 580, 2180, 580, 4));
+    coins.push(...coinTrail(2370, 606, 3020, 606, 6), ...coinTrail(2390, 429, 3000, 429, 6));
     coins.push(...coinLadder(2700, 440, 340, 3));
     coins.push(...coinArc(4100, 620, 5, 250, 60));
     coins.push(...coinArc(4900, 560, 5, 70, 80));
@@ -476,9 +486,7 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
         createEnemy(1600, 620, 'koopa'),
         createEnemy(1900, 620, 'koopa'),
         createEnemy(2150, 620, 'goomba'),
-        createEnemy(2467, 460, 'spiny'),
         createEnemy(2933, 460, 'koopa'),
-        createEnemy(3100, 620, 'goomba'),
         createEnemy(3400, 620, 'koopa'),
         createEnemy(4000, 820, 'goomba'),
         createEnemy(4300, 820, 'goomba'),
@@ -546,18 +554,6 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
     platforms.push(createPlat(7300, 420, 130, 24, 'platform_medium'));
     platforms.push(createPlat(7500, 520, 130, 24, 'platform_hard'));
     platforms.push(createPlat(7900, 660, 900, 40, 'grass'));
-    platforms.push(...gapWithPlatforms(1, 8350, 640, 600, 3, {
-      widths: [120, 100, 110], dy: [0, 40, 20], types: ['platform_easy', 'platform_medium', 'platform_hard'],
-    }));
-    platforms.push(createPlat(9300, 660, 1000, 40, 'grass'));
-    // Final gauntlet
-    platforms.push(createPlat(9950, 600, 120, 24, 'platform_easy'));
-    platforms.push(createPlat(10150, 550, 100, 24, 'platform_medium'));
-    platforms.push(createPlat(10350, 500, 120, 24, 'platform_hard'));
-    platforms.push(createPlat(10550, 540, 110, 24, 'platform_medium'));
-    platforms.push(createPlat(10750, 580, 110, 24, 'platform_easy'));
-    platforms.push(createPlat(11300, 660, 900, 40, 'grass'));
-
     const coins = [] as LevelData['coins'];
     coins.push(...coinTrail(150, 580, 1000, 580, 5));
     coins.push(...coinArc(1250, 560, 5, 80, 70));
@@ -570,12 +566,8 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
     coins.push(...coinLadder(6120, 500, 300, 4));
     coins.push(...coinDiamond(6950, 270, 60));
     coins.push(...coinTrail(7600, 580, 8300, 580, 4));
-    coins.push(...coinTrail(8900, 580, 9750, 580, 4));
-    coins.push(...coinArc(10350, 420, 5, 400, 80));
-    coins.push(...coinDiamond(11500, 560, 60));
-
     return {
-      id: 6, name: 'Wiesenwind-Finale', width: 12000, height: 900, biome: 'grasslands',
+      id: 6, name: 'Wiesenwind-Finale', width: 8500, height: 900, biome: 'grasslands',
       platforms: landscape(platforms),
       movingPlatforms: [
         createMovingPlat(4880, 440, 110, 24, 'platform_easy', 'vertical', 100, 18),
@@ -586,8 +578,6 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
         createQB(700, 530, 'mushroom'),
         createQB(2000, 530, 'coin'),
         createQB(5600, 530, 'flower'),
-        createQB(9400, 530, 'star'),
-        createQB(11200, 530, 'coin'),
       ],
       enemies: [
         createEnemy(900, 620, 'goomba'),
@@ -596,13 +586,9 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
         createEnemy(2400, 550, 'spiny'),
         createEnemy(2900, 380, 'goomba'),
         createEnemy(4200, 620, 'goomba'),
-        createEnemy(4400, 620, 'spiny'),
         createEnemy(5300, 620, 'koopa'),
         createEnemy(6120, 550, 'koopa'),
         createEnemy(7000, 310, 'spiny'),
-        createEnemy(8100, 620, 'goomba'),
-        createEnemy(9000, 620, 'goomba'),
-        createEnemy(11000, 620, 'koopa'),
       ],
       decorations: [
         createDeco(200, 620, 'tree'),
@@ -615,31 +601,25 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
         createDeco(6400, 620, 'bush'),
         createDeco(7000, 310, 'tree'),
         createDeco(8000, 620, 'flower'),
-        createDeco(9100, 620, 'bush'),
-        createDeco(10400, 460, 'cloud'),
-        createDeco(11400, 620, 'tree'),
       ],
       playerStart: { x: 200, y: 620 },
-      goal: { x: 11500, y: 632 },
+      goal: { x: 8170, y: 632 },
       timeBonus: 220,
       checkpoints: [
         createCheckpoint(900, 600),
         createCheckpoint(4500, 600),
-        createCheckpoint(7700, 600),
       ],
       windZones: [
-        createWindZone(300, 480, 700, 180, 150, 3000),
-        createWindZone(3900, 480, 650, 180, 160, 2500),
+        createWindZone(780, 325, 700, 315, 150, 3000),
+        createWindZone(4290, 325, 775, 315, 160, 2500),
       ],
       springs: [
         createSpring(1500, 640),
         createSpring(5500, 640),
-        createSpring(9500, 640),
       ],
       spikes: [
         createSpike(2150, 632),
         createSpike(5800, 632),
-        createSpike(9600, 632),
       ],
     };
   })(),

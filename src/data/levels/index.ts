@@ -60,6 +60,8 @@ export interface MovingPlatform {
     moveType: 'horizontal' | 'vertical' | 'circular';
     range: number;
     speed: number;
+    /** Land from above while allowing jumps through the sides and underside. */
+    oneWay?: boolean;
 }
 
 export interface Rect {
@@ -162,7 +164,7 @@ export interface LevelData {
 
 // Export all levels
 import { GRASSLANDS_LEVELS } from './grasslands';
-import { DESERT_LEVELS } from './desert';
+import { DESERT_LEVELS, directDesert } from './desert';
 import { WATER_LEVELS } from './water';
 import { ICE_SNOW_LEVELS } from './ice-snow';
 import { SKY_CLOUDS_LEVELS } from './sky-clouds';
@@ -180,6 +182,12 @@ import { Physics } from '../../engine/Physics';
 import { getBiomeGravity } from '../../config';
 import { expandClassicLevel } from './classicExpansion';
 import { applyLevelIdentity } from './variety';
+import { directMiddleRoutes } from './middleRoutes';
+import { directLateRoutes1112 } from './lateRoutes1112';
+import { directCanyonSpaceRoutes } from './lateRoutes1314';
+import { directLateRoute15 } from './lateRoutes15';
+import { addPearlDiveRoute } from './pearlDiveRoute';
+import { directParcelRoute } from './parcelRouteData';
 import { addWonderStageEvent } from './wonderStageEvents';
 
 export const ALL_LEVELS = [
@@ -198,7 +206,9 @@ export const ALL_LEVELS = [
     ...CANYON_BASE_LEVELS,
     ...SPACE_STAR_LEVELS,
     ...CASTLE_FINAL_LEVELS,
-].map(expandClassicLevel).map(applyLevelIdentity).map(addWonderStageEvent);
+].map(expandClassicLevel).map(applyLevelIdentity).map(directDesert).map(directMiddleRoutes)
+  .map(directLateRoutes1112).map(directCanyonSpaceRoutes).map(directLateRoute15)
+  .map(addPearlDiveRoute).map(directParcelRoute).map(addWonderStageEvent);
 
 const NON_SOLID = new Set(['lava', 'pipe']);
 

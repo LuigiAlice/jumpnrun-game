@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MusicPlayer, arrangeWoodwindReplies, percussionNoise } from '../src/audio/musicPlayer';
-import type { BiomeSong } from '../src/audio/biomeMusic';
+import { ensemble } from '../src/audio/ensemble';
+import { BIOME_MUSIC, type BiomeSong } from '../src/audio/biomeMusic';
 
 function audioMock() {
   const nodes: any[] = [];
@@ -81,8 +82,8 @@ describe('MusicPlayer arrangement and lifecycle', () => {
     const durations = Array(32).fill(0); durations[0] = 8;
     player.start(song({ melody, melodyDurations: durations }), 'space-star');
     // Pad and arp share C4: identify the short arp voice rather than the held pad.
-    const earlyArp = (player as any).active.find((voice: any) => voice.sources.length === 1 && voice.end < 0.3).sources[0];
-    context.currentTime = 0.3;
+    const earlyArp = (player as any).active.find((voice: any) => voice.sources.length === 1 && voice.end < 0.5).sources[0];
+    context.currentTime = 0.5;
     (player as any).scheduler();
     expect(earlyArp.disconnect).toHaveBeenCalled();
     const liveSources = nodes.filter(n => n.kind === 'oscillator' || n.kind === 'noise');
@@ -109,7 +110,13 @@ describe('MusicPlayer arrangement and lifecycle', () => {
         node.setPeriodicWave.mock.calls[0][0] === oscillators[1].setPeriodicWave.mock.calls[0][0])).toBe(true);
     }
     expect(leads.size).toBe(4);
-    expect(context.createPeriodicWave).toHaveBeenCalledTimes(6);
+    // The haunted celesta waits until the second beat.
+    expect(context.createPeriodicWave).toHaveBeenCalledTimes(8);
+    (player as any).scheduleStep(score, 4, 0.5);
+    const spectra = context.createPeriodicWave.mock.calls.map(([, imag]) => imag.join(','));
+    expect(new Set(spectra).size).toBe(9);
+    player.start(score, 'grasslands');
+    expect(context.createPeriodicWave).toHaveBeenCalledTimes(spectra.length);
     player.stop();
   });
 
@@ -150,4 +157,23 @@ it('fits two playful woodwind replies into a written rest and leaves sustained n
   player.stop();
   durations[0] = durations[16] = 16;
   expect(arrangeWoodwindReplies(score).size).toBe(0);
+});
+
+it('switches soloists in every bridge and spreads the three harmony voices', () => {
+  vi.useFakeTimers();
+  const { player, nodes } = audioMock();
+  const bands = new Set<string>();
+  for (const [biome, score] of Object.entries(BIOME_MUSIC)) {
+    const opening = ensemble(biome, 0);
+    bands.add(JSON.stringify(opening));
+    expect(ensemble(biome, 64).lead).toBe(opening.counter);
+    expect(opening.counter).not.toBe(opening.lead);
+    expect(ensemble(biome, 128)).toEqual(opening);
+    const start = nodes.length;
+    player.start(score, biome);
+    const positions = nodes.slice(start).filter(n => n.kind === 'pan').map(n => n.pan.setValueAtTime.mock.calls[0][0]);
+    expect(positions).toEqual(expect.arrayContaining([-0.66, 0, 0.66]));
+  }
+  expect(bands.size).toBe(15);
+  player.stop();
 });

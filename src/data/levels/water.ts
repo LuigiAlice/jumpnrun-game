@@ -25,6 +25,13 @@ import {
 
 type PlatType = Parameters<typeof createPlat>[4];
 
+// Begin in each channel, then curve up over the capital to its right.
+export const TEMPLE_ARCS = [3120, 3590].map((x, index) => {
+  const edge = index ? 560 : 480;
+  return [{ x, y: 635 }, { x: x + 24, y: 550 }, { x: x + 63, y: edge - 38 },
+    { x: x + 130, y: edge - 74 }, { x: x + 208, y: edge - 47 }];
+});
+
 const WATER_AUTHORED_LEVELS: LevelData[] = [
   // ==========================================================================
   // L13 "Aqua Lagoon" — Lagunenpfad (width 7000)
@@ -48,7 +55,9 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
       seg(3240, 3460, 380, 24, 'platform_hard'),
       seg(3600, 3820, 300, 40, 'stone'),
       seg(3860, 4340, 560, 40, 'cave'),
-      seg(4020, 4180, 460, 24, 'bubble'),
+      // A high crossing and a clear dive under the arch.
+      seg(3970, 4210, 300, 24, 'platform_easy'),
+      seg(4020, 4180, 460, 24, 'platform_medium'),
       seg(4380, 4660, 300, 40, 'stone'),
       seg(4700, 5260, 500, 40, 'water'),
       seg(5300, 5640, 440, 24, 'platform_medium'),
@@ -62,7 +71,7 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
     coins: [
       ...coinArc(1000, 400, 5, 90, 80),
       ...coinTrail(1300, 470, 2100, 470, 6),
-      ...coinTrail(3900, 500, 4300, 500, 3),
+      ...coinTrail(3900, 515, 4300, 515, 5),
       ...coinDiamond(4500, 480, 100),
       ...coinTrail(3000, 330, 3440, 330, 4),
       ...coinLadder(6000, 300, 200, 4),
@@ -80,7 +89,7 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
       createEnemy(1500, 520, 'squid'),
       createEnemy(2400, 494, 'crab'),
       createEnemy(3300, 440, 'squid'),
-      createEnemy(4100, 480, 'squid'),
+      createEnemy(5050, 430, 'squid'),
       createEnemy(4900, 494, 'crab'),
       createEnemy(5500, 434, 'robot'),
       createEnemy(6700, 194, 'robot'),
@@ -229,8 +238,8 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
       seg(4940, 5260, 300, 40, 'water'),
       seg(5300, 5700, 300, 40, 'water'),
       seg(5700, 5900, 620, 40, 'cave'),
-      seg(5700, 5780, 500, 24, 'bubble'),
-      seg(5820, 5900, 500, 24, 'bubble'),
+      seg(5700, 5750, 500, 24, 'bubble'),
+      seg(5850, 5900, 500, 24, 'bubble'),
       seg(5940, 6340, 300, 40, 'water'),
       seg(6380, 6620, 360, 24, 'platform_medium'),
       seg(6660, 7100, 420, 40, 'stone'),
@@ -273,7 +282,7 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
       createEnemy(1950, 494, 'robot'),
       createEnemy(3000, 460, 'squid'),
       createEnemy(5600, 294, 'crab'),
-      createEnemy(5800, 540, 'squid'),
+      createEnemy(4820, 340, 'squid'),
       createEnemy(6500, 354, 'robot'),
       createEnemy(6900, 414, 'crab'),
       createEnemy(7300, 380, 'squid'),
@@ -299,13 +308,13 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
     timeBonus: 160,
     springs: [createSpring(8300, 380)],
     spikes: [createSpike(2000, 492), createSpike(5200, 292)],
-    keys: [createKey(6560, 300)],
+    keys: [createKey(5800, 556)],
     doors: [createDoor(7180, 380, 40, 80)],
     waterZones: [
       // Schwimmkorridor mit durchgehendem Boden (Pflichtweg bleibt laufbar;
       // Zone ist Verstaerkung/Bonus).
       createWaterZone(2540, 360, 960, 320),
-      createWaterZone(5700, 500, 200, 180),
+      createWaterZone(5700, 300, 200, 360),
     ],
   },
 
@@ -357,7 +366,7 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
       ...coinTrail(1300, 320, 1660, 320, 4),
       ...coinTrail(1800, 500, 2050, 500, 3),
       ...coinTrail(2600, 640, 4100, 640, 6),
-      ...coinDiamond(3600, 490, 120),
+      ...TEMPLE_ARCS.flat(),
       ...coinTrail(4300, 320, 4560, 320, 3),
       ...coinLadder(5000, 240, 140, 4),
       ...coinTrail(5550, 200, 5700, 200, 3),
@@ -430,6 +439,7 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
       seg(1940, 2200, 600, 24, 'platform_hard'),
       seg(2240, 2820, 700, 40, 'water'),
       seg(2860, 3120, 780, 40, 'cave'),
+      seg(2810, 3070, 500, 28, 'platform_easy'),
       seg(3160, 3600, 700, 40, 'water'),
       seg(3640, 3900, 620, 24, 'platform_easy'),
       seg(3940, 4800, 680, 40, 'water'),
@@ -462,7 +472,8 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
       ...coinArc(950, 520, 5, 80, 70),
       ...coinTrail(1200, 620, 1850, 620, 4),
       ...coinTrail(2300, 640, 2780, 640, 4),
-      ...coinTrail(2900, 720, 3100, 720, 3),
+      ...coinTrail(2900, 720, 3100, 720, 4),
+      ...coinArc(2940, 454, 5, 96, 46),
       ...coinTrail(3200, 640, 3560, 640, 4),
       ...coinTrail(4000, 620, 4760, 620, 5),
       ...coinTrail(5200, 620, 5760, 620, 4),
@@ -494,7 +505,7 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
       createEnemy(1600, 674, 'robot'),
       createEnemy(2100, 594, 'crab'),
       createEnemy(2500, 660, 'squid'),
-      createEnemy(2900, 740, 'squid'),
+      createEnemy(2900, 610, 'squid'),
       createEnemy(3300, 694, 'robot'),
       createEnemy(3750, 614, 'crab'),
       createEnemy(4100, 640, 'squid'),
@@ -574,6 +585,7 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
       seg(3440, 4000, 760, 40, 'cave'),
       seg(4040, 4600, 700, 40, 'cave'),
       ...islandCluster(4640, 760, [{ dx: 0, dy: 140, w: 260, type: 'bubble' }]),
+      seg(4650, 4890, 375, 24, 'platform_medium'),
       seg(4940, 5500, 560, 40, 'stone'),
       seg(5540, 5720, 500, 24, 'bubble'),
       seg(5760, 6100, 500, 40, 'water'),
@@ -597,6 +609,7 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
     ],
     movingPlatforms: [
       createMovingPlat(3900, 620, 120, 24, 'platform_medium', 'circular', 100, 20),
+      createMovingPlat(4470, 517, 154, 24, 'platform_easy', 'vertical', 150, 25),
       createMovingPlat(8300, 240, 120, 24, 'platform_easy', 'horizontal', 120, 22),
     ],
     coins: [
@@ -607,6 +620,7 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
       ...coinTrail(3150, 590, 3380, 590, 3),
       ...coinTrail(3500, 680, 3950, 680, 4),
       ...coinTrail(4100, 620, 4550, 620, 4),
+      ...coinArc(4770, 330, 5, 90, 50),
       ...coinDiamond(4750, 520, 120),
       ...coinTrail(5000, 480, 5400, 480, 4),
       ...coinArc(5600, 400, 5, 80, 70),

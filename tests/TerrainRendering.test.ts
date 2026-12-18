@@ -22,7 +22,7 @@ describe('Native-scale terrain', () => {
       events: { once: (_event: string, callback: () => void) => { shutdown = callback; } },
       textures: {
         get: (key: string) => ({ getSourceImage: () => key.endsWith('_fill') ? fill : cap }),
-        exists: () => true,
+        exists: (key: string) => key.endsWith('_fill'),
         createCanvas: vi.fn(() => ({ context: { imageSmoothingEnabled: true, drawImage: draw }, refresh })),
         remove,
       },
@@ -41,5 +41,27 @@ describe('Native-scale terrain', () => {
     expect(refresh).toHaveBeenCalledTimes(1);
     shutdown();
     expect(remove).toHaveBeenCalledWith(key);
+  });
+
+  it('composes the wider material and its transparent cap at native size', () => {
+    const cap = { width: 32, height: 32 };
+    const detail = { width: 256, height: 128 };
+    const overlay = { width: 256, height: 32 };
+    const draw = vi.fn(), refresh = vi.fn(), remove = vi.fn();
+    const createCanvas = vi.fn(() => ({ context: { imageSmoothingEnabled: true, drawImage: draw }, refresh }));
+    const scene = {
+      events: { once: vi.fn() },
+      textures: {
+        get: (key: string) => ({ getSourceImage: () => key.endsWith('_detail_cap') ? overlay
+          : key.endsWith('_detail') ? detail : cap }),
+        exists: () => true, createCanvas, remove,
+      },
+    };
+    const terrain = new TerrainTextures(scene as any);
+    terrain.surface('ground_grass', 270);
+    expect(createCanvas).toHaveBeenCalledWith('terrain:ground_grass:270', 256, 270);
+    expect(draw.mock.calls.filter(call => call[0] === cap)).toHaveLength(8);
+    expect(draw.mock.calls.some(call => call[0] === detail && call[5] === 0 && call[6] === 32)).toBe(true);
+    expect(draw.mock.calls.at(-1)).toEqual([overlay, 0, 0, 256, 32, 0, 0, 256, 32]);
   });
 });

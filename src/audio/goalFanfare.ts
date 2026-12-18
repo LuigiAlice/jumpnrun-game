@@ -27,7 +27,9 @@ export function playGoalFanfare(ctx: AudioContext, master: GainNode, song: Biome
   note(2, 2, -5, true);
   note(4, 2.5, 16);
   note(7, 1, 14);
-  note(8, 5, 12);
-  note(8, 5, 4);
-  note(8, 5, -12, true);
+  // Leave room for the scene transition at two seconds, even at 84 BPM.
+  const release = Math.min(5, 1.94 / pulse - 8);
+  note(8, release, 12);
+  note(8, release, 4);
+  note(8, release, -12, true);
 }

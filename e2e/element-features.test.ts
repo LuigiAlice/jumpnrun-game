@@ -33,39 +33,25 @@ test('F1: floating enemies leave no invisible ground (water routes stay open)', 
   `) as number;
   expect(litter, 'hidden safePlat slabs under floating enemies').toBe(0);
 
-  // Swim-escape: auf den Grabenboden setzen, dann Up+Left bis der Spieler über
-  // der linken Uferkante (top 620) schwebt, Keys loslassen, Landung abwarten.
-  // Zustandsbasierte Phasen — fps-unabhängig (Headless-Slow-Mo sicher).
-  const res = await inGame(page, `
-    scene.enemies.getChildren().forEach(e => e.destroy());
+  // Swim up through the first basin and return to its left shore.
+  await page.evaluate(() => {
+    const scene = (window as any).__game.scene.getScene('Game');
+    scene.enemies.getChildren().forEach((e: any) => e.destroy());
     scene.makeInvincible(600000);
-    const plats = scene.currentLevelData.platforms.filter(p => p.type !== 'lava' && p.type !== 'pipe');
-    const deep = plats.reduce((a, b) => ((b.y - b.h / 2) > (a.y - a.h / 2) ? b : a));
-    const top = deep.y - deep.h / 2;
-    scene.player.body.reset(deep.x - 11, top - 34);
-    scene.player.body.setVelocity(0, 0);
-    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-    const sample = () => ({
-      x: Math.round(scene.player.x), y: Math.round(scene.player.y),
-      grounded: !!scene.player.body.blocked.down, dead: scene.isDead,
-      gy: Math.round(scene.player.body.gravity.y),
-      vx: Math.round(scene.player.body.velocity.x), vy: Math.round(scene.player.body.velocity.y),
-    });
-    const done = (o) => !o.dead && o.grounded && o.y <= 650;
-    for (let i = 0; i < 30 && !sample().grounded && !sample().dead; i++) await sleep(100);
-    let out = sample();
-    scene.cursors.up.isDown = true;
-    scene.cursors.left.isDown = true;
-    // Phase A: über die Uferkante (y <= 596 => bottom 612 < Kante 620)
-    for (let i = 0; i < 100 && !done(out) && !out.dead && out.y > 596; i++) { await sleep(100); out = sample(); }
-    // Phase B: auf die linke Uferplatte (x <= 1385), up gehalten gegen Absacken
-    for (let i = 0; i < 50 && !done(out) && !out.dead && out.x > 1385; i++) { await sleep(100); out = sample(); }
-    // Phase C: Keys loslassen und Landung abwarten
-    scene.cursors.up.isDown = false;
-    scene.cursors.left.isDown = false;
-    for (let i = 0; i < 40 && !done(out) && !out.dead; i++) { await sleep(100); out = sample(); }
-    return { escaped: done(out), ...out };
-  `) as { escaped: boolean; x: number; y: number; grounded: boolean; dead: boolean; gy: number; vx: number; vy: number };
+    scene.player.body.reset(1230, 756);
+  });
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player.body.blocked.down);
+  await page.keyboard.down('ArrowUp');
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player.y <= 570, undefined, { timeout: 30000 });
+  await page.keyboard.up('ArrowUp');
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player.x <= 850, undefined, { timeout: 30000 });
+  await page.keyboard.up('ArrowLeft');
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player.body.blocked.down);
+  const res = await page.evaluate(() => {
+    const scene = (window as any).__game.scene.getScene('Game');
+    return { escaped: scene.player.y <= 650, dead: scene.isDead };
+  });
   expect(res.dead, `player died during the swim probe — ${JSON.stringify(res)}`).toBe(false);
   expect(res.escaped,
     `player could not climb out of the deep-water pit (y=${res.y}, grounded=${res.grounded}, x=${res.x}, vy=${res.vy}, gy=${res.gy}) — swim route blocked`).toBe(true);
@@ -216,21 +202,26 @@ test('F5: checkpoint activates and stores the respawn point', async ({ page }) =
 
 test('F6: wind zone pushes the player sideways', async ({ page }) => {
   await startLevel(page, 5); // L6 grasslands
-  const res = await inGame(page, `
+  await inGame(page, `
     const z = scene.currentLevelData.windZones[0];
-    scene.player.body.reset(z.x + z.w / 2 - 11, z.y + z.h / 2 - 16);
-    scene.player.body.setVelocity(0, 0);
+    scene.enemies.getChildren().forEach(e => e.destroy());
+    scene.makeInvincible(600000);
+    scene.player.body.reset(z.x + z.w / 2, z.y + z.h / 2);
     scene.player.body.setAllowGravity(false);
-    let maxVx = 0;
-    for (let i = 0; i < 22; i++) {
-      await new Promise(r => setTimeout(r, 150));
-      const vx = Math.abs(scene.player.body.velocity.x);
-      if (vx > maxVx) maxVx = vx;
-    }
-    scene.player.body.setAllowGravity(true);
-    return { maxVx: Math.round(maxVx) };
-  `) as { maxVx: number };
-  expect(res.maxVx, `no wind gust inside zone (maxVx=${res.maxVx})`).toBeGreaterThanOrEqual(80);
+    scene.earlyScenes.elapsed = z.intervalMs - 300;
+    scene.windProbe = { maxVx: 0, done: false };
+    const sample = () => {
+      scene.windProbe.maxVx = Math.max(scene.windProbe.maxVx, Math.abs(scene.player.body.velocity.x));
+      if (scene.earlyScenes.elapsed >= z.intervalMs + 50) {
+        scene.windProbe.done = true;
+        scene.events.off('postupdate', sample);
+      }
+    };
+    scene.events.on('postupdate', sample);
+  `);
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').windProbe.done, undefined, { timeout: 30000 });
+  const maxVx = await inGame(page, `scene.player.body.setAllowGravity(true); return scene.windProbe.maxVx;`);
+  expect(maxVx, `no wind gust inside zone (maxVx=${maxVx})`).toBeGreaterThanOrEqual(80);
 });
 
 test('F7: water zone activates swim physics', async ({ page }) => {
@@ -351,7 +342,7 @@ test('F12: rising flood climbs toward the player', async ({ page }) => {
 
 test('F13: hidden brick reveals itself when bonked from below and rewards only once', async ({ page }) => {
   test.setTimeout(60000);
-  await startLevel(page, 61);
+  await startLevel(page, 60);
   await inGame(page, `
     const block = scene.solidPlatforms.getChildren().find(p => p.platformType === 'hidden');
     if (!block) throw new Error('no hidden platform');

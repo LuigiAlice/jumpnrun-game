@@ -299,6 +299,12 @@ Welt 1-1 enthält eine optionale Blütentreppe über dem bestehenden Bodenweg. D
 
 Die reaktiven Kulissen sind kampagnenweit eingebaut. Die aktuelle Liste der individuellen Szenen und die ausstehenden Spielproben stehen im [Spielplan](WONDER_SPIELPLAN.md).
 
+Die Module `WorldScenes0105`, `WorldScenes0610` und `WorldScenes1115` ergänzen optionale Kontaktfolgen für L1–89. Sie nutzen Spielzeit und tatsächliche Spielerzustände. Die Bossarena in L90 behält ihren bestehenden Ablauf. Die konkreten Aufgaben und verbleibenden Unterschiede zu den Entwürfen stehen in den verlinkten Regieplänen.
+
+Die Terrain-Texturen verwenden native Materialflächen mit eigenen Schichten, Fugen, Kristallen oder Spuren. Die Darstellung verändert keine Kollisionskörper.
+
+Freie Terrain-Ecken werden visuell abgerundet. An verbundenen Flächen bleiben die Übergänge geschlossen. Bewegliche Plattformen und Kontaktplattformen nutzen dieselbe Rundung. Sehr große Flächen behalten ihre wiederholte Textur und erhalten eine geometrische Maske. Die Kollisionsmaße bleiben erhalten.
+
 ## Erreichbarkeit und Rückwege
 
 Die Kampagnenprüfung sucht von jedem Start einen Weg zur Hauptfahne, ohne Lava oder versteckte Blöcke als Trittflächen zu verwenden. Sie prüft Bonusfahnen, den Weiterweg ab jedem Checkpoint und einen freien Respawn für die große Figur. Reguläre bewegliche Plattformen sind Teil dieser Prüfung. Für die Kontaktplattformen und die eigens gebauten Abzweige prüfen zusätzliche Tests Landungen und Rücksprünge mit abgetasteten Sprungbahnen.
@@ -314,3 +320,26 @@ In 9-3 liegen feste Wartungsstufen zwischen unterer Galerie und oberer Rohrebene
 In den 24 geprüften Levels mit Lücken auf der festen Hauptroute sind neue Tritte und Zwischenpodeste eingebaut. In Wolkenland und Dorf ergänzen sie die Wolkeninseln, Kanalsohlen und Dächer. Im Vulkan und in den Ruinen verbinden sie Lavaufer und Tempelabsätze. In Canyon und Weltraum führen feste Felsvorsprünge und Wartungsdecks an beweglichen und bröckelnden Passagen vorbei.
 
 Der globale Test prüft alle 90 Hauptwege vom Start und von jedem Checkpoint bis zur tragenden Fläche der Zielfahne. Für diese Prüfung werden bewegliche und bröckelnde Plattformen, Lava und versteckte Blöcke aus der Wegsuche entfernt. Abgetastete Sprungbahnen prüfen zusätzlich ausgewählte Übergänge mit den Körpermaßen beider Figurgrößen.
+
+## Nächster Entwurf für alle 90 Level
+
+Der [Regieplan](LEVEL_REGIE.md) ergänzt die reaktiven Szenen um konkrete Spielaufgaben auf dem Hauptweg, visuelle Höhepunkte und freiwillige Entdeckungen. Die ersten drei Pilotabschnitte in 1-1, 6-2 und 9-2 sind eingebaut. Die Beobachtungen aus den automatisierten Spielproben stehen im Regieplan.
+
+
+### Ausbau der ersten fünf Welten
+
+Die nächste Ausbaustufe ergänzt Wüsten-, Wasser- und Eisszenen sowie neue Wegstücke auf Wiese und im Wolkenland. Die Wüstenüberarbeitung wird nach den bestehenden Hauptweg-Rewrites angewendet. 4-6 löst Eiszapfen im ersten Abschnitt durch Betreten aus und behält später die angekündigten fallenden Gefahren. Die Wasserfontäne in 3-6 verwendet einen regulären beweglichen Träger. Details und der offene Spielabgleich stehen im [Spielplan](WONDER_SPIELPLAN.md).
+
+### Ausbau der Welten 6–10
+
+Nach den bestehenden Hauptweg-Rewrites formen 24 individuelle Profile Bodenstücke um. Die Profile erhalten Material und Anschlusshöhen und versetzen bodennahe Objekte mit. Die vorhandenen vollständigen Rewrites bleiben unberührt. `MiddleDirection` ergänzt Szenen an den optionalen Kontaktstrecken. Die Eichel in 6-1 trägt nach dem Rollen, ein Panzer kann in 6-5 den hohlen Stamm treffen, und in 6-6 warnt fallendes Laub vor einem Ast. Die einzelnen Zielbilder und offenen Spielproben stehen im [Regieplan](REGIE_06_10.md).
+
+`MiddleMovingLandmarks` macht die Kokosnuss in 8-3, die Kabinen in 9-4 und die Flöße in 10-2 begehbar. Feste Wege bleiben erreichbar. `RisingBuoys` bindet die Bojen in 8-6 an die steigende Wasseroberfläche.
+
+`PearlDiveRoute` führt in 8-1 zu einem sammelbaren Münzring mit Rückweg. `ParcelRoute` begleitet die Fahrt des Pakets in 9-1 über beide Bänder und die obere Schiene.
+
+### Ausbau der Welten 11–15
+
+`SandstoneDrum` ergänzt in 12-3 eine rollende, einseitig begehbare Trommel, die am Sockel einrastet.
+
+22 lokale Bodenprofile ergänzen die bestehenden vollständigen Rewrites. Die Szenenklassen in `LateDirection1112`, `LateDirection1314` und `LateDirection15` reagieren auf Landungen, Gegner, Wind und Schlüssel. Der Stempel in 12-5 kündigt seinen Fall an. Die Turmglocke in 15-4 antwortet auf Landungen. Die Bossarena in 15-6 bleibt frei. Die [Regiepläne](REGIE_11_15.md) halten die offenen Spielproben fest.

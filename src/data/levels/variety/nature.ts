@@ -102,6 +102,9 @@ function glacierFields(base: LevelData): LevelData {
     floor(1900, 2390, 560, 'ice', 180), floor(2390, 2730, 560, 'snow', 160),
     floor(2820, 3110, 650, 'snow', 180), floor(3110, 3650, 650, 'ice', 150),
     floor(3650, 3900, 550, 'snow', 150), floor(3900, 4310, 470, 'stone', 180),
+    // The ice below the stepping stones remains a complete recovery lane.
+    ledge(3100, 3250, 520, 'platform_easy'), ledge(3320, 3390, 490, 'platform_easy'),
+    ledge(3490, 3630, 535, 'platform_easy'),
     ledge(1540, 1720, 390, 'snow'), ledge(2500, 2720, 430, 'stone'),
   ];
   return {
@@ -111,6 +114,7 @@ function glacierFields(base: LevelData): LevelData {
       ...coinTrail(260, 600, 1160, 600, 8), ...coinArc(1450, 510, 5, 90, 50),
       ...coinTrail(1970, 510, 2270, 510, 4), ...coinArc(2610, 380, 5, 70, 35),
       ...coinArc(2760, 520, 5, 100, 60), ...coinTrail(3200, 600, 3540, 600, 4),
+      ...coinArc(3360, 466, 5, 195, 55),
       ...coinTrail(3950, 420, 4200, 420, 4),
     ],
     questionBlocks: [createQB(390, 540, 'mushroom'), createQB(3000, 530, 'flower')],
@@ -125,31 +129,34 @@ function forestFork(base: LevelData): LevelData {
   // The fork lasts 2400px: a sheltered low walk versus a broken canopy route.
   // Both reunite at the hollow tree, with two optional cross-connections.
   const platforms = [
-    floor(0, 650, 760, 'grass', 180), floor(650, 1360, 800, 'grass', 160),
+    floor(0, 650, 760, 'grass', 180), floor(650, 1070, 800, 'grass', 160),
+    floor(1070, 1190, 754, 'wood', 160), floor(1190, 1360, 800, 'grass', 160),
     floor(1360, 2060, 850, 'stone', 180), floor(2060, 2780, 790, 'grass', 200),
     floor(2780, 3420, 830, 'grass', 180), floor(3420, 3880, 740, 'wood', 150),
     floor(3880, 4470, 660, 'grass', 180),
     ledge(470, 690, 640, 'wood'), ledge(720, 950, 520, 'wood'),
-    ledge(1030, 1450, 430, 'wood'), ledge(1530, 1900, 480, 'grass'),
-    ledge(1980, 2350, 400, 'wood'), ledge(2440, 2800, 470, 'grass'),
+    ledge(1030, 1450, 430, 'wood'), ledge(1530, 1900, 480, 'platform_easy'),
+    ledge(2050, 2310, 400, 'wood'), ledge(2500, 2730, 470, 'grass'),
     ledge(2880, 3270, 540, 'wood'), ledge(3330, 3650, 630, 'wood'),
-    // These rise from the low path and make a missed canopy jump recoverable.
-    ledge(1450, 1620, 720, 'stone'), ledge(1660, 1830, 600, 'wood'),
-    ledge(2830, 3000, 710, 'stone'),
+    // Jump up through the green crown from the middle branch. A smaller
+    // green shelf to the left of the trunk holds the abandoned nest.
+    ledge(1470, 1620, 720, 'stone'), ledge(1660, 1830, 600, 'wood'),
+    ledge(1250, 1350, 645, 'platform_easy'), ledge(2830, 3000, 710, 'stone'),
   ];
   return {
     ...base, name: 'Waldweg oder Baumkronen?', width: 4550, height: 1100, platforms,
     playerStart: { x: 150, y: 716 }, goal: { x: 4300, y: 652 },
     coins: [
       ...coinTrail(280, 710, 550, 710, 3), ...coinTrail(780, 470, 900, 470, 3), ...coinTrail(1090, 380, 1380, 380, 4),
-      ...coinTrail(1560, 430, 1790, 430, 3), ...coinTrail(2040, 350, 2260, 350, 4),
+      ...coinTrail(1560, 430, 1790, 430, 3), ...coinTrail(2090, 350, 2260, 350, 4),
       ...coinTrail(2510, 420, 2710, 420, 3), ...coinTrail(2960, 490, 3190, 490, 3),
-      ...coinTrail(860, 750, 1220, 750, 4), ...coinTrail(1500, 800, 1950, 800, 5),
+      ...coinTrail(850, 750, 990, 750, 3), { x: 1130, y: 698 },
+      { x: 1300, y: 582 }, { x: 1510, y: 669 }, { x: 1720, y: 550 }, ...coinTrail(1500, 800, 1950, 800, 5),
       ...coinTrail(2150, 740, 2640, 740, 4), ...coinTrail(3950, 610, 4330, 610, 4),
     ],
     questionBlocks: [createQB(340, 650, 'mushroom'), createQB(2220, 675, 'flower'), createQB(3120, 430, 'oneup')],
-    enemies: [enemy(900, 800, 'goomba'), enemy(1750, 850, 'koopa'), createEnemy(2180, 300, 'parakoopa'), enemy(2600, 790, 'goomba'), enemy(3090, 540, 'buzzy_beetle'), enemy(4120, 660, 'koopa')],
-    decorations: [deco(290, 760, 'tree'), deco(1150, 800, 'log'), deco(1790, 480, 'mushroom'), deco(2540, 790, 'tree'), deco(3150, 830, 'log'), deco(4020, 660, 'tree')],
+    enemies: [enemy(900, 800, 'goomba'), createEnemy(2270, 300, 'parakoopa'), enemy(2600, 790, 'goomba'), enemy(3090, 540, 'buzzy_beetle'), enemy(4120, 660, 'koopa')],
+    decorations: [deco(290, 760, 'tree'), deco(2540, 790, 'tree'), deco(3150, 830, 'log'), deco(4020, 660, 'tree')],
     checkpoints: [{ x: 2700, y: 762 }],
   };
 }

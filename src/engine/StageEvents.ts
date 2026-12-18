@@ -14,7 +14,7 @@ export class StageEvents {
     private readonly scene: Phaser.Scene,
     private readonly player: Phaser.Physics.Arcade.Sprite,
     private readonly level: LevelData,
-    private readonly textures: (type: string, height: number) => string,
+    private readonly textures: (type: string, height: number, width: number) => string,
     private readonly reward?: (x: number, y: number) => void,
   ) {
     (level.stageEvents || []).forEach(event => this.createEvent(event));
@@ -45,7 +45,7 @@ export class StageEvents {
     if (goalMarker) this.markers.push(goalMarker);
     let prizeClaimed = false;
     const platforms = event.targets.map((target, index) => {
-      const texture = this.textures(target.type, target.h);
+      const texture = this.textures(target.type, target.h, target.w);
       const platform = this.scene.add.tileSprite(target.x, target.y, target.w, target.h, texture);
       platform.setDepth(5);
       this.scene.physics.add.existing(platform, true);

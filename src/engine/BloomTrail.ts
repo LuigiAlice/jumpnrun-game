@@ -15,6 +15,21 @@ interface Bloom {
   age: number;
 }
 
+// Separate roots let the two tufts fold away without changing the walking surface.
+function drawTuft(g: Graphic, side: number): void {
+  for (let i = -3; i <= 3; i++) {
+    const x = side * i * 6;
+    const tip = x + side * (i * 3 - 10);
+    const y = -67 + 4 * i * i + (i % 2) * 5;
+    g.fillStyle(i % 2 ? 0x327862 : 0x51964e).fillTriangle(x - 9, 0, tip, y, x + 9, 0);
+    g.fillStyle(0xa6d765).fillTriangle(x, -6, tip, y, x + 5, -8);
+    g.fillStyle(i % 2 ? 0x98c85e : 0xffc15e).fillEllipse(tip, y, 9, 15);
+    g.fillStyle(0xfff3bb).fillEllipse(tip - 1, y - 3, 4, 6);
+  }
+  g.fillStyle(0x549953).fillEllipse(0, -4, 60, 12);
+  g.fillStyle(0xc5e77b).fillEllipse(side * 9, -6, 25, 5);
+}
+
 function drawBud(g: Graphic): void {
   g.fillStyle(0x25795c).fillEllipse(-5, 17, 23, 9).fillEllipse(8, 13, 19, 8);
   g.fillStyle(0x795991).fillEllipse(0, 0, 33, 36);
@@ -58,6 +73,9 @@ function drawStem(g: Graphic, height: number, direction: number): void {
 /** Every landing wakes the next flower. The floor underneath remains a complete route. */
 export class BloomTrail {
   private bud: Graphic;
+  private readonly clearing: Graphic;
+  private readonly tufts: Graphic[];
+  private opening = 0;
   private blooms: Bloom[] = [];
   private picked = false;
   private landed = 0;
@@ -73,6 +91,19 @@ export class BloomTrail {
   ) {
     this.bud = scene.add.graphics().setPosition(data.bud.x, data.bud.y).setDepth(2);
     drawBud(this.bud);
+    const { x, y } = data.bud;
+    this.clearing = scene.add.graphics().setPosition(x, y).setDepth(-3);
+    for (let i = 0; i < 5; i++) {
+      this.clearing.fillStyle(0xfff6bd, 0.18).fillEllipse(0, -13, 184 - 22 * i, 144 - 18 * i);
+    }
+    for (const [px, py] of [[-21, -28], [5, -53], [22, -34]]) {
+      this.clearing.fillStyle(0xfffcde).fillEllipse(px, py, 4, 15).fillEllipse(px, py, 11, 4);
+    }
+    this.tufts = [-1, 1].map(side => {
+      const tuft = scene.add.graphics().setPosition(x + side * 32, y + 26).setDepth(-2);
+      drawTuft(tuft, side);
+      return tuft;
+    });
   }
 
   private grow(point: Point, index: number): void {
@@ -108,10 +139,21 @@ export class BloomTrail {
       this.bud.setAngle(6 * wave).setY(this.data.bud.y + 3 * wave);
       const body = this.player.body;
       const { x, y } = this.data.bud;
+      // Keep the path open after the first approach, even if the player jumps over the bud.
+      if (body?.enable && this.opening < 1 && Math.abs((body.left + body.right) / 2 - x) < 280 &&
+          Math.abs(body.bottom - y) < 150) {
+        this.opening = Math.min(1, this.opening + dt / 350);
+        const angle = 51 * (1 - (1 - this.opening) ** 3);
+        this.tufts[0].setAngle(-angle);
+        this.tufts[1].setAngle(angle);
+      }
       if (body?.enable && x + BUD_REACH >= body.left && x - BUD_REACH <= body.right &&
         y + BUD_REACH >= body.top && y - BUD_REACH <= body.bottom && this.data.flowers.length) {
         this.picked = true;
         this.bud.setVisible(false);
+        this.clearing.setVisible(false);
+        this.tufts[0].setAngle(-51);
+        this.tufts[1].setAngle(51);
         this.grow(this.data.flowers[0], 0);
         this.onBloom?.(0);
       }
@@ -129,6 +171,8 @@ export class BloomTrail {
     if (this.destroyed) return;
     this.destroyed = true;
     this.bud.destroy();
+    this.clearing.destroy();
+    for (const tuft of this.tufts) tuft.destroy();
     for (const { crown, stem, landing, collider } of this.blooms) {
       if (collider.world) collider.destroy();
       landing.destroy();

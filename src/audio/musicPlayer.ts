@@ -1,23 +1,10 @@
 import type { BiomeSong, Chord } from './biomeMusic';
+import { orchestration, stringVoicing } from './orchestration';
 import { midiToFreq } from './biomeMusic';
 
-// Relative harmonic amplitudes. One band-limited wavetable per instrument and AudioContext.
-const partials = {
-  flute: [1, 0.23, 0.12, 0.035, 0.012],
-  clarinet: [1, 0.045, 0.56, 0.02, 0.23, 0.018, 0.075],
-  bassoon: [0.75, 0.62, 0.5, 0.34, 0.17, 0.07, 0.035],
-  horn: [0.72, 0.92, 0.65, 0.32, 0.14, 0.065],
-  strings: [1, 0.57, 0.41, 0.33, 0.22, 0.16, 0.10, 0.065],
-  pizzicato: [1, 0.62, 0.44, 0.18, 0.08, 0.045],
-};
-type Instrument = keyof typeof partials;
-
-function melodyInstrument(biome: string, wave: OscillatorType): Instrument {
-  if (biome === 'haunted-mansion' || biome === 'factory') return 'bassoon';
-  if (biome === 'volcano-lava' || biome === 'castle-final' || biome === 'ruins') return 'horn';
-  if (wave === 'sine' || biome === 'sky-clouds' || biome === 'beach-island') return 'flute';
-  return 'clarinet';
-}
+import { ensemble, partials, struck, type Instrument } from './ensemble';
+import { counterpoint } from './counterpoint';
+import { rhythmAccent } from './rhythmSection';
 
 /** Reserve one two-note woodwind answer in the last suitable rest of each two-bar phrase. */
 export function arrangeWoodwindReplies(song: BiomeSong): Map<number, number> {
@@ -49,6 +36,14 @@ export function arrangeWoodwindReplies(song: BiomeSong): Map<number, number> {
   }
   return replies;
 }
+
+const strikes: Record<string, { ratio: number; decay: number; gain: number }> = {
+  'ice-snow': { ratio: 2.76, decay: 0.34, gain: 0.019 },
+  'space-star': { ratio: 3.01, decay: 0.42, gain: 0.012 },
+  'beach-island': { ratio: 2.02, decay: 0.16, gain: 0.022 },
+  forest: { ratio: 4, decay: 0.085, gain: 0.018 },
+  factory: { ratio: 2.68, decay: 0.065, gain: 0.025 },
+};
 
 interface Voice {
   sources: (OscillatorNode | AudioBufferSourceNode)[];
@@ -86,6 +81,7 @@ export class MusicPlayer {
   private readonly waves = new Map<Instrument, PeriodicWave>();
   private noiseBuffer: AudioBuffer | null = null;
   private delay: DelayNode | null = null;
+  private reflections: { tap: DelayNode; pan: StereoPannerNode; gain: GainNode }[] = [];
   private feedback: GainNode | null = null;
   private readonly scheduleAheadTime = 0.12;
   private readonly lookaheadMs = 25;
@@ -109,6 +105,19 @@ export class MusicPlayer {
     this.delay.connect(this.feedback);
     this.feedback.connect(this.delay);
     this.delay.connect(this.master);
+    // Two short, asymmetric reflections give the soloist a stereo room.
+    for (const [seconds, position] of [[0.027, -0.75], [0.043, 0.75]]) {
+      const tap = this.ctx.createDelay(0.1);
+      const pan = this.ctx.createStereoPanner();
+      const gain = this.ctx.createGain();
+      tap.delayTime.setValueAtTime(seconds, this.ctx.currentTime);
+      pan.pan.setValueAtTime(position, this.ctx.currentTime);
+      gain.gain.setValueAtTime(0.095, this.ctx.currentTime);
+      tap.connect(pan);
+      pan.connect(gain);
+      gain.connect(this.master);
+      this.reflections.push({ tap, pan, gain });
+    }
     this.noiseBuffer = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.2), this.ctx.sampleRate);
     this.noiseBuffer.getChannelData(0).set(percussionNoise(this.noiseBuffer.length));
     this.timer = window.setInterval(() => this.scheduler(), this.lookaheadMs);
@@ -122,6 +131,8 @@ export class MusicPlayer {
     for (const voice of this.active) this.disposeVoice(voice, true);
     this.active = [];
     // Break the feedback cycle too: disconnecting the delay output alone leaves a live graph.
+    for (const { tap, pan, gain } of this.reflections) { tap.disconnect(); pan.disconnect(); gain.disconnect(); }
+    this.reflections = [];
     this.feedback?.disconnect();
     this.delay?.disconnect();
     this.feedback = null;
@@ -158,31 +169,49 @@ export class MusicPlayer {
   }
 
   private scheduleStep(song: BiomeSong, s: number, t: number): void {
-    if (song.melody[s] > 0) this.playLead(midiToFreq(song.melody[s]), t, song.melodyDurations?.[s] || 2);
+    const spacing = song.arpEverySteps ?? 2;
+    const band = ensemble(this.biome, s);
+    const part = orchestration(this.biome, s, spacing);
+    t += part.delaySteps * this.stepDur;
+    if (song.melody[s] > 0) this.playLead(midiToFreq(song.melody[s]), t, song.melodyDurations?.[s] || 2, part.lead, band.lead);
     const reply = this.replies.get(s);
     if (reply !== undefined) {
       const duration = this.stepDur * 0.82;
       const voice = this.voice(t, duration);
       const env = this.env(voice, t, 0.035 * (song.leadGain ?? 1), duration, 0.006);
       env.connect(this.output(voice, -0.38));
-      const instrument = melodyInstrument(this.biome, song.leadWave) === 'flute' ? 'clarinet' : 'flute';
+      const instrument = band.lead === 'flute' ? 'clarinet' : 'flute';
       this.tone(voice, instrument, midiToFreq(reply), t, duration, env);
     }
-    if (song.bassline[s] > 0) this.playBass(midiToFreq(song.bassline[s]), t);
-    const percussion = song.percussionGain ?? 0.6;
+    const answer = counterpoint(song, this.biome, s);
+    if (answer && reply === undefined) {
+      const duration = this.stepDur * answer.steps * 0.9;
+      const voice = this.voice(t, duration);
+      const hit = struck(band.counter);
+      const env = this.env(voice, t, hit ? 0.043 : 0.027, duration, hit ? 0.004 : 0.034, true);
+      env.connect(this.output(voice, -0.46));
+      this.tone(voice, band.counter, midiToFreq(answer.midi), t, duration, env);
+    }
+    if (song.bassline[s] > 0) {
+      let gap = 1;
+      while (gap < part.bassLength && !song.bassline[(s + gap) % song.bassline.length]) gap++;
+      this.playBass(midiToFreq(song.bassline[s]), t, Math.min(part.bassLength, gap - part.delaySteps - 0.06));
+    }
+    const percussion = (song.percussionGain ?? 0.6) * part.drums;
     if (percussion > 0) {
+      const accent = rhythmAccent(this.biome, s);
+      if (accent) this.playAccent(t, accent.kind, percussion * accent.level);
       if (song.drums[s] === 1) this.playKick(t, percussion);
       else if (song.drums[s] === 2) this.playHat(t, percussion);
       else if (song.drums[s] === 3) this.playSnare(t, percussion);
     }
     const chord = song.chords[Math.floor(s / 16) % song.chords.length];
     // One chord per bar, with release ending before the next chord starts.
-    if (s % 16 === 0) this.playPad(chord, t);
-    const spacing = song.arpEverySteps ?? 2;
-    if (s % spacing === 0) {
+    if (s % 16 === 0) this.playPad(chord, t, band.pad);
+    if (s % spacing === 0 && part.playPluck) {
       const third = chord.type === 'minor' ? 3 : 4;
       const notes = [chord.root + 12, chord.root + third + 12, chord.root + 19, chord.root + 24];
-      this.playArp(midiToFreq(notes[Math.floor(s / spacing) % notes.length]), t);
+      this.playArp(midiToFreq(notes[part.pick]), t, part.pluck, part.pan, band.pluck);
     }
   }
 
@@ -204,12 +233,12 @@ export class MusicPlayer {
     return pan;
   }
 
-  private env(voice: Voice, t: number, peak: number, duration: number, attack = 0.006, sustain = false): GainNode {
+  private env(voice: Voice, t: number, peak: number, duration: number, attack = 0.006, sustain = false, sustainLevel = 0.7): GainNode {
     const gain = this.own(voice, this.ctx.createGain());
     gain.gain.setValueAtTime(0.0001, t);
     gain.gain.linearRampToValueAtTime(Math.max(0.0001, peak), t + Math.min(attack, duration * 0.2));
     if (sustain) {
-      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak * 0.7), t + duration * 0.7);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, peak * sustainLevel), t + duration * 0.7);
     }
     gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
     return gain;
@@ -237,19 +266,22 @@ export class MusicPlayer {
     return osc;
   }
 
-  private playLead(frequency: number, t: number, steps: number): void {
+  private playLead(frequency: number, t: number, steps: number, velocity: number, instrument: Instrument): void {
     if (!this.song) return;
     const duration = Math.max(0.04, steps * this.stepDur * 0.92);
     const voice = this.voice(t, duration);
     const filter = this.own(voice, this.ctx.createBiquadFilter());
     filter.type = 'lowpass';
-    const instrument = melodyInstrument(this.biome, this.song.leadWave);
-    const brightness = instrument === 'horn' ? 2100 : 3600;
-    filter.frequency.setValueAtTime(brightness * 0.55, t);
+    const hit = struck(instrument);
+    const brightness = instrument === 'horn' || instrument === 'brass' ? 2450 : 3900;
+    filter.frequency.setValueAtTime(brightness * (hit ? 1.25 : 0.55), t);
     filter.frequency.exponentialRampToValueAtTime(brightness, t + Math.min(0.042, duration / 3));
+    if (hit) filter.frequency.exponentialRampToValueAtTime(Math.max(950, frequency * 1.4), t + duration);
     filter.Q.setValueAtTime(0.5, t);
-    filter.connect(this.output(voice, 0.08));
-    const env = this.env(voice, t, 0.075 * (this.song.leadGain ?? 1), duration, instrument === 'horn' ? 0.035 : 0.014, true);
+    filter.connect(this.output(voice, 0.04));
+    for (const { tap } of this.reflections) filter.connect(tap);
+    const env = this.env(voice, t, (hit ? 0.078 : 0.061) * velocity * (this.song.leadGain ?? 1),
+      duration, hit ? 0.003 : instrument === 'horn' ? 0.035 : 0.014, true, hit ? 0.32 : 0.7);
     env.connect(filter);
     if (this.delay) {
       const send = this.own(voice, this.ctx.createGain());
@@ -258,8 +290,16 @@ export class MusicPlayer {
       send.connect(this.delay);
     }
     const lead = this.tone(voice, instrument, frequency, t, duration, env);
+    // A quiet struck overtone gives glass, wood and steel distinct attacks.
+    const strike = strikes[this.biome];
+    if (strike) {
+      const ring = Math.min(duration, strike.decay);
+      const transient = this.env(voice, t, strike.gain * velocity, ring, 0.002);
+      transient.connect(filter);
+      this.tone(voice, 'sine', frequency * strike.ratio, t, ring, transient);
+    }
     // Gentle vibrato only on held notes, not on every short jumping motif.
-    if (duration > 0.3) {
+    if (!hit && duration > 0.3) {
       const depth = this.own(voice, this.ctx.createGain());
       depth.gain.setValueAtTime(0, t);
       depth.gain.setValueAtTime(0, t + duration * 0.55);
@@ -275,53 +315,79 @@ export class MusicPlayer {
     }
   }
 
-  private playBass(frequency: number, t: number): void {
-    const duration = this.stepDur * 1.65;
+  private playBass(frequency: number, t: number, length: number): void {
+    const duration = this.stepDur * length;
     const voice = this.voice(t, duration);
     const filter = this.own(voice, this.ctx.createBiquadFilter());
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(1500, t);
     filter.frequency.exponentialRampToValueAtTime(320, t + duration);
     filter.connect(this.output(voice, -0.12));
-    const env = this.env(voice, t, 0.045, duration);
+    const env = this.env(voice, t, 0.068, duration, 0.007, true);
     env.connect(filter);
-    this.tone(voice, 'pizzicato', frequency, t, duration, env);
+    this.tone(voice, 'upright', frequency / 2, t, duration, env);
+    const body = this.env(voice, t, 0.031, duration, 0.018, true);
+    body.connect(filter);
+    this.tone(voice, 'sine', frequency / 2, t, duration, body);
   }
 
-  private playArp(frequency: number, t: number): void {
-    const duration = this.stepDur * 1.4;
+  private playArp(frequency: number, t: number, velocity: number, pan: number, instrument: Instrument): void {
+    const duration = this.stepDur * (instrument === 'harp' || instrument === 'electric' ? 3.2 : 1.7);
     const voice = this.voice(t, duration);
-    const env = this.env(voice, t, 0.012, duration, 0.008);
+    const env = this.env(voice, t, 0.032 * velocity, duration, 0.005, true, 0.21);
     const filter = this.own(voice, this.ctx.createBiquadFilter());
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(3600, t);
     filter.frequency.exponentialRampToValueAtTime(750, t + duration);
     env.connect(filter);
-    filter.connect(this.output(voice, -0.25));
-    this.tone(voice, 'pizzicato', frequency, t, duration, env);
+    filter.connect(this.output(voice, pan));
+    this.tone(voice, instrument, frequency, t, duration, env);
   }
 
-  private playPad(chord: Chord, t: number): void {
+  private playPad(chord: Chord, t: number, instrument: Instrument): void {
     const duration = this.stepDur * 15.8;
     const voice = this.voice(t, duration);
-    const env = this.env(voice, t, 0.008 * (this.song?.padGain ?? 0.7), duration, 0.18, true);
-    const bow = this.own(voice, this.ctx.createBiquadFilter());
-    bow.type = 'lowpass';
-    bow.frequency.setValueAtTime(900, t);
-    bow.frequency.linearRampToValueAtTime(2050, t + duration * 0.45);
-    bow.frequency.linearRampToValueAtTime(1100, t + duration);
-    env.connect(bow);
-    bow.connect(this.output(voice, 0.3));
-    const third = chord.type === 'minor' ? 3 : 4;
-    for (const note of [chord.root + 12, chord.root + third + 12, chord.root + 19]) {
-      this.tone(voice, 'strings', midiToFreq(note), t, duration, env);
+    // Keep the low voice central and let the upper two open out to either side.
+    stringVoicing(chord).forEach((note, i) => {
+      const env = this.env(voice, t, 0.021 * (this.song?.padGain ?? 0.7), duration, 0.12 + i * 0.035, true);
+      const bow = this.own(voice, this.ctx.createBiquadFilter());
+      bow.type = 'lowpass';
+      bow.frequency.setValueAtTime(800, t);
+      bow.frequency.linearRampToValueAtTime(1900, t + duration * 0.45);
+      bow.frequency.linearRampToValueAtTime(1050, t + duration);
+      env.connect(bow);
+      bow.connect(this.output(voice, [0, -0.66, 0.66][i]));
+      const osc = this.tone(voice, instrument, midiToFreq(note), t, duration, env);
+      osc.detune.setValueAtTime([0, -3, 3][i], t);
+    });
+  }
+
+  private playAccent(t: number, kind: 'conga' | 'shaker' | 'rim' | 'tom', level: number): void {
+    const duration = { conga: 0.19, shaker: 0.085, rim: 0.052, tom: 0.28 }[kind];
+    const voice = this.voice(t, duration);
+    const env = this.env(voice, t, level * (kind === 'tom' ? 0.13 : 0.083), duration, kind === 'shaker' ? 0.014 : 0.002);
+    env.connect(this.output(voice, kind === 'shaker' ? 0.54 : -0.32));
+    if (kind === 'shaker') {
+      const band = this.own(voice, this.ctx.createBiquadFilter());
+      band.type = 'bandpass';
+      band.frequency.setValueAtTime(7700, t);
+      band.Q.setValueAtTime(1.3, t);
+      band.connect(env);
+      this.noise(voice, t, duration, band);
+      return;
     }
+    const pitch = { conga: 245, rim: 760, tom: 128 }[kind];
+    const drum = this.tone(voice, 'sine', pitch * 1.38, t, duration, env);
+    drum.frequency.exponentialRampToValueAtTime(pitch, t + duration * 0.21);
+    const skin = this.env(voice, t, level * 0.039, duration * 0.5, 0.001);
+    skin.connect(this.output(voice, -0.28));
+    this.tone(voice, 'sine', pitch * 1.61, t, duration * 0.5, skin);
   }
 
   private playKick(t: number, level: number): void {
     const duration = 0.12;
     const voice = this.voice(t, duration);
-    const env = this.env(voice, t, 0.065 * level, duration, 0.003);
+    const env = this.env(voice, t, 0.105 * level, duration, 0.003);
     env.connect(this.output(voice, 0));
     const osc = this.tone(voice, 'sine', 130, t, duration, env);
     osc.frequency.exponentialRampToValueAtTime(45, t + duration);
@@ -343,7 +409,7 @@ export class MusicPlayer {
     filter.type = 'bandpass';
     filter.frequency.setValueAtTime(1500, t);
     filter.Q.setValueAtTime(0.7, t);
-    const env = this.env(voice, t, 0.038 * level, duration, 0.002);
+    const env = this.env(voice, t, 0.065 * level, duration, 0.002);
     filter.connect(env);
     env.connect(this.output(voice, 0.12));
     this.noise(voice, t, duration, filter);
@@ -355,7 +421,7 @@ export class MusicPlayer {
     const filter = this.own(voice, this.ctx.createBiquadFilter());
     filter.type = 'highpass';
     filter.frequency.setValueAtTime(6500, t);
-    const env = this.env(voice, t, 0.012 * level, duration, 0.001);
+    const env = this.env(voice, t, 0.026 * level, duration, 0.001);
     filter.connect(env);
     env.connect(this.output(voice, -0.15));
     this.noise(voice, t, duration, filter);

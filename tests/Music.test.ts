@@ -23,10 +23,10 @@ describe('Music', () => {
     expect(Object.keys(BIOME_MUSIC).length).toBe(15);
   });
 
-  it('bpm within 110-180 for all songs', () => {
+  it('bpm within 84-196 for all songs', () => {
     for (const biome of BIOMES) {
-      expect(BIOME_MUSIC[biome].bpm).toBeGreaterThanOrEqual(110);
-      expect(BIOME_MUSIC[biome].bpm).toBeLessThanOrEqual(180);
+      expect(BIOME_MUSIC[biome].bpm).toBeGreaterThanOrEqual(84);
+      expect(BIOME_MUSIC[biome].bpm).toBeLessThanOrEqual(196);
     }
   });
 
