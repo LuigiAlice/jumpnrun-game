@@ -57,14 +57,14 @@ describe('moving landmarks', () => {
     expect(middleLandmarkPoses(90, 0, -1)).toEqual([]);
   });
 
-  it('drops the coconut before making the floating shell landable', () => {
+  it('keeps the coconut landable while it drops and floats', () => {
     const { runtime, body, zones, note } = fixture(45);
-    expect(zones[0].body.enable).toBe(false);
+    expect(zones[0].body.enable).toBe(true);
     body.center.x = 2800;
     runtime!.update(16);
     expect(note.mock.calls).toEqual([[0]]);
     runtime!.update(410);
-    expect(zones[0].body.enable).toBe(false);
+    expect(zones[0].body.enable).toBe(true);
     expect(zones[0].y).toBe(397);
     runtime!.update(410);
     expect(zones[0].body.enable).toBe(true);

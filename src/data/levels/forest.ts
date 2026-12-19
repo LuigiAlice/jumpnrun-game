@@ -581,7 +581,7 @@ const FOREST_AUTHORED_LEVELS: LevelData[] = [
     platforms.push(createPlat(12500, 800, 800, 40, 'grass'));
     // Schlussaufstieg zum Wipfel
     platforms.push(...staircase(12950, 780, 3, 75, 130, 50, 'wood'));
-    platforms.push(createPlat(13900, 580, 700, 40, 'wood'));
+    platforms.push(createPlat(13900, 580, 800, 40, 'wood'));
     platforms.push(createPlat(14600, 580, 600, 40, 'wood'));
 
     const coins = [] as LevelData['coins'];

@@ -181,6 +181,12 @@ const BEACH_ISLAND_AUTHORED_LEVELS: LevelData[] = [
     id: 45, name: 'Palm Grove', width: 7600, height: 900, biome: 'beach-island',
     platforms: [
       seg(0, 700, 600, 40, 'sand'),
+      // A low beach catches missed island jumps and leads back to the upper route.
+      seg(650, 1700, 680, 104, 'sand'),
+      seg(820, 940, 600, 40, 'sand'),
+      seg(1100, 1220, 600, 40, 'sand'),
+      seg(1380, 1500, 560, 40, 'sand'),
+      seg(1540, 1640, 600, 80, 'sand'),
       ...islandCluster(740, 600, [
         { dx: 0, dy: 60, w: 160 },
         { dx: 220, dy: 140, w: 120 },
@@ -188,6 +194,8 @@ const BEACH_ISLAND_AUTHORED_LEVELS: LevelData[] = [
         { dx: 660, dy: 180, w: 140 },
       ]),
       ...twoTierSection(1700, 480, 800, 'sand', 'platform_medium'),
+      // Bridge the narrow seam into the boardwalk so a walk cannot drop into the void.
+      seg(2500, 2540, 480, 40, 'sand'),
       // Lagune (waterZone 520..720) mit Schwimmroute
       seg(2540, 3440, 680, 40, 'water'),
       seg(2700, 2860, 640, 24, 'stone'),
@@ -197,11 +205,18 @@ const BEACH_ISLAND_AUTHORED_LEVELS: LevelData[] = [
       seg(2540, 2900, 440, 24, 'wood'),
       seg(2940, 3300, 480, 24, 'wood'),
       seg(3340, 3900, 520, 40, 'sand'),
+      // Catch missed zigzag jumps and provide a step back to the eastern bank.
+      seg(3900, 4340, 520, 40, 'sand'),
+      seg(4200, 4320, 360, 40, 'stone'),
       ...zigzagClimb(4000, 520, 4, 80, 110, 130, 'platform_medium'),
-      seg(3550, 4300, 120, 40, 'stone'),
-      seg(4340, 4900, 220, 40, 'sand'),
+      // The upper shelf must allow jumps from the zigzag steps below.
+      seg(3550, 4300, 120, 40, 'platform_medium'),
+      seg(4340, 4900, 220, 340, 'sand'),
+      seg(4900, 4940, 340, 40, 'sand'),
       seg(4940, 5600, 340, 40, 'sand'),
+      seg(5600, 5640, 460, 40, 'sand'),
       seg(5640, 6400, 460, 40, 'sand'),
+      seg(6400, 6440, 560, 40, 'sand'),
       seg(6440, 7500, 560, 40, 'sand'),
     ],
     movingPlatforms: [
@@ -263,7 +278,7 @@ const BEACH_ISLAND_AUTHORED_LEVELS: LevelData[] = [
     platforms: [
       seg(0, 900, 700, 40, 'sand'),
       ...staircase(900, 700, 4, 85, 170, 40, 'platform_medium'),
-      seg(1720, 2300, 300, 40, 'stone'),
+      seg(1720, 2340, 300, 40, 'stone'),
       ...overhangSection(2340, 300, 700, 2500, 160, 'stone'),
       ...zigzagClimb(3100, 300, 4, 70, 110, 130, 'platform_hard'),
       seg(2650, 3550, 20, 40, 'stone'),

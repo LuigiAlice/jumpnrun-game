@@ -30,7 +30,7 @@ const VILLAGE_AUTHORED_LEVELS: LevelData[] = [
     platforms.push(createPlat(1100, 660, 420, 40, 'stone'));
     platforms.push(createPlat(1120, 560, 130, 24, 'wood'));
     platforms.push(createPlat(930, 400, 140, 24, 'platform_medium'));
-    platforms.push(createPlat(1700, 690, 420, 40, 'stone'));
+    platforms.push(createPlat(1720, 690, 460, 40, 'stone'));
     platforms.push(createPlat(2125, 690, 350, 40, 'stone'));
     // PIN: load-bearing bridge brick (void is 2300 -> 2640 = 340px)
     platforms.push(createPlat(2400, 650, 140, 24, 'brick'));

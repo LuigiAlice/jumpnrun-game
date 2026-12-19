@@ -43,7 +43,8 @@ function updateLandmarkPose(pose: MiddleLandmarkPose, levelId: number, index: nu
         ? 511 - 16 * Math.sin(Math.PI * rebound)
         : 511 + 2.2 * Math.sin((coconutAge - 1340) * 0.004);
     pose.top = top;
-    pose.active = coconutAge >= 820;
+    // The visible shell supports the player throughout its fall and rebound.
+    pose.active = true;
   }
   if (levelId === 52) {
     const offset = 60 * Math.cos(t * 0.85);
@@ -155,7 +156,7 @@ export class MiddleMovingLandmarks {
   private draw(): void {
     const g = this.art.clear();
     if (this.levelId === 45) {
-      const { x, top, active } = this.landings[0].pose;
+      const { x, top } = this.landings[0].pose;
       // The palm leans over the gap between the two stretches of boardwalk.
       g.lineStyle(12, 0x8c6545).lineBetween(2990, 480, 2946, 327);
       g.lineStyle(7, 0xab8256).lineBetween(2987, 478, 2944, 327);
@@ -170,7 +171,7 @@ export class MiddleMovingLandmarks {
       g.fillStyle(0x795b36).fillEllipse(x, top + 10, 38, 20);
       g.fillStyle(0xb69758).fillEllipse(x - 3, top + 8, 29, 15);
       g.fillStyle(0x67452d).fillCircle(x + 5, top + 7, 2).fillCircle(x + 10, top + 10, 2);
-      if (active) {
+      if (this.coconutAge >= 820) {
         g.lineStyle(3, 0xdbc38a).lineBetween(x - 15, top + 2, x + 15, top + 2);
         g.lineStyle(2, 0x9ce1d7, 0.85).strokeEllipse(x, 524, 51, 7);
       } else {

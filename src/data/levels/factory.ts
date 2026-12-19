@@ -534,7 +534,7 @@ export const FACTORY_LEVELS: LevelData[] = [
     platforms.push(createPlat(2800, 720, 800, 40, 'metal'));          // top 700  [2400,3200]
     platforms.push(createPlat(3320, 672, 120, 24, 'platform_medium')); // Tritt top 660
     platforms.push(createPlat(3500, 700, 80, 200, 'metal'));          // Kanonenturm top 600
-    platforms.push(createPlat(4000, 680, 900, 40, 'metal'));          // top 660  [3550,4450]
+    platforms.push(createPlat(4025, 680, 950, 40, 'metal'));          // top 660  [3550,4500]
     platforms.push(createConveyorPlat(4950, 672, 900, 24, 'metal', -1, 90)); // Band L top 660 [4500,5400]
     platforms.push(createPlat(6000, 748, 1200, 136, 'metal'));         // top 680  [5400,6600]
     platforms.push(createPlat(7150, 380, 700, 40, 'metal'));          // obere Etage top 360 [6800,7500]

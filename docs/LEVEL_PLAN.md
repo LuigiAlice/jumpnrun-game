@@ -343,6 +343,8 @@ Nach den bestehenden Hauptweg-Rewrites formen 24 individuelle Profile Bodenstüc
 
 `MiddleMovingLandmarks` macht die Kokosnuss in 8-3, die Kabinen in 9-4 und die Flöße in 10-2 begehbar. Feste Wege bleiben erreichbar. `RisingBuoys` bindet die Bojen in 8-6 an die steigende Wasseroberfläche.
 
+In 8-3 trägt die Kokosnuss während des Falls. Unter den ersten Inseln liegt ein Rettungsstrand mit Sandtritten zum Aufstieg. Feste Sandstücke schließen die Übergänge. Unter den Zickzack-Tritten führt ein Stein zurück zum Ufer. Die hohe Plattform lässt Sprünge von unten zu.
+
 `PearlDiveRoute` führt in 8-1 zu einem sammelbaren Pilzring mit Rückweg. `ParcelRoute` begleitet die Fahrt des Pakets in 9-1 über beide Bänder und die obere Schiene.
 
 ### Ausbau der Welten 11–15

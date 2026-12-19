@@ -155,6 +155,7 @@ Normale Gegner laufen durcheinander und dürfen sich gegenseitig nicht blockiere
 - Tests: `tests/PlayerMovement.test.ts`, Runtime-Verkabelung in `e2e/player-feel.test.ts`.
 
 ## Landschafts- und Gegnerpolitur
+- Sichtbare begehbare Flächen müssen einen passenden aktiven Spielerkörper-Kollider haben. `e2e/terrain-collisions.test.ts` prüft die statischen Flächen in allen 90 Leveln. In 8-3 fangen feste Flächen verfehlte Sprünge auf. `tests/TerrainSeams.test.ts` sichert ausgewählte Bodennähte und erhält geplante Sprunglücken.
 - Terrain: `src/rendering/terrain.ts` (native Deck-/Füllkacheln, StaticGroup-TileSprites, Mover-Panels, Cachefreigabe beim Shutdown). Für TileSprites ist die Quelltextur `displayTexture`, nicht die interne Rendertextur `texture`.
 - HUD: `src/rendering/hud.ts` zeichnet die fünf gerahmten Statuskarten mit Symbolen und kontrastreichen Timer-Farben. Pilze zeigen auch bei null einen Wert. `tests/HudPresentation.test.ts` prüft Ränder, Drawcalls und Kontrast. Die Levelkarte zeigt Titel und Zielhinweis am Desktop zwischen Zeit und Leben, auf Touchgeräten nebeneinander unter den Statuskarten. Die Bossleiste sitzt unter der Levelkarte. Regressionstest in `e2e/hud-layout.test.ts`.
 - Himmel: `src/art/storybookSkies.ts` zeichnet die wiederholbaren Motive der 15 Biome in Ebene 0. `tests/StorybookSkies.test.ts` prüft die Motive und ihre deterministische Ausgabe.

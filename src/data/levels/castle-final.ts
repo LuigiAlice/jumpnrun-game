@@ -378,7 +378,7 @@ export const CASTLE_FINAL_LEVELS: LevelData[] = [
     platforms.push(createPlat(1750, 680, 140, 24, 'platform_easy'));     // top 668
     platforms.push(createPlat(2000, 632, 160, 24, 'platform_medium'));   // top 620
     platforms.push(createPlat(2800, 700, 1400, 40, 'castle'));           // top 680 [2100,3500]
-    platforms.push(...overhangSection(3500, 680, 900, 3850, 200, 'castle')); // Spalt [3850,4050]
+    platforms.push(...overhangSection(3500, 680, 950, 3850, 200, 'castle')); // Spalt [3850,4050]
     platforms.push(createPlat(4950, 700, 1000, 40, 'stone'));            // top 680 [4450,5450] Checkpoint 1
     platforms.push(createPlat(4900, 610, 120, 24, 'platform_easy'));     // top 598 Stufe
     platforms.push(createPlat(5000, 520, 140, 24, 'platform_hard'));     // top 508 Schluesselplateau
