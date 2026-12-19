@@ -82,6 +82,8 @@ In den Menüs und im Spiel bleibt die Seite beim Doppeltippen, Wischen und Sprei
 
 Links liegen die Tasten für Bewegung nach links und rechts. Rechts liegen Sprung und Feuer. Ein Tipp auf Sprint schaltet das höhere Lauftempo bis zum erneuten Tippen oder Neustart um. Kurzes Antippen und Halten erzeugen unterschiedliche Sprunghöhen. Im Wasser steigt Milli bei gehaltener Sprungtaste auf.
 
+Die beiden Bewegungspfeile sind gleich groß und haben gleich große Trefferflächen. Die Daumentasten sitzen etwas höher und bieten eine großzügige Fläche zum Antippen.
+
 Hinein erscheint auf einem betretbaren Stamm. An einer Ranke erscheinen die Pfeile zum Hochklettern und Absteigen. Die jeweilige Taste wird für die Bewegung gehalten. Ein neuer Sprung löst den Absprung von der Ranke aus. Hoch- und Runter-Pfeile sind auf dem Touchfeld nicht dauerhaft sichtbar. Ducken ist nicht vorgesehen.
 
 Im Hochformat pausiert das Spiel und zeigt einen Drehhinweis. Die Pausentaste öffnet Weiter, Neu starten und Levelwahl. Nach einem verlorenen Spiel startet Nochmal das zuletzt gespielte Level mit drei Leben.

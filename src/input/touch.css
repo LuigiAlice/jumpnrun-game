@@ -24,13 +24,29 @@ html.touch #game-container { height:100dvh; touch-action:none }
   -webkit-tap-highlight-color:transparent;
 }
 #touch-controls .directions, #touch-controls .actions {
-  position:absolute; bottom:var(--edge); width:calc(3 * var(--key)); height:calc(3 * var(--key));
+  position:absolute; bottom:calc(var(--edge) + 4px); width:calc(3 * var(--key) + 32px); height:calc(3 * var(--key) + 16px);
 }
 #touch-controls .directions { left:max(10px,env(safe-area-inset-left)); }
 #touch-controls .actions { right:max(10px,env(safe-area-inset-right)); }
-#touch-controls .directions { width:calc(2.2 * var(--key)); height:calc(1.3 * var(--key)); }
+#touch-controls .directions { width:calc(2 * var(--key) + 40px); height:calc(var(--key) + 16px); }
 #touch-controls .directions button, #touch-controls .actions button { position:absolute; }
-#touch-controls .directions button { width:var(--key); height:var(--key); font:700 calc(.56 * var(--key)) sans-serif; }
+#touch-controls .directions button, #touch-controls [data-action=jump], #touch-controls [data-action=fire] {
+  appearance:none; -webkit-appearance:none; box-sizing:border-box; display:grid; place-items:center; isolation:isolate;
+  padding:0; border:8px solid transparent; border-radius:0; background:transparent; box-shadow:none;
+}
+#touch-controls .directions button::after, #touch-controls [data-action=jump]::after, #touch-controls [data-action=fire]::after {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  border:2px solid #fff; border-radius:34%; background:#fffbeaeb;
+  box-shadow:0 4px #3762709c,0 6px 12px #22444926;
+}
+#touch-controls .directions button {
+  width:calc(var(--key) + 16px); height:calc(var(--key) + 16px); font-size:0;
+}
+#touch-controls .directions button::before {
+  content:""; position:absolute; left:22%; top:22%; width:56%; height:56%; background:currentColor; pointer-events:none;
+  clip-path:polygon(0 39%, 56% 39%, 56% 10%, 100% 50%, 56% 90%, 56% 61%, 0 61%);
+}
+#touch-controls .directions [data-action=left]::before { transform:scaleX(-1); }
 #touch-controls [data-action=left] { left:0; bottom:0 }
 #touch-controls [data-action=right] { right:0; bottom:0 }
 #touch-controls .context-actions:not([hidden]) {
@@ -42,12 +58,23 @@ html.touch #game-container { height:100dvh; touch-action:none }
   width:var(--key); height:var(--key); padding:0; font:700 calc(.56 * var(--key)) sans-serif;
 }
 #touch-controls [hidden] { display:none !important; }
-#touch-controls [data-action=jump] { bottom:14%; right:2%; width:49%; height:49%; border-radius:50%; background:#ffdf80 }
-#touch-controls [data-action=fire] { bottom:2%; left:4%; width:38%; height:38%; border-radius:50%; background:#ffb39e }
-#touch-controls .sprint { right:16%; top:0; width:51%; height:30%; min-height:44px; border-radius:25px }
+#touch-controls [data-action=jump] { bottom:calc(.42 * var(--key)); right:calc(.06 * var(--key)); width:calc(1.47 * var(--key) + 16px); height:calc(1.47 * var(--key) + 16px) }
+#touch-controls [data-action=fire] { bottom:calc(.06 * var(--key)); left:calc(.12 * var(--key)); width:calc(1.14 * var(--key) + 16px); height:calc(1.14 * var(--key) + 16px) }
+#touch-controls [data-action=jump]::after { border-radius:50%; background:#ffdf80 }
+#touch-controls [data-action=fire]::after { border-radius:50%; background:#ffb39e }
+#touch-controls .sprint { right:calc(.48 * var(--key)); top:0; width:calc(1.53 * var(--key)); height:calc(.9 * var(--key)); min-height:44px; border-radius:25px }
 #touch-controls .pause { position:absolute; top:max(6px,env(safe-area-inset-top)); right:calc(max(8px,env(safe-area-inset-right)) + 54px); width:46px; height:44px }
 #touch-controls button.pressed, #touch-controls button:active, #touch-controls [aria-pressed=true] {
   background:#75e4c2; transform:translateY(3px); box-shadow:0 1px #376270;
+}
+#touch-controls .directions button:is(.pressed,:active), #touch-controls :is([data-action=jump],[data-action=fire]):is(.pressed,:active) {
+  background:transparent; box-shadow:none;
+}
+#touch-controls .directions button:is(.pressed,:active)::after, #touch-controls :is([data-action=jump],[data-action=fire]):is(.pressed,:active)::after {
+  background:#75e4c2; box-shadow:0 1px #376270;
+}
+@media (max-width:500px) {
+  #touch-controls .context-actions:not([hidden]) { bottom:calc(var(--edge) + var(--key) + 28px); }
 }
 #touch-controls .pause-sheet:not([hidden]) { position:absolute; inset:0; display:grid; place-items:center; background:#163b4b99; pointer-events:auto }
 #touch-controls .pause-sheet div { display:grid; gap:12px; background:#e4f6e8; padding:20px; border-radius:22px; color:#204750; text-align:center; font:700 22px sans-serif }

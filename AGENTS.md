@@ -147,6 +147,7 @@ Normale Gegner laufen durcheinander und dürfen sich gegenseitig nicht blockiere
 - R-094 gilt auch für die Menüs. Browserzoom durch Doppeltippen und Zwei-Finger-Gesten sowie Verschieben der Seite durch Wischen verhindern. Gleichzeitige Eingaben wie Laufen und Springen müssen erhalten bleiben.
 - `src/input/touchControls.ts` und `touch.css` ergänzen Mehrfingersteuerung, umschaltbaren Sprint, Drehpause und Menüs. Canvas mit FIT und mobiler Kamerahöhe von 480–800 bei 1200 Breite. Vor dem Anpassen die Elterngröße aktualisieren. Beim Verlassen des Levels 1200 × 800 wiederherstellen. Vollbild über das Dokument anfordern, damit die DOM-Tasten sichtbar bleiben. Beim Shutdown alle Pointer und DOM-Elemente freigeben. Touch und Tastatur nutzen dieselben Bewegungsregeln. Tests in `e2e/mobile-controls.test.ts`.
 - Auf Touchgeräten bleiben Links, Rechts, Sprung, Feuer und Sprint sichtbar. Hinein auf betretbaren Stämmen sowie Klettern und Absteigen an Ranken erscheinen nur in Reichweite. Sprung halten lässt Milli schwimmen, ein neuer Sprung an der Ranke springt ab. Eine Duckfunktion gibt es nicht.
+- Links und Rechts haben gleich große Pfeile und Trefferflächen. Die Daumentasten liegen etwas oberhalb des unteren Bildschirmrands und bieten großzügige Trefferflächen.
 
 ## Klassisches Bewegungsgefühl
 - `src/engine/PlayerMovement.ts`: reine Game-Time-Steuerung; Walk 300, Shift-Sprint 400; sofortiges Starten/Stoppen/Umkehren auch in der Luft. Nur auf `ice` mit Bodenkontakt: Beschleunigung, Trägheit und zeitnormierte Eisreibung ×0.96. Schnee bleibt griffig.

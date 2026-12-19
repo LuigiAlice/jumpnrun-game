@@ -59,6 +59,47 @@ test('landscape fits the screen and keeps usable buttons after rotation', async 
   await checkFit(page);
 });
 
+test('left and right touch arrows have equal hit areas in landscape', async ({ page }) => {
+  await startLevel(page);
+  for (const viewport of [landscape, { width: 568, height: 320 }, { width: 932, height: 430 }, { width: 1024, height: 768 }]) {
+    await page.setViewportSize(viewport);
+    const left = page.locator('[data-action="left"]');
+    const right = page.locator('[data-action="right"]');
+    await expect(left).toBeInViewport({ ratio: 0.99 });
+    await expect(right).toBeInViewport({ ratio: 0.99 });
+    const [leftBox, rightBox] = await Promise.all([left.boundingBox(), right.boundingBox()]);
+    expect(leftBox!.width).toBeCloseTo(rightBox!.width, 2);
+    expect(leftBox!.height).toBeCloseTo(rightBox!.height, 2);
+    expect(leftBox!.width).toBeCloseTo(leftBox!.height, 2);
+    expect(Math.min(leftBox!.width, leftBox!.height)).toBeGreaterThanOrEqual(60);
+    for (const action of ['left', 'right', 'jump', 'fire']) {
+      const box = await page.locator(`[data-action="${action}"]`).boundingBox();
+      expect(box).not.toBeNull();
+      expect(Math.min(box!.width, box!.height)).toBeGreaterThanOrEqual(60);
+      expect(viewport.height - box!.y - box!.height).toBeGreaterThanOrEqual(15);
+    }
+    const arrows = await page.evaluate(() => {
+      const shape = (direction: string) => {
+        const button = document.querySelector(`[data-action="${direction}"]`)!;
+        const style = getComputedStyle(button, '::before');
+        const transform = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform);
+        return { width: parseFloat(style.width), height: parseFloat(style.height), clip: style.clipPath,
+          content: style.content, scaleX: transform.a, scaleY: transform.d };
+      };
+      return { left: shape('left'), right: shape('right') };
+    });
+    expect(arrows.left.content).not.toBe('none');
+    expect(arrows.left.width).toBeGreaterThan(0);
+    expect(arrows.left.height).toBeGreaterThan(0);
+    expect(arrows.left.width).toBeCloseTo(arrows.right.width, 2);
+    expect(arrows.left.height).toBeCloseTo(arrows.right.height, 2);
+    expect(arrows.left.clip).toBe(arrows.right.clip);
+    expect(arrows.left.clip).not.toBe('none');
+    expect(arrows.left.scaleX).toBeCloseTo(-arrows.right.scaleX, 2);
+    expect(arrows.left.scaleY).toBeCloseTo(arrows.right.scaleY, 2);
+  }
+});
+
 test('touch gestures keep the viewport fixed in the menu and game', async ({ page }) => {
   await page.goto('http://localhost:5173');
   const cdp = await page.context().newCDPSession(page);
