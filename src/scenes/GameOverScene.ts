@@ -80,7 +80,7 @@ export class GameOverScene extends Phaser.Scene {
         item.id = id;
         item.textContent = label;
         item.style.cssText = `min-height:46px;padding:0 16px;border:0;border-radius:16px;
-          font:600 clamp(16px,4vh,22px) Fredoka,sans-serif;touch-action:manipulation;
+          font:600 clamp(16px,4vh,22px) Fredoka,sans-serif;touch-action:none;
           background:${primary ? '#167965' : '#ffe193'};color:${primary ? 'white' : '#234957'};
           box-shadow:0 4px ${primary ? '#0e5246' : '#db9e46'}`;
         item.onclick = action;

@@ -152,7 +152,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 
 - **R-093** – Benachbarte Welten unterscheiden sich um mindestens 24 BPM. Jedes Biom besitzt einen eigenen Bass- und Schlagzeugrhythmus und eine neue Antwort auf das wiederkehrende Thema.
 
-- **R-094** – Auf dem Handy im Querformat bleiben das Spielfeld und die Touch-Tasten sichtbar. Mehrere Finger steuern Bewegung und Aktionen gleichzeitig. Hochformat pausiert das Spiel. Weltwahl, Pause, Neustart und Spielende sind ohne Tastatur bedienbar.
+- **R-094** – Auf dem Handy im Querformat bleiben das Spielfeld und die Touch-Tasten sichtbar. Doppeltippen, Wischen und Zwei-Finger-Gesten ändern im Menü und im Spiel weder den Zoom noch die Position der Webseite. Mehrere Finger steuern Bewegung und Aktionen gleichzeitig. Hochformat pausiert das Spiel. Weltwahl, Pause, Neustart und Spielende sind ohne Tastatur bedienbar.
 
 - **R-095** – Die mobile Spielansicht passt die Kamerahöhe an das Querformat an. Vollbild lässt sich im Menü und im Spiel umschalten, sofern der Browser es unterstützt. Touch-Steuerung und Statusanzeigen bleiben sichtbar.
 
@@ -452,6 +452,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-093 | Zielkadenz bei langsamen Tempi | tests/GoalFanfare.test.ts | before the flag transition |
 | R-094 | Querformat und Drehpause | e2e/mobile-controls.test.ts | landscape fits the screen |
 | R-094 | Mehrfingersteuerung und Abbruch | e2e/mobile-controls.test.ts | two fingers run and jump together |
+| R-094 | Fester Bildausschnitt bei Touch-Gesten | e2e/mobile-controls.test.ts | touch gestures keep the viewport fixed |
 | R-094 | Levelwahl und Pause | e2e/mobile-controls.test.ts | touch menu starts the selected level |
 | R-094 | Neustart nach Spielende | e2e/mobile-controls.test.ts | touch retry returns to the failed level |
 | R-095 | Vollbild über den Levelstart hinweg | e2e/mobile-controls.test.ts | touch fullscreen persists |

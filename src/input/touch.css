@@ -1,5 +1,5 @@
 #rotate-phone { display:none }
-html.touch, html.touch body { overscroll-behavior:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+html.touch, html.touch body { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
 html.touch #game-container { height:100dvh; touch-action:none }
 @media (orientation:portrait) {
   .touch #rotate-phone {
@@ -68,7 +68,7 @@ html.touch #game-container { height:100dvh; touch-action:none }
 #touch-menu .levels { grid-template-columns: repeat(6, 1fr); }
 #touch-menu button, #touch-menu select {
   border: 1px solid #b5dcd5; border-radius: 15px; color: inherit;
-  background: white; box-shadow: 0 3px #b5dcd5; touch-action: manipulation;
+  background: white; box-shadow: 0 3px #b5dcd5; touch-action:none;
   font: 600 clamp(16px, 4.8vh, 21px) 'Fredoka', sans-serif;
   height: clamp(44px, 13vh, 58px); min-width: 0; cursor: pointer;
 }
@@ -82,7 +82,7 @@ html.touch #game-container { height:100dvh; touch-action:none }
 #fullscreen-toggle {
   position:fixed; z-index:8; top:max(6px,env(safe-area-inset-top)); right:max(8px,env(safe-area-inset-right));
   min-width:46px; height:44px; padding:0 10px; border:2px solid white; border-radius:15px;
-  background:#fffbeaeb; color:#204750; box-shadow:0 3px #3762709c; touch-action:manipulation;
+  background:#fffbeaeb; color:#204750; box-shadow:0 3px #3762709c; touch-action:none;
   font:700 23px/1 'Trebuchet MS',sans-serif;
 }
 #fullscreen-toggle span { font-size:15px; vertical-align:middle }

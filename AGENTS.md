@@ -139,6 +139,7 @@ Neue Elemente (LevelData-Felder: `springs?: {x,y}[]`, `spikes?: {x,y}[]`, `coinG
 - Question Blocks brauchen 56px Mindestabstand für große Milli
 
 ## Handy im Querformat
+- R-094 gilt auch für die Menüs. Browserzoom durch Doppeltippen und Zwei-Finger-Gesten sowie Verschieben der Seite durch Wischen verhindern. Gleichzeitige Eingaben wie Laufen und Springen müssen erhalten bleiben.
 - `src/input/touchControls.ts` und `touch.css` ergänzen Mehrfingersteuerung, umschaltbaren Sprint, Drehpause und Menüs. Canvas mit FIT und mobiler Kamerahöhe von 480–800 bei 1200 Breite. Vor dem Anpassen die Elterngröße aktualisieren. Beim Verlassen des Levels 1200 × 800 wiederherstellen. Vollbild über das Dokument anfordern, damit die DOM-Tasten sichtbar bleiben. Beim Shutdown alle Pointer und DOM-Elemente freigeben. Touch und Tastatur nutzen dieselben Bewegungsregeln. Tests in `e2e/mobile-controls.test.ts`.
 
 ## Klassisches Bewegungsgefühl

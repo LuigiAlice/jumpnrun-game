@@ -43,6 +43,40 @@ test('landscape fits the screen and keeps usable buttons after rotation', async 
   await checkFit(page);
 });
 
+test('touch gestures keep the viewport fixed in the menu and game', async ({ page }) => {
+  await page.goto('http://localhost:5173');
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...points: [number, number][]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id: id + 1 })) });
+  const viewport = () => page.evaluate(async () => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const { scale, offsetLeft, offsetTop, width, height } = window.visualViewport!;
+    return { scale, offsetLeft, offsetTop, width, height, scrollX, scrollY };
+  });
+  for (const screen of ['#touch-menu', '#touch-controls']) {
+    await expect(page.locator(screen)).toBeVisible();
+    const before = await viewport();
+    expect(before.scale).toBe(1);
+    expect(await page.evaluate(() => ['gesturestart', 'gesturechange'].every(type =>
+      !document.dispatchEvent(new Event(type, { cancelable: true }))))).toBe(true);
+    await touch('touchStart', [392, 80], [452, 80]);
+    for (const gap of [50, 90, 150]) await touch('touchMove', [422 - gap, 80], [422 + gap, 80]);
+    await touch('touchEnd');
+    expect(await viewport()).toEqual(before);
+    for (let i = 0; i < 2; i++) {
+      await touch('touchStart', [422, 80]);
+      await touch('touchEnd');
+    }
+    expect(await viewport()).toEqual(before);
+    await touch('touchStart', [100, 160]);
+    await touch('touchMove', [145, 110]);
+    await touch('touchMove', [200, 60]);
+    await touch('touchEnd');
+    expect(await viewport()).toEqual(before);
+    if (screen === '#touch-menu') await page.locator('#start-level').tap();
+  }
+});
+
 test('two fingers run and jump together and release on touch end or cancellation', async ({ page }) => {
   await startLevel(page);
   const cdp = await page.context().newCDPSession(page);

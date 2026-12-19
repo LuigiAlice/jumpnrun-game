@@ -11,7 +11,14 @@ import { installFullscreen } from './input/fullscreen';
 import './input/touch.css';
 
 document.documentElement.classList.toggle('touch', isTouchDevice());
-if (isTouchDevice()) installFullscreen();
+if (isTouchDevice()) {
+  // Safari also exposes pinch gestures separately from game pointer events.
+  for (const type of ['gesturestart', 'gesturechange']) {
+    document.addEventListener(type, event => event.preventDefault(), { passive: false });
+  }
+  installFullscreen();
+}
+
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   pixelArt: false,
