@@ -94,6 +94,10 @@ export class ClassicElements {
 
   get isClimbing(): boolean { return this.activeVine !== null; }
 
+  canUseVine(): boolean {
+    return !this.destroyed && (this.activeVine !== null || (this.level.vines || []).some(vine => this.withinVine(vine)));
+  }
+
   private createTrial(data: RedCoinChallenge): void {
     const ring = this.rings.create(data.x, data.y, 'red_ring') as Sprite;
     const label = this.scene.add.text(data.x, data.y - 48, 'Rote Pilze', {

@@ -3,15 +3,31 @@ import { expect, test, type Page } from '@playwright/test';
 const landscape = { width: 844, height: 390 };
 test.use({ hasTouch: true, isMobile: true, viewport: landscape });
 
-async function startLevel(page: Page) {
+async function startLevel(page: Page, levelIndex = 0) {
   await page.goto('http://localhost:5173');
   await page.waitForFunction(() => (window as any).__game?.scene.isActive('Title'));
-  await page.evaluate(() => {
+  await page.evaluate(index => {
     const game = (window as any).__game;
     game.scene.stop('Title');
-    game.scene.start('Game', { levelIndex: 0 });
-  });
+    game.scene.start('Game', { levelIndex: index });
+  }, levelIndex);
   await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player?.body.blocked.down);
+}
+
+async function holdTouch(page: Page, action: string, whileHeld: () => Promise<void>) {
+  const button = page.locator(`[data-action="${action}"]`);
+  await expect(button).toBeVisible();
+  const box = (await button.boundingBox())!;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart', touchPoints: [{ id: 1, x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+  });
+  try {
+    await whileHeld();
+  } finally {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+  }
 }
 
 async function checkFit(page: Page) {
@@ -103,6 +119,75 @@ test('two fingers run and jump together and release on touch end or cancellation
   });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
   await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player.body.velocity.x === 0);
+});
+
+test('touch shows contextual actions only near a pipe or vine', async ({ page }) => {
+  await startLevel(page);
+  await expect(page.locator('[data-action="up"], [data-action="down"]')).toHaveCount(0);
+  for (const action of ['enter', 'climbUp', 'climbDown']) {
+    await expect(page.locator(`[data-action="${action}"]`)).toBeHidden();
+  }
+  await page.evaluate(() => {
+    const scene = (window as any).__game.scene.getScene('Game');
+    scene.enemies.clear(true, true);
+    const warp = scene.currentLevelData.pipeWarps[0];
+    const lip = scene.currentLevelData.platforms.find((p: any) =>
+      p.type === 'pipe_top' && p.x === warp.pipeX && p.y === warp.pipeY);
+    scene.player.body.reset(lip.x, lip.y - lip.h / 2 - 30);
+    scene.player.setVelocity(0, 100);
+  });
+  await expect(page.locator('[data-action="enter"]')).toBeVisible();
+  await expect(page.locator('[data-action="climbUp"]')).toBeHidden();
+  await expect(page.locator('[data-action="climbDown"]')).toBeHidden();
+  await holdTouch(page, 'enter', async () => {
+    await page.waitForFunction(() => {
+      const scene = (window as any).__game.scene.getScene('Game');
+      return scene.isTransitioning || scene.levelIndex === 2;
+    });
+  });
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').levelIndex === 2);
+});
+
+test('touch holds and releases vine climbing and can jump off', async ({ page }) => {
+  await startLevel(page, 3);
+  await page.evaluate(() => {
+    const scene = (window as any).__game.scene.getScene('Game');
+    const vine = scene.currentLevelData.vines[0];
+    scene.enemies.clear(true, true);
+    scene.spikes.clear(true, true);
+    scene.currentLevelData.windZones = [];
+    scene.player.body.reset(vine.x, vine.y - 60);
+    scene.player.setVelocity(0, 0);
+    scene.touchVineStartY = scene.player.y;
+  });
+  await expect(page.locator('[data-action="enter"]')).toBeHidden();
+  await expect(page.locator('[data-action="climbDown"]')).toBeVisible();
+  await holdTouch(page, 'climbUp', async () => {
+    await page.waitForFunction(() => {
+      const scene = (window as any).__game.scene.getScene('Game');
+      return scene.classicElements.isClimbing && scene.player.y < scene.touchVineStartY - 10;
+    });
+  });
+  await page.waitForFunction(() => {
+    const scene = (window as any).__game.scene.getScene('Game');
+    return scene.classicElements.isClimbing && scene.player.body.velocity.y === 0;
+  });
+  const startY = await page.evaluate(() => (window as any).__game.scene.getScene('Game').player.y);
+  await holdTouch(page, 'climbDown', async () => {
+    await page.waitForFunction(y => {
+      const scene = (window as any).__game.scene.getScene('Game');
+      return scene.classicElements.isClimbing && scene.player.y > y + 10;
+    }, startY);
+  });
+  await page.waitForFunction(() => {
+    const scene = (window as any).__game.scene.getScene('Game');
+    return scene.classicElements.isClimbing && scene.player.body.velocity.y === 0;
+  });
+  await page.locator('[data-action="jump"]').tap();
+  await page.waitForFunction(() => {
+    const scene = (window as any).__game.scene.getScene('Game');
+    return !scene.classicElements.isClimbing && scene.player.body.allowGravity;
+  });
 });
 
 test('touch menu starts the selected level, toggles sprint and returns from pause', async ({page}) => {

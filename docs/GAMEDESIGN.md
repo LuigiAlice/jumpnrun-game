@@ -68,6 +68,7 @@ PLAYER_MOVE_SPEED:   300
 | ↑ / Z | Springen / Schwimmen (Wasser); halten = voller Sprung, kurz drücken = flacher Sprung |
 | Shift | Sprinten (400 px/s statt 300 px/s) |
 | ↑ / ↓ an Lianen | Klettern / absteigen; Z springt ab, ←/→ verlässt die Ranke |
+| ↓ auf einem betretbaren Stamm | In den Stamm hineinsteigen |
 | X / Space | Schießen (Milli mit Zauberstab) |
 | R | Level neustarten |
 | N | Nächstes Level |
@@ -79,7 +80,9 @@ Im Querformat nutzt das Spiel bei 1200 logischen Pixeln Breite eine variable Kam
 
 In den Menüs und im Spiel bleibt die Seite beim Doppeltippen, Wischen und Spreizen oder Zusammenziehen zweier Finger an derselben Stelle und in derselben Größe. Wer eine Richtungstaste gedrückt hält, kann mit einem zweiten Finger gleichzeitig springen.
 
-Links liegen die Richtungstasten für Bewegung, Ranken und Röhren. Rechts liegen Sprung und Feuer. Ein Tipp auf Sprint schaltet das höhere Lauftempo bis zum erneuten Tippen oder Neustart um. Kurzes Antippen und Halten erzeugen unterschiedliche Sprunghöhen.
+Links liegen die Tasten für Bewegung nach links und rechts. Rechts liegen Sprung und Feuer. Ein Tipp auf Sprint schaltet das höhere Lauftempo bis zum erneuten Tippen oder Neustart um. Kurzes Antippen und Halten erzeugen unterschiedliche Sprunghöhen. Im Wasser steigt Milli bei gehaltener Sprungtaste auf.
+
+Hinein erscheint auf einem betretbaren Stamm. An einer Ranke erscheinen die Pfeile zum Hochklettern und Absteigen. Die jeweilige Taste wird für die Bewegung gehalten. Ein neuer Sprung löst den Absprung von der Ranke aus. Hoch- und Runter-Pfeile sind auf dem Touchfeld nicht dauerhaft sichtbar. Ducken ist nicht vorgesehen.
 
 Im Hochformat pausiert das Spiel und zeigt einen Drehhinweis. Die Pausentaste öffnet Weiter, Neu starten und Levelwahl. Nach einem verlorenen Spiel startet Nochmal das zuletzt gespielte Level mit drei Leben.
 

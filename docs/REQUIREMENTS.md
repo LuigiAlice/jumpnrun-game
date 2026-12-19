@@ -117,7 +117,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-070** – Physikalische Lösbarkeit verwendet die tatsächliche biomeabhängige Sprunghöhe und eine kürzere Flugzeit beim Aufwärtssprung; unerreichbare Höhen werden abgelehnt.
 
 - **R-071** – Zusätzliche Gegnerrollen: Flügelschnecke verliert beim ersten Stomp die Flügel, Panzerkäfer widersteht Feuer und besitzt Panzerzustände, Bombengegner blinkt 1500 ms vor einer 90-px-Explosion; der Boss bleibt geschützt.
-- **R-072** – Lianen erlauben optionales Klettern mit ↑/↓, Halten, direkten seitlichen Ausstieg und Z-Absprung; nur der eigene Klettermodus darf die Schwerkraft deaktivieren.
+- **R-072** – Lianen erlauben optionales Klettern mit ↑/↓ oder den in Reichweite eingeblendeten Touch-Aktionen Klettern und Absteigen. Loslassen hält die Position, seitliche Bewegung verlässt die Ranke und Sprung oder Z löst den Absprung aus. Nur der eigene Klettermodus darf die Schwerkraft deaktivieren.
 - **R-073** – Rotierende Feuerarme bewegen vorhandene Kollisionskörper auf Game-Time, verursachen Schaden und lassen eine sichere Bodenroute frei.
 - **R-074** – Rote Pilzringe zeigen einen Game-Time-Countdown, belohnen einen vollständigen Satz genau einmal und erlauben nach Ablauf und Verlassen einen neuen Versuch.
 - **R-075** – Die Erweiterung verteilt sich kuratiert auf 24 Level, bewahrt Einführungen, Pins und Bossarena sowie die tatsächliche Lösbarkeit aller 90 Level ohne die neuen Elemente; neue Figuren und Elemente haben gültige maßgleiche Texturen.
@@ -152,7 +152,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 
 - **R-093** – Benachbarte Welten unterscheiden sich um mindestens 24 BPM. Jedes Biom besitzt einen eigenen Bass- und Schlagzeugrhythmus und eine neue Antwort auf das wiederkehrende Thema.
 
-- **R-094** – Auf dem Handy im Querformat bleiben das Spielfeld und die Touch-Tasten sichtbar. Doppeltippen, Wischen und Zwei-Finger-Gesten ändern im Menü und im Spiel weder den Zoom noch die Position der Webseite. Mehrere Finger steuern Bewegung und Aktionen gleichzeitig. Hochformat pausiert das Spiel. Weltwahl, Pause, Neustart und Spielende sind ohne Tastatur bedienbar.
+- **R-094** – Auf dem Handy im Querformat bleiben das Spielfeld und die Touch-Tasten für Links, Rechts, Sprung, Feuer und Sprint sichtbar. Hinein erscheint auf betretbaren Stämmen, Klettern und Absteigen erscheinen an Ranken. Dauerhafte Hoch- und Runter-Pfeile entfallen. Springen steuert auch das Aufsteigen im Wasser. Doppeltippen, Wischen und Zwei-Finger-Gesten ändern im Menü und im Spiel weder den Zoom noch die Position der Webseite. Mehrere Finger steuern Bewegung und Aktionen gleichzeitig. Hochformat pausiert das Spiel. Weltwahl, Pause, Neustart und Spielende sind ohne Tastatur bedienbar. Eine Duckfunktion gibt es nicht.
 
 - **R-095** – Die mobile Spielansicht passt die Kamerahöhe an das Querformat an. Vollbild lässt sich im Menü und im Spiel umschalten, sofern der Browser es unterstützt. Touch-Steuerung und Statusanzeigen bleiben sichtbar.
 
@@ -328,6 +328,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-071 | Runtime-Flügel | e2e/classic-expansion.test.ts | a winged snail loses its wings |
 | R-072 | Lianensteuerung | tests/ClassicElements.test.ts | climbs vines, holds still, jumps off |
 | R-072 | Runtime-Klettern | e2e/classic-expansion.test.ts | a vine supports climbing |
+| R-072 | Klettern mit Touch | e2e/mobile-controls.test.ts | touch holds and releases vine climbing and can jump off |
 | R-073 | Feuerarmbewegung | tests/ClassicElements.test.ts | rotates fire bars on game time |
 | R-073 | Sicherer Bodenweg | tests/ClassicExpansion.test.ts | places slow fire arms overhead |
 | R-074 | Einmalige Pilzbelohnung | tests/ClassicElements.test.ts | reveals timed red coins |
@@ -455,6 +456,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-093 | Zielkadenz bei langsamen Tempi | tests/GoalFanfare.test.ts | before the flag transition |
 | R-094 | Querformat und Drehpause | e2e/mobile-controls.test.ts | landscape fits the screen |
 | R-094 | Mehrfingersteuerung und Abbruch | e2e/mobile-controls.test.ts | two fingers run and jump together |
+| R-094 | Touch-Aktionen an Stamm und Ranke | e2e/mobile-controls.test.ts | touch shows contextual actions only near a pipe or vine |
 | R-094 | Fester Bildausschnitt bei Touch-Gesten | e2e/mobile-controls.test.ts | touch gestures keep the viewport fixed |
 | R-094 | Levelwahl und Pause | e2e/mobile-controls.test.ts | touch menu starts the selected level |
 | R-094 | Neustart nach Spielende | e2e/mobile-controls.test.ts | touch retry returns to the failed level |

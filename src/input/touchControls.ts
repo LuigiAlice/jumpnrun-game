@@ -2,9 +2,10 @@ export function isTouchDevice(): boolean {
   return navigator.maxTouchPoints > 0 || window.matchMedia?.('(pointer: coarse)').matches === true;
 }
 
-type Key = 'left' | 'right' | 'up' | 'down' | 'jump' | 'fire';
+type Key = 'left' | 'right' | 'jump' | 'fire' | 'enter' | 'climbUp' | 'climbDown';
 type Handlers = { audio(): void; pause(paused: boolean): void; restart(): void; menu(): void };
-const directions: Key[] = ['left', 'right', 'up', 'down'];
+const directions: Key[] = ['left', 'right'];
+const contextKeys: Key[] = ['enter', 'climbUp', 'climbDown'];
 
 export class TouchControls {
   private root = document.createElement('div');
@@ -12,7 +13,12 @@ export class TouchControls {
   private held = new Map<number, Key>();
   private taps = new Set<Key>();
   private buttons = new Map<Key, HTMLButtonElement>();
+  private context = { pipe: false, vine: false };
   sprint = false;
+
+  private refresh() {
+    for (const [key, button] of this.buttons) button.classList.toggle('pressed', this.down(key));
+  }
 
   constructor(handlers: Handlers) {
     const { root } = this;
@@ -21,34 +27,37 @@ export class TouchControls {
     root.innerHTML = `
       <div class="directions"></div>
       <div class="actions"><button class="sprint" aria-pressed="false">Sprint</button></div>
+      <div class="context-actions" hidden></div>
       <button class="pause" aria-label="Pause">Ⅱ</button>
       <div class="pause-sheet" hidden><div><strong>Pause</strong>
         <button>Weiter</button><button>Neu starten</button><button>Levelwahl</button>
       </div></div>`;
     document.body.append(root);
-    const refresh = () => {
-      for (const [key, button] of this.buttons) button.classList.toggle('pressed', this.down(key));
-    };
+    const refresh = () => this.refresh();
     const reset = () => {
       this.held.clear();
       this.taps.clear();
       refresh();
     };
-    const labels = { left: 'Links', right: 'Rechts', up: 'Hoch', down: 'Runter', jump: 'Sprung', fire: 'Zauber' };
-    const arrows = { left: '←', right: '→', up: '↑', down: '↓' };
+    const labels: Record<Key, string> = {
+      left: 'Links', right: 'Rechts', jump: 'Sprung', fire: 'Zauber',
+      enter: 'Hinein', climbUp: 'Hochklettern', climbDown: 'Absteigen'
+    };
+    const arrows: Partial<Record<Key, string>> = { left: '←', right: '→', climbUp: '↑', climbDown: '↓' };
     for (const key of Object.keys(labels) as Key[]) {
       const button = document.createElement('button');
       button.dataset.action = key;
       button.setAttribute('aria-label', labels[key]);
-      button.textContent = key === 'jump' || key === 'fire' ? labels[key] : arrows[key];
-      root.querySelector(directions.includes(key) ? '.directions' : '.actions')!.append(button);
+      button.textContent = arrows[key] ?? labels[key];
+      button.hidden = contextKeys.includes(key);
+      root.querySelector(directions.includes(key) ? '.directions' : contextKeys.includes(key) ? '.context-actions' : '.actions')!.append(button);
       this.buttons.set(key, button);
       button.onpointerdown = e => {
         if (e.button !== 0) return;
         e.preventDefault();
         button.setPointerCapture(e.pointerId);
         this.held.set(e.pointerId, key);
-        if (key === 'jump' || key === 'fire') this.taps.add(key);
+        if (key === 'jump' || key === 'fire' || key === 'enter') this.taps.add(key);
         refresh();
         handlers.audio();
       };
@@ -92,6 +101,21 @@ export class TouchControls {
     window.addEventListener('resize', sync, { signal });
     document.addEventListener('visibilitychange', sync, { signal });
     sync();
+  }
+
+  setContext(pipe: boolean, vine: boolean) {
+    if (this.context.pipe === pipe && this.context.vine === vine) return;
+    this.context = { pipe, vine };
+    this.root.querySelector<HTMLElement>('.context-actions')!.hidden = !pipe && !vine;
+    for (const key of contextKeys) {
+      const visible = key === 'enter' ? pipe : vine;
+      this.buttons.get(key)!.hidden = !visible;
+      if (!visible) {
+        this.taps.delete(key);
+        for (const [pointer, held] of this.held) if (held === key) this.held.delete(pointer);
+      }
+    }
+    this.refresh();
   }
 
   down(key: Key) {

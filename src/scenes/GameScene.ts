@@ -1609,15 +1609,19 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private handlePipeEntry() {
+  private findEntryPipe() {
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     const level = this.currentLevelData;
-    if (!level) return;
-
-    const entryPipe = level.pipeWarps?.find(w => {
+    return level?.pipeWarps?.find(w => {
+      if (Math.abs(this.player.x - w.pipeX) > 24) return false;
       const lip = level.platforms.find(p => p.type === 'pipe_top' && Math.abs(p.x - w.pipeX) < 1 && Math.abs(p.y - w.pipeY) < 1);
       return !!lip && pipeEntryAligned(this.player.x, body.bottom, lip.x, lip.y - lip.h / 2, lip.w);
     });
+  }
+
+  private handlePipeEntry() {
+    const body = this.player.body as Phaser.Physics.Arcade.Body;
+    const entryPipe = this.findEntryPipe();
 
     if (!entryPipe) return;
 
@@ -1691,8 +1695,8 @@ export class GameScene extends Phaser.Scene {
     }
 
     const pad = this.touchPad;
-    const up = this.cursors.up.isDown || !!pad?.down('up');
-    const down = this.cursors.down.isDown || !!pad?.down('down');
+    const up = this.cursors.up.isDown || !!pad?.down('climbUp');
+    const down = this.cursors.down.isDown || !!pad?.down('climbDown');
     const jumpKey = this.jumpKey.isDown || !!pad?.read('jump');
     const direction = this.cursors.left.isDown || pad?.down('left') ? -1
       : this.cursors.right.isDown || pad?.down('right') ? 1 : 0;
@@ -1710,9 +1714,10 @@ export class GameScene extends Phaser.Scene {
       jumpDown: jumpKey, horizontal: direction,
     }, swimming) ?? { climbing: false, launched: false };
     if (climb.launched) this.externalLaunchPending = true;
-    const jumpDown = up || jumpKey;
+    const jumpDown = this.cursors.up.isDown || jumpKey;
+    pad?.setContext(grounded && !!this.findEntryPipe(), !swimming && !!this.classicElements?.canUseVine());
     // Pipe intent takes precedence over buffered jumping.
-    const enteringPipe = grounded && down && !climb.climbing;
+    const enteringPipe = grounded && (this.cursors.down.isDown || !!pad?.read('enter')) && !climb.climbing;
     if (enteringPipe) {
       this.handlePipeEntry();
       if (this.isTransitioning) return;
