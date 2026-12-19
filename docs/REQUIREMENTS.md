@@ -67,7 +67,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 
 ## 7. UI / HUD
 
-- **R-038** – HUD zeigt permanent World-Level, Punkte, Pilze, Zeit und Leben. Statuskarten und Timer bleiben lesbar, der Pilzzähler zeigt auch null. Boss-HP-Bar bei L90.
+- **R-038** – HUD zeigt permanent World-Level, Punkte, Pilze, Zeit und Leben. Statuskarten und Timer bleiben lesbar, der Pilzzähler zeigt auch null. Levelname, Zielhinweis, Statuswerte und die Bossleiste in L90 bleiben am Desktop und auf Touchgeräten voneinander getrennt.
 - **R-039** – Canvas 1200×800 mit FIT-Skalierung; das Spiel lädt ohne kritische Konsolen-Fehler.
 
 ## 8. Audio
@@ -236,6 +236,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-038 | HUD-Karten und Timer-Kontrast | tests/HudPresentation.test.ts | uses dark timer colors for normal, warning and urgent states |
 | R-038 | Kartenpositionen | tests/HudPresentation.test.ts | aligns each label and value to the inset of its own card |
 | R-038 | Statussymbole | tests/HudPresentation.test.ts | draws five framed panels and their status symbols |
+| R-038 | Zielhinweis in 9-5 am Desktop und auf dem Handy | e2e/hud-layout.test.ts | keeps the goal hint clear |
 | R-038 | HUD und Bossleiste im Spiel | e2e/rendering-polish.test.ts | shows status values and the boss health bar |
 | R-039 | Canvas fehlerfrei | e2e/game.test.ts | game canvas loads without errors |
 | R-039 | Canvas fehlerfrei | e2e/game.test.ts | game runs without critical console errors |

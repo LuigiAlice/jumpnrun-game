@@ -455,7 +455,7 @@ Die Grafik orientiert sich an der freundlichen, ausdrucksstarken Stimmung modern
 
 `storybookSkies.ts` zeichnet die Himmelsmotive der 15 Biome, darunter Polarlicht, Unterwasserstrahlen, ein Fabrikzahnrad und einen Ringplaneten. Die Motive werden mit der ersten Hintergrundebene erzeugt und wiederholen sich an den Bildrändern. Sie haben keine Kollisionen.
 
-Die Statuskarten in `src/rendering/hud.ts` besitzen eigene Symbole und bleiben mit Rand innerhalb des Bildes. Die Zeit nutzt dunkle Farben für Warnstufen. Leveltitel und Steuerung erhalten helle Hintergründe, damit sie vor allen Biomen lesbar bleiben. `HudPresentation` prüft Kartenränder, Symbole und Schriftkontrast.
+Die Statuskarten in `src/rendering/hud.ts` besitzen eigene Symbole und bleiben mit Rand innerhalb des Bildes. Die Zeit nutzt dunkle Farben für Warnstufen. Leveltitel und Steuerung erhalten helle Hintergründe, damit sie vor allen Biomen lesbar bleiben. `HudPresentation` prüft Kartenränder, Symbole und Schriftkontrast. Die Levelkarte zeigt Titel und Zielhinweis am Desktop zwischen Zeit und Leben, auf Touchgeräten nebeneinander unter den Statuskarten. Die Bossleiste sitzt unter der Levelkarte. Regressionstest in `e2e/hud-layout.test.ts`.
 
 ## Levelvielfalt — 18 neue Hauptwege
 

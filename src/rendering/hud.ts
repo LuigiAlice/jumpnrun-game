@@ -49,3 +49,35 @@ export function drawHudCards(g: Phaser.GameObjects.Graphics, compact = false): v
     }
   }
 }
+
+/** Desktop uses the gap between timer and lives. Touch reserves the top corners for controls. */
+export function drawLevelCard(
+  panel: Phaser.GameObjects.Graphics, title: Phaser.GameObjects.Text,
+  hint: Phaser.GameObjects.Text | undefined, compact: boolean, open: boolean,
+) {
+  const titleWidth = Math.min(title.width, compact ? 400 : 450);
+  const hintWidth = hint ? Math.min(hint.width, compact ? 570 : 450) : 0;
+  const width = compact ? titleWidth + hintWidth + (hint ? 64 : 32) : 480;
+  const height = compact ? 36 : 57;
+  const cx = compact ? GAME_WIDTH / 2 : 810;
+  const y = compact ? 79 : 11;
+  const left = cx - width / 2;
+  const middle = y + height / 2;
+  panel.clear();
+  panel.fillStyle(0x263e48, 0.22).fillRoundedRect(left, y + 4, width, height, 15)
+    .fillStyle(0xfffcf0, 0.98).fillRoundedRect(left, y, width, height, 15)
+    .lineStyle(2, 0x65818a, 0.55).strokeRoundedRect(left + 1, y + 1, width - 2, height - 2, 14);
+  title.setScale(titleWidth / title.width).setPosition(cx, middle);
+  if (!hint) return;
+  hint.setScale(hintWidth / Math.max(1, hint.width)).setColor(open ? '#17634b' : '#794211');
+  if (compact) {
+    const divider = left + titleWidth + 32;
+    title.setX(left + 16 + titleWidth / 2);
+    panel.lineStyle(2, 0xb5c6bf).lineBetween(divider, y + 8, divider, y + height - 8);
+    hint.setPosition(divider + 16 + hintWidth / 2, middle);
+  } else {
+    title.setY(y + 16);
+    hint.setPosition(cx, y + 41);
+    panel.fillStyle(open ? 0xd5f3df : 0xffedc5).fillRoundedRect(cx - hintWidth / 2 - 11, y + 29, hintWidth + 22, 24, 10);
+  }
+}

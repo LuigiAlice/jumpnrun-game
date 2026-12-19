@@ -39,7 +39,7 @@ import { advanceBombFuse, BOMB_FUSE_MS, BOMB_BLAST_RADIUS, fireHitEffect, isInBo
 import { BellGarden } from '../rendering/BellGarden';
 import { MAX_TERRAIN_TEXTURE_SIZE, terrainCornerRadii, TerrainTextures, type TerrainCorners } from '../rendering/terrain';
 import { isRoundedTerrain, terrainCorners } from '../rendering/terrainCorners';
-import { drawHudCards, hudTextX, timerColor } from '../rendering/hud';
+import { drawHudCards, drawLevelCard, hudTextX, timerColor } from '../rendering/hud';
 import { goalConditionsMet, goalRequirementHint, nextCampaignLevel } from '../engine/GoalRules';
 import { loadLevel, getLevelName, getLevelCount } from '../generator/LevelLoader';
 import type { LevelData, Biome, Rect } from '../data/levels/index';
@@ -200,6 +200,9 @@ export class GameScene extends Phaser.Scene {
   private hazardCount: number = 0;
   private springs!: Phaser.Physics.Arcade.StaticGroup;
   private spikes!: Phaser.Physics.Arcade.StaticGroup;
+  private levelTitle!: Phaser.GameObjects.Text;
+  private levelCard!: Phaser.GameObjects.Graphics;
+  private lastGoalLabel?: string;
   private coinGateText?: Phaser.GameObjects.Text;
   private coinGateOpen: boolean = false;
   private goalRequirementText?: Phaser.GameObjects.Text;
@@ -242,6 +245,8 @@ export class GameScene extends Phaser.Scene {
     this.externalLaunchPending = false;
     this.lastCameraX = 0;
     this.goalRequirementText = undefined;
+    this.coinGateText = undefined;
+    this.lastGoalLabel = undefined;
     this.lastLockedGoalNotice = -1500;
     this.animFrame = 0;
     this.animTime = 0;
@@ -393,6 +398,7 @@ export class GameScene extends Phaser.Scene {
       });
     }
     this.updateCoinGate();
+    this.refreshLevelCard();
     this.setupTimer();
     
     this.shootKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.X);
@@ -1427,8 +1433,8 @@ export class GameScene extends Phaser.Scene {
     const levelData = this.currentLevelData;
     const levelName = levelData?.name || `Level ${this.levelIndex + 1}`;
 
-    const labelStyle = { fontSize: '12px', fontFamily: 'Fredoka, Trebuchet MS, sans-serif', color: '#38565a', stroke: '#fff9e9', strokeThickness: 2 };
-    const valueStyle = { fontSize: '22px', fontFamily: 'Fredoka, Trebuchet MS, sans-serif', color: '#38565a', stroke: '#fff9e9', strokeThickness: 2 };
+    const labelStyle = { resolution: 2, fontSize: '13px', fontFamily: 'Fredoka, Trebuchet MS, sans-serif', color: '#38565a', stroke: '#fff9e9', strokeThickness: 2 };
+    const valueStyle = { resolution: 2, fontSize: '22px', fontFamily: 'Fredoka, Trebuchet MS, sans-serif', color: '#38565a', stroke: '#fff9e9', strokeThickness: 2 };
     const hudPanel = this.add.graphics().setScrollFactor(0).setDepth(999);
     const compact = isTouchDevice();
     drawHudCards(hudPanel, compact);
@@ -1451,17 +1457,12 @@ export class GameScene extends Phaser.Scene {
     this.timerValText = this.add.text(timeX, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
     this.livesValText = this.add.text(livesX, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
 
-    // Level name display - centered below HUD
-    const title = this.add.text(GAME_WIDTH / 2, 78, levelName, {
-      fontSize: '16px',
-      fontFamily: 'Fredoka, Trebuchet MS, sans-serif',
-      color: '#38565a',
-      stroke: '#fff9e9',
-      strokeThickness: 2
+    this.levelCard = this.add.graphics().setScrollFactor(0).setDepth(999);
+    this.levelTitle = this.add.text(0, 0, levelName, {
+      fontFamily: labelStyle.fontFamily, fontSize: '18px', color: '#264c50', resolution: 2,
     }).setOrigin(0.5).setScrollFactor(0).setDepth(1000);
-    hudPanel.fillStyle(0xfffcf0, 0.92).fillRoundedRect(GAME_WIDTH / 2 - title.width / 2 - 12, 65, title.width + 24, 26, 10);
-    
-    if (!isTouchDevice()) {
+
+    if (!compact) {
       // ESC hint
       const controls = this.add.text(GAME_WIDTH - 20, GAME_HEIGHT - 14, '← → Laufen · Shift Sprint · ↑/Z Sprung · ↑/↓ Ranken, Z Absprung · X Zauber · ESC Menü', {
         fontSize: '12px',
@@ -1475,12 +1476,8 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (levelData?.coinGoal || levelData?.timeGate || levelData?.id === 90) {
-      this.coinGateText = this.add.text(GAME_WIDTH / 2, 100, '', {
-        fontSize: '16px',
-        fontFamily: 'Fredoka, Trebuchet MS, sans-serif',
-        color: '#FFD700',
-        stroke: '#000',
-        strokeThickness: 2
+      this.coinGateText = this.add.text(0, 0, '', {
+        fontFamily: labelStyle.fontFamily, fontSize: compact ? '18px' : '16px', color: '#794211', resolution: 2,
       }).setOrigin(0.5).setScrollFactor(0).setDepth(1000);
       this.goalRequirementText = this.add.text(levelData.goal.x, levelData.goal.y - 90, '', {
         fontSize: '16px', fontFamily: 'Fredoka, Trebuchet MS, sans-serif', color: '#38565a',
@@ -1572,10 +1569,14 @@ export class GameScene extends Phaser.Scene {
     const color = timerColor(time);
     if (this.timerValText.style.color !== color) this.timerValText.setColor(color);
     this.livesValText.setText(String(this.lives));
-    const coinGoal = this.currentLevelData?.coinGoal;
-    if (coinGoal && !this.coinGateOpen) {
-      this.coinGateText?.setText(this.currentGoalHint());
-    }
+    this.refreshLevelCard();
+  }
+
+  private refreshLevelCard() {
+    const label = this.coinGateText?.text ?? '';
+    if (this.lastGoalLabel === label) return;
+    this.lastGoalLabel = label;
+    drawLevelCard(this.levelCard, this.levelTitle, this.coinGateText, isTouchDevice(), this.coinGateOpen);
   }
 
   private showScorePopup(text: string, x: number, y: number) {
@@ -2169,12 +2170,12 @@ export class GameScene extends Phaser.Scene {
       }
       this.bossHpBar.clear();
       if (totalHp > 0) {
-        this.bossHpBar.fillStyle(0x000000, 0.7);
-        this.bossHpBar.fillRect(GAME_WIDTH / 2 - 110, 100, 220, 20);
-        this.bossHpBar.fillStyle(0xff0000, 1);
-        this.bossHpBar.fillRect(GAME_WIDTH / 2 - 108, 102, 216 * (totalHp / Math.max(1, this.bossHp)), 16);
-        this.bossHpBar.fillStyle(0xffffff, 0.3);
-        this.bossHpBar.fillRect(GAME_WIDTH / 2 - 108, 102, 216 * (totalHp / Math.max(1, this.bossHp)), 8);
+        const x = isTouchDevice() ? GAME_WIDTH / 2 : 810;
+        const y = isTouchDevice() ? 125 : 81;
+        const fill = 216 * totalHp / Math.max(1, this.bossHp);
+        this.bossHpBar.fillStyle(0x493844).fillRoundedRect(x - 110, y, 220, 14, 7);
+        this.bossHpBar.fillStyle(0xe65b66).fillRoundedRect(x - 108, y + 2, fill, 10, 5);
+        this.bossHpBar.fillStyle(0xffffff, 0.35).fillRoundedRect(x - 105, y + 3, fill - 6, 3, 1.5);
       }
     }
     
