@@ -43,7 +43,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 ## 4. Gegner & Kampf
 
 - **R-022** – Gegner sind in stompbar (forest_imp, snail, robot, crab, ghost, squid, ufo — Sprung von oben tötet, +500 Punkte) und nicht-stompbar (hedgehog, woodpecker, falling_stump, wisp, owl, dart_acorn, fireball, boss — Kontakt verursacht Schaden, außer bei Schutz) geteilt.
-- **R-023** – Gegner-AI: Bodengegner starten mit ihren Füßen auf sichtbaren tragenden Flächen und drehen vor Kanten um. Schnee und Eis tragen sie gleichermaßen. Die Prüfung nutzt aktive Kollisionskörper einschließlich beweglicher Plattformen. Spechte erscheinen nur an Pipes und warten bei Spielernähe; Fallstumpf fällt nur bei Spielerposition darunter; Waldgeist erstarrt bei Blickkontakt und folgt sonst; Eule wirft alle 3 s Igelkugeln; Gegner-Tempo ist biome-abhängig (80–130).
+- **R-023** – Gegner-AI: Bodengegner starten mit ihren Füßen auf sichtbaren tragenden Flächen und drehen vor Kanten um. Schnee und Eis tragen sie gleichermaßen. Die Prüfung nutzt aktive Kollisionskörper einschließlich beweglicher Plattformen. Normale Gegner laufen durcheinander, ohne sich zu blockieren. Spieler- und Bodenkollisionen bleiben erhalten. Bewegte Panzer besiegen andere normale Gegner weiterhin, der Boss bleibt geschützt. Spechte erscheinen nur an Pipes und warten bei Spielernähe; Fallstumpf fällt nur bei Spielerposition darunter; Waldgeist erstarrt bei Blickkontakt und folgt sonst; Eule wirft alle 3 s Igelkugeln; Gegner-Tempo ist biome-abhängig (80–130).
 - **R-024** – Boss (L90): 3 HP, schießt alle 2 s zielsuchende Feuerbälle, ist nur durch Sternenstaub verletzbar (+200 pro Treffer), hat eine HP-Bar und wird von Arena-Wänden eingegrenzt. Das Haus öffnet erst nach seinem Tod; verlorene Zauberkraft bleibt erneut erhältlich. Der letzte Levelabschluss führt zum Siegesbildschirm.
 - **R-025** – Alle in Leveln verwendeten Gegner-Typen mappen auf gültige, generierte Texturen.
 
@@ -208,6 +208,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-023 | Bodenspawn und Kanten | tests/EnemyGround.test.ts | aligns the full body above snow and ice |
 | R-023 | Gegner in 4-5 | e2e/enemy-ground.test.ts | walkers stay on visible snow and ice |
 | R-023 | Bodenhaftung aller Level | e2e/enemy-ground.test.ts | ground walkers retain support across all 90 levels |
+| R-023 | Gegner blockieren einander nicht | e2e/enemy-behavior.test.ts | walkers pass through each other |
 | R-024 | Boss 3 HP L90 | — | — |
 | R-025 | Gegner-Texturen gültig | tests/AssetCoverage.test.ts | all enemy types in levels should use valid texture names |
 | R-026 | 90 Level / 15 Biome | tests/LevelSolvability.test.ts | should have all 15 biomes |

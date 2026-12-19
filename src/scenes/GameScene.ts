@@ -1183,13 +1183,14 @@ export class GameScene extends Phaser.Scene {
         this.killEnemy(e as any); f.destroy(); this.score += 500;
       }
     });
-    // Shell kills enemies on contact
-    this.physics.add.collider(this.enemies, this.enemies, (a: any, b: any) => {
+    // Enemies pass through each other. Moving shells still defeat enemies on overlap.
+    this.physics.add.overlap(this.enemies, this.enemies, (a: any, b: any) => {
+      if (!a.body?.enable || !b.body?.enable || a.getData('defeated') || b.getData('defeated')) return;
       const sA = a.getData('state') || 'walking';
       const sB = b.getData('state') || 'walking';
       if (a.getData('type') === 'boss' || b.getData('type') === 'boss') return;
-      if (sA === 'shell_moving' && sB !== 'shell_moving') { this.killEnemy(b); this.score += 500; a.setVelocityX(a.body.velocity.x); }
-      else if (sB === 'shell_moving' && sA !== 'shell_moving') { this.killEnemy(a); this.score += 500; b.setVelocityX(b.body.velocity.x); }
+      if (sA === 'shell_moving' && sB !== 'shell_moving') { this.killEnemy(b); this.score += 500; }
+      else if (sB === 'shell_moving' && sA !== 'shell_moving') { this.killEnemy(a); this.score += 500; }
     });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this.physics.add.collider(this.fireballs, this.solidPlatforms, (f: any, _p: any) => { if (f.body?.blocked?.left || f.body?.blocked?.right) f.destroy(); });

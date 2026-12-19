@@ -66,6 +66,8 @@ Neue Elemente (LevelData-Felder: `springs?: {x,y}[]`, `spikes?: {x,y}[]`, `coinG
 
 Bodengegner über `src/engine/EnemyGround.ts` an sichtbaren Oberflächen ausrichten. `GameScene` prüft die führende Fußkante gegen aktive Kollisionskörper. Bei fehlender Unterstützung den Spawn verwerfen. Welt 4-5 wird in `e2e/enemy-ground.test.ts` geprüft.
 
+Normale Gegner laufen durcheinander und dürfen sich gegenseitig nicht blockieren. Kollisionen mit Spieler und Boden bleiben erhalten. Bewegte Panzer besiegen andere normale Gegner weiterhin, der Boss bleibt geschützt. Der Durchlauf wird in `e2e/enemy-behavior.test.ts` geprüft.
+
 - **forest_imp/snail/hedgehog/robot/crab**: Edge-detection, laufen hin/her mit `BIOME_ENEMY_SPEED`
 - **ghost**: Schwebt, folgt Spieler (+ Sinus-Bob)
 - **ufo**: Schwebt, folgt Spieler langsam (+ Bob)

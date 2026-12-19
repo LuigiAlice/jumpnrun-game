@@ -180,6 +180,8 @@ Alle Elemente sind optional in `LevelData`, solver-agnostisch und dürfen nie Pf
 
 Igel ist wegen seiner Stacheln nicht stompbar. Schnecke: Stomp → eigener Panzer; laufenden Panzer von oben stoppen, seitlich kicken. Treffer-Schutz verhindert Schaden, nur ein Stern besiegt Gegner durch Berührung.
 
+Normale Gegner laufen durch andere Gegner hindurch und blockieren ihre Wege dadurch nicht. Ihre Kontakte mit Spieler und Boden bleiben erhalten. Bewegte Panzer besiegen andere normale Gegner weiterhin, der Boss bleibt geschützt.
+
 ### Stompbare Gegner (Spieler springt von oben drauf → +500 Punkte)
 
 | Typ | Verhalten |
