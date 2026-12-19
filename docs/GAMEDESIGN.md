@@ -218,6 +218,9 @@ Igel ist wegen seiner Stacheln nicht stompbar. Schnecke: Stomp → eigener Panze
 - Müssen immer mit einer Pipe-Plattform verbunden sein
 
 ### Enemy-Edge-Detection
+
+Bodengegner stehen beim Start mit der Unterkante ihres Arcade-Körpers auf der sichtbaren Oberfläche. Eine vorausschauende Fußprobe dreht sie vor Kanten um. Sie berücksichtigt aktive statische und bewegliche Kollisionskörper, einschließlich Eis. Unsichtbare Hilfsplattformen werden nicht erzeugt. Tests in EnemyGround und e2e/enemy-ground.test.ts.
+
 - Boden-Gegner (velocity != 0) erkennen Kanten und drehen um
 - Floating-Enemies haben keine Edge-Detection
 

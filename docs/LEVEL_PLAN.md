@@ -1,5 +1,8 @@
 # Level Design Plan: Vielfalt statt Gleichförmigkeit
 
+Bodengegner erhalten beim Laden eine Fußposition auf sichtbaren Flächen. In 4-5 bleiben alle 17 Wächter auf Schnee und Eis. Die Laufzeitprüfung steht in `e2e/enemy-ground.test.ts`.
+
+
 ## Pilzsuche in allen 15 Welten
 
 Die 90 Level behalten ihre Wege und Sammelpositionen. Pro Level mit Pilzen wird der Fund nahe 65 % der Levelbreite zum Goldpilz. Er bleibt optional als Bonus und zählt einfach zum Sammelziel. Die Sorten wechseln von Honighütchen auf der Blumenwiese bis zu Kronenpilzen in der Königsburg. Die vormals als Fahnen und Röhren beschriebenen Ziele und Übergänge sind jetzt Häuser und hohle Baumstämme.

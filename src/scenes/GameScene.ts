@@ -1,3 +1,4 @@
+import { hasWalkerSupport, isWalkerSurface, walkerSpawn, type GroundSpan } from '../engine/EnemyGround';
 import { basketTexture, goldenFind } from '../art/forestFinds';
 import { EXIT_VELOCITY, swimSurface, WaterExit } from '../engine/WaterExit';
 import { mobileHeight } from '../input/fullscreen';
@@ -118,6 +119,11 @@ export class GameScene extends Phaser.Scene {
   private solidPlatforms!: Phaser.Physics.Arcade.StaticGroup;
   private movingPlatforms!: Phaser.Physics.Arcade.Group;
   private enemies!: Phaser.Physics.Arcade.Group;
+  private walkSurfaces: (Phaser.GameObjects.GameObject & {
+    body: Phaser.Physics.Arcade.Body | Phaser.Physics.Arcade.StaticBody;
+    platformType?: string;
+    visible: boolean;
+  })[] = [];
   private coins!: Phaser.Physics.Arcade.StaticGroup;
   private questionBlocks!: Phaser.Physics.Arcade.StaticGroup;
   private powerUps!: Phaser.Physics.Arcade.Group;
@@ -686,42 +692,16 @@ export class GameScene extends Phaser.Scene {
       // Skip enemies too close to player start (Bosse ausgenommen)
       if (e.type !== 'boss' && e.x < level.playerStart.x + MIN_ENEMY_SPAWN_DISTANCE) return;
 
-      // Safety net only for ground-walking enemies (they can fall into the void).
-      // Floating enemies (ghost/wisp/ufo/squid/owl/falling_stump/dart_acorn/fireball/boss)
-      // must NOT get hidden ground: those slabs become invisible walls that block
-      // swim routes and jumps (bug: "Wasserlevel nicht durchspielbar").
-      const needsGround = e.type === 'forest_imp' || e.type === 'snail' || e.type === 'hedgehog'
-        || e.type === 'robot' || e.type === 'crab' || e.type === 'crystal_beetle' || e.type === 'pinecone';
-
-      // Check if there's solid ground below the enemy (within 60px vertical gap)
-      let hasSolidBelow = false;
-      if (needsGround) {
-        for (const p of level.platforms) {
-          const platLeft = p.x - p.w / 2;
-          const platRight = p.x + p.w / 2;
-          const platTop = p.y - p.h / 2;
-
-          // Enemy is above/within platform and platform is solid or one-way ground
-          if (e.x >= platLeft - 20 && e.x <= platRight + 20 &&
-              e.y >= platTop - 40 && e.y <= platTop + 50 &&
-              (SOLID_TYPES.includes(p.type) || p.type.startsWith('platform_'))) {
-            hasSolidBelow = true;
-            break;
-          }
-        }
-      }
-
-      // If no solid platform below, create invisible ground platform
-      if (needsGround && !hasSolidBelow) {
-        const safePlat = this.solidPlatforms.create(e.x, e.y + 35, 'ground_grass');
-        safePlat.setDisplaySize(80, 20).refreshBody();
-        (safePlat as any).platformType = 'grass';
-        safePlat.setVisible(false);
-      }
-      
+      const needsGround = ['forest_imp', 'snail', 'hedgehog', 'robot', 'crab', 'crystal_beetle', 'pinecone'].includes(e.type);
       const biomeSpeed = BIOME_ENEMY_SPEED[level.biome] ?? DEFAULT_ENEMY_SPEED;
-
-      const enemy = this.enemies.create(e.x, e.y, e.type);
+      const enemy = this.enemies.create(e.x, e.y, e.type) as Phaser.Physics.Arcade.Sprite & { body: Phaser.Physics.Arcade.Body };
+      if (needsGround) {
+        const body = enemy.body as Phaser.Physics.Arcade.Body;
+        const spawn = walkerSpawn(e, body.width, body.height, level.platforms);
+        // An unsupported placement must never create invisible ground or fall through the world.
+        if (!spawn) { enemy.destroy(); return; }
+        body.reset(spawn.x, spawn.y);
+      }
       enemy.setData('type', e.type);
       // Ground enemies - have edge detection (won't fall off platforms)
       if (e.type === 'forest_imp' || e.type === 'hedgehog' || e.type === 'snail' || e.type === 'robot' || e.type === 'crab' || e.type === 'crystal_beetle' || e.type === 'pinecone') {
@@ -829,6 +809,12 @@ export class GameScene extends Phaser.Scene {
         (spike.body as Phaser.Physics.Arcade.StaticBody).setSize(24, 16, true);
       });
     }
+
+    // Keep references to actual collision bodies, including moving platforms.
+    this.walkSurfaces = [
+      ...this.solidPlatforms.getChildren(), ...this.platforms.getChildren(), ...this.movingPlatforms.getChildren(),
+    ] as typeof this.walkSurfaces;
+    for (const platform of this.movingPlatforms.getChildren()) (platform as any).platformType = 'moving';
 
     // Rising lava/water: data-driven via level.rising (Phase 9)
     if (level.rising) {
@@ -1929,55 +1915,23 @@ export class GameScene extends Phaser.Scene {
       }
     });
     
-    // Enemy platform edge detection - turn around instead of falling
-    const level = this.currentLevelData;
-    if (level) {
-      this.enemies.getChildren().forEach((enemy: any) => {
-        if (!enemy.body || enemy.getData('noEdgeDetection')) return;
-        const vx = enemy.body.velocity.x;
-        if (vx === 0) return;
-        
-        const ex = enemy.body.x;
-        const ey = enemy.body.y;
-        const ew = enemy.body.width;
-        const eh = enemy.body.height;
-        
-        let hasGroundBelow = false;
-        for (const p of level.platforms) {
-          const px = p.x - p.w / 2;
-          const pw = p.w;
-          const py = p.y - p.h / 2;
-          
-          if (ex + ew > px && ex < px + pw) {
-            if (ey + eh >= py && ey + eh <= py + 40) {
-              hasGroundBelow = true;
-              break;
-            }
-          }
-        }
-        
-        if (!hasGroundBelow && level.movingPlatforms) {
-          for (const mp of level.movingPlatforms) {
-            const px = mp.x - mp.w / 2;
-            const pw = mp.w;
-            const py = mp.y - mp.h / 2;
-            
-            if (ex + ew > px && ex < px + pw) {
-              if (ey + eh >= py && ey + eh <= py + 40) {
-                hasGroundBelow = true;
-                break;
-              }
-            }
-          }
-        }
-        
-        if (!hasGroundBelow) {
-          enemy.setVelocityX(-vx);
-          enemy.setX(enemy.x + (vx > 0 ? -2 : 2));
-        }
-      });
+    // Probe live collider tops before the leading foot crosses an edge.
+    const spans: GroundSpan[] = [];
+    for (const surface of this.walkSurfaces) {
+      const body = surface.body;
+      if (!surface.visible || !surface.active || !body?.enable || body.checkCollision.none ||
+          !body.checkCollision.up || !isWalkerSurface(surface.platformType)) continue;
+      spans.push({ left: body.left, right: body.right, top: body.top });
     }
-    
+    for (const object of this.enemies.getChildren()) {
+      const enemy = object as Phaser.Physics.Arcade.Sprite;
+      const body = enemy.body as Phaser.Physics.Arcade.Body | undefined;
+      if (!body?.enable || enemy.getData('noEdgeDetection') || enemy.getData('defeated')) continue;
+      const vx = body.velocity.x;
+      if (!vx) continue;
+      if (!hasWalkerSupport(body, vx, delta, spans)) enemy.setVelocityX(-vx);
+    }
+
     // Enemy AI behaviors (falling_stump, wisp, owl)
     const aiBiomeSpeed = BIOME_ENEMY_SPEED[this.currentBiome] ?? DEFAULT_ENEMY_SPEED;
     this.enemies.getChildren().forEach((enemy: any) => {

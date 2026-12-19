@@ -67,7 +67,10 @@ test('a vine supports climbing and a Z press restores jumping gravity', async ({
   await start(page, 3);
   await inGame(page, `
     const vine = scene.currentLevelData.vines[0];
+    // Isolate climbing from the nearby wind gust and spike during this probe.
     scene.enemies.clear(true, true);
+    scene.spikes.clear(true, true);
+    scene.currentLevelData.windZones = [];
     scene.player.body.reset(vine.x, vine.y - 60); scene.player.body.setVelocity(0, 0);
     scene.vineStartY = scene.player.y;
   `);

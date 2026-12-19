@@ -63,6 +63,9 @@ Neue Elemente (LevelData-Felder: `springs?: {x,y}[]`, `spikes?: {x,y}[]`, `coinG
 - Nicht stompbar: hedgehog, woodpecker, falling_stump, wisp, owl, dart_acorn, fireball, boss
 
 ## Enemy AI (GameScene.ts update)
+
+Bodengegner über `src/engine/EnemyGround.ts` an sichtbaren Oberflächen ausrichten. `GameScene` prüft die führende Fußkante gegen aktive Kollisionskörper. Bei fehlender Unterstützung den Spawn verwerfen. Welt 4-5 wird in `e2e/enemy-ground.test.ts` geprüft.
+
 - **forest_imp/snail/hedgehog/robot/crab**: Edge-detection, laufen hin/her mit `BIOME_ENEMY_SPEED`
 - **ghost**: Schwebt, folgt Spieler (+ Sinus-Bob)
 - **ufo**: Schwebt, folgt Spieler langsam (+ Bob)
