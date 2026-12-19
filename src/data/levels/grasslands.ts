@@ -326,6 +326,9 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
   (() => {
     const platforms = [] as LevelData['platforms'];
     platforms.push(createPlat(450, 760, 700, 40, 'grass'));
+    // The zig-zag treads remain one-way. A lower meadow lets a missed
+    // climb return to the first step without falling out of the world.
+    platforms.push(createPlat(1325, 770, 1050, 60, 'grass'));
     platforms.push(createPlat(900, 700, 120, 24, 'platform_easy'));
     // Zig-zag tower
     platforms.push(...zigzagClimb(1050, 740, 5, 80, 120, 140, 'platform_medium'));
@@ -366,6 +369,7 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
 
     return {
       id: 4, name: 'Aufstieg zum Windhügel', width: 7600, height: 1100, biome: 'grasslands',
+      cameraMode: 'bidirectional',
       platforms: landscape(platforms),
       movingPlatforms: [
         createMovingPlat(4400, 560, 110, 24, 'platform_easy', 'vertical', 120, 18),

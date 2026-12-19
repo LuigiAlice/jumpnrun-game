@@ -217,11 +217,13 @@ export const CANYON_BASE_LEVELS: LevelData[] = [
   (() => {
     const platforms = [] as LevelData['platforms'];
     platforms.push(createPlat(600, 760, 1200, 40, 'stone'));            // top 740 [0,1200]
+    // The lower path catches missed jumps beneath the first wind-channel steps.
+    platforms.push(...pitFloor(1200, 740, 300, 120, 'stone'));
     platforms.push(...gapWithPlatforms(1, 1200, 752, 300, 2, {
       widths: [110, 120], dy: [30, 0],
       types: ['platform_medium', 'platform_easy'], xOffsets: [0, 20],
     }));
-    platforms.push(createPlat(2000, 760, 1000, 40, 'sandstone'));       // top 740 [1500,2500]
+    platforms.push(createPlat(2000, 820, 1000, 160, 'sandstone'));      // top 740 [1500,2500]
     platforms.push(...plateauSection(2500, 740, [
       { dx: 0, dy: 0, w: 300, h: 40, type: 'stone' },
       { dx: 340, dy: 120, w: 260, h: 40, type: 'sandstone' },

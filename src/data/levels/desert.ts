@@ -345,6 +345,8 @@ const DESERT_AUTHORED_LEVELS: LevelData[] = [
   (() => {
     const platforms = [] as LevelData['platforms'];
     platforms.push(createPlat(400, 660, 600, 40, 'sand'));
+    // A lower landing catches a missed jump between the first sand banks.
+    platforms.push(...pitFloor(700, 640, 100, 100, 'sand'));
     platforms.push(createPlat(1300, 660, 1000, 40, 'sand'));
     platforms.push(...islandCluster(900, 640, [
       { dx: 0, dy: 120, w: 140, type: 'sandstone' },

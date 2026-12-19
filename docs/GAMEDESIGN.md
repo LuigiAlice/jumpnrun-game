@@ -495,6 +495,8 @@ Die Kokosnuss in 8-3, die Kabinen in 9-4 und die Flöße in 10-2 tragen die Figu
 
 Die Kokosnuss trägt bereits am Stamm und während des Falls. Der Wasserring erscheint beim Aufprall. In 8-3 fängt ein tiefer Strand verfehlte Sprünge zwischen den ersten Inseln auf. Sandtritte führen zurück nach oben. Feste Sandstücke schließen die schmalen Übergänge. Unter dem Zickzackweg liegt ein Auffangboden mit einem Tritt zurück zum Ufer.
 
+Die Startkoordinaten bezeichnen die Mitte der kleinen Milli. Große und Feuer-Milli starten acht Pixel höher, damit ihre Füße dieselbe Höhe behalten. Das gilt auch beim Wiedereinstieg am Kontrollpunkt. Unter den frühen Treppen in 1-4, 4-4 und 8-4 liegen tragende Rückwege. Weitere Auffangflächen liegen in 2-5, 8-1 und 13-3. In 11-1 schließt ein Stück Boden die Lücke unter der Treppe.
+
 In 8-1 führt eine Perle zu sechs roten Pilzen unter dem Steg. Eine Trittstufe führt zurück ans Ufer. In 9-1 fährt ein Paket über beide Bänder und eine Schiene. Das Etikett über der Rampe bringt einmalig Punkte. In 12-3 rastet eine rollende Sandsteintrommel ein und dient als Tritt zur seitlichen Stufe.
 
 24 Bodenprofile ergänzen die bestehenden Hauptwege der Welten 6–10. An den freiwilligen Kontaktstrecken folgen Motive aus den jeweiligen Biomen. Die Eichel in 6-1 trägt erst nach dem Stillstand. Ein bewegter Panzer kann in 6-5 den hohlen Stamm treffen. Der Ast in 6-6 zeigt vor dem Fall Laub und einen Schatten. Die Szenen verwenden Spielzeit und geben Grafik sowie gegebenenfalls Kollisionen beim Szenenwechsel frei. Die noch offenen Spielhandlungen sind im [Regieplan](REGIE_06_10.md) vermerkt.

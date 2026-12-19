@@ -949,11 +949,15 @@ export class GameScene extends Phaser.Scene {
     if (this.isPlayerFire) tex = 'player_fire_idle';
     else if (this.isPlayerBig) tex = 'player_big_idle';
     const start = this.respawnPoint ?? level.playerStart;
-    this.player = this.physics.add.sprite(start.x, start.y, tex);
+    const large = this.isPlayerBig || this.isPlayerFire;
+    const bodyHeight = large ? 48 : 32;
+    // Level and checkpoint coordinates use the small form's centre. Keep the
+    // feet at the same height when carrying a larger form into a level.
+    this.player = this.physics.add.sprite(start.x, start.y - (bodyHeight - 32) / 2, tex);
     this.player.setCollideWorldBounds(false);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
-    if (this.isPlayerBig || this.isPlayerFire) body.setSize(24, 48);
-    else body.setSize(22, 32);
+    body.setSize(large ? 24 : 22, bodyHeight);
+    body.updateFromGameObject();
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
     this.cameras.main.centerOn(this.player.x, this.player.y);

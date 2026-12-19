@@ -33,6 +33,8 @@ const BEACH_ISLAND_AUTHORED_LEVELS: LevelData[] = [
     id: 43, name: 'Sandy Shores', width: 7000, height: 700, biome: 'beach-island',
     platforms: [
       seg(0, 900, 550, 40, 'sand'),
+      // A missed jump under the one-way step lands on a lower beach.
+      seg(900, 1140, 620, 114, 'sand'),
       seg(940, 1100, 510, 24, 'platform_easy'),
       seg(1140, 1500, 550, 40, 'sand'),
       // Tidenbecken (waterZone 560..720): Boden + zwei Auftauchsteine
@@ -277,8 +279,11 @@ const BEACH_ISLAND_AUTHORED_LEVELS: LevelData[] = [
     id: 46, name: 'Cliff Ascent', width: 10600, height: 1000, biome: 'beach-island',
     platforms: [
       seg(0, 900, 700, 40, 'sand'),
+      // The stair treads are one-way. Keep a beach beneath them so a missed
+      // first jump can be retried from the foot of the cliff.
+      seg(900, 1720, 700, 184, 'sand'),
       ...staircase(900, 700, 4, 85, 170, 40, 'platform_medium'),
-      seg(1720, 2340, 300, 40, 'stone'),
+      seg(1720, 2340, 300, 584, 'stone'),
       ...overhangSection(2340, 300, 700, 2500, 160, 'stone'),
       ...zigzagClimb(3100, 300, 4, 70, 110, 130, 'platform_hard'),
       seg(2650, 3550, 20, 40, 'stone'),

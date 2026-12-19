@@ -29,13 +29,17 @@ export const HAUNTED_MANSION_LEVELS: LevelData[] = [
   (() => {
     const platforms = [] as LevelData['platforms'];
     platforms.push(ground(0, 1000, 720, 'castle'));
+    // Close the hall floor beneath the optional one-way staircase.
+    platforms.push(ground(1000, 140, 720, 'castle'));
     // Geheimkammer (brick_secret) über dem Treppenhaus
     platforms.push(createPlat(1100, 632, 160, 24, 'platform_medium'));
     platforms.push(createPlat(1300, 512, 140, 24, 'platform_medium'));
     platforms.push(createPlat(1520, 392, 180, 24, 'brick_secret'));
     platforms.push(ground(1140, 620, 720, 'castle'));
+    // The first solid stair slabs also leave space below their undersides.
+    platforms.push(ground(1760, 540, 780, 'castle', 140));
     platforms.push(...staircase(1760, 720, 3, 70, 140, 40, 'castle'));
-    platforms.push(ground(2300, 500, 480, 'castle'));
+    platforms.push(ground(2300, 500, 480, 'castle', 440));
     platforms.push(ground(2875, 450, 460, 'castle'));
     platforms.push(createPlat(3400, 420, 200, 24, 'platform_hard'));
     platforms.push(ground(3450, 700, 720, 'castle', 136));

@@ -163,6 +163,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-097** – Milli trägt Zöpfe und ein Körbchen in jeder Pose. Hohle Stämme, Sprungblumen und Zielhäuser behalten ihre Kollisionsmaße.
 - **R-098** – Jedes Biom hat eine eigene Pilzsorte. Die Korbanzeige füllt sich in fünf Stufen pro 25 Pilze. Ein Goldpilz zählt als ein Fund und schenkt ein Leben. Bei einem Neustart im selben Durchlauf bleibt der Bonus verbraucht.
 - **R-099** – Sichtbare begehbare statische Flächen besitzen in allen 90 Leveln passende, aktive Spielerkollisionen. In 8-3 schließen feste Flächen unbeabsichtigte Bodennähte und fangen verfehlte Sprünge auf. Die sichtbare Kokosnuss trägt auch während des Falls. Weitere unbeabsichtigte Übergänge in 6-6, 7-1, 8-4, 9-6 und 15-4 sind geschlossen.
+- **R-100** – Alle Figurenformen starten mit gleicher Fußhöhe und stabiler Bodenkollision in allen 90 Leveln. Ausgewählte frühe Treppen und Lücken in 1-4, 2-5, 4-4, 8-1, 8-4, 11-1 und 13-3 haben erreichbaren Auffangboden oder einen geschlossenen Übergang.
 
 ## Traceability
 
@@ -475,3 +476,6 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-099 | Sichtbare Spielerkollisionen | e2e/terrain-collisions.test.ts | visible terrain has a matching player collider in all 90 levels |
 | R-099 | Lauf am Anfang von 8-3 | e2e/terrain-collisions.test.ts | L45 start islands have a reachable recovery floor |
 | R-099 | Bodenübergänge | tests/TerrainSeams.test.ts | has continuous |
+| R-100 | Start aller Figurenformen | e2e/start-terrain.test.ts | all 90 starts support small, big and fire Milli |
+| R-100 | Frühe Landungen | e2e/early-recovery.test.ts | missed first climbs land on reachable recovery ground |
+| R-100 | Startgeometrie | tests/LevelStartSafety.test.ts | places every level start immediately above a permanent, unobstructed landing surface |

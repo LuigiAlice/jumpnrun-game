@@ -345,6 +345,8 @@ Nach den bestehenden Hauptweg-Rewrites formen 24 individuelle Profile Bodenstüc
 
 In 8-3 trägt die Kokosnuss während des Falls. Unter den ersten Inseln liegt ein Rettungsstrand mit Sandtritten zum Aufstieg. Feste Sandstücke schließen die Übergänge. Unter den Zickzack-Tritten führt ein Stein zurück zum Ufer. Die hohe Plattform lässt Sprünge von unten zu.
 
+Die ersten Aufstiege in 1-4, 4-4 und 8-4 haben einen festen unteren Rückweg. In 2-5, 8-1 und 13-3 fangen tiefer liegende Flächen verfehlte Sprünge auf. In 11-1 ist die Hallenlücke geschlossen. Die oberen Tritte bleiben erreichbar. `e2e/early-recovery.test.ts` prüft die Landungen mit kleiner und großer Milli. `e2e/start-terrain.test.ts` prüft alle 90 Starts mit allen drei Formen.
+
 `PearlDiveRoute` führt in 8-1 zu einem sammelbaren Pilzring mit Rückweg. `ParcelRoute` begleitet die Fahrt des Pakets in 9-1 über beide Bänder und die obere Schiene.
 
 ### Ausbau der Welten 11–15

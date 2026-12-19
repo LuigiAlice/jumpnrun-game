@@ -334,8 +334,13 @@ const ICE_SNOW_AUTHORED_LEVELS: LevelData[] = [
   // ===== Level 22: Gipfelsturm - "Iceberg Ascent" =====
   {
     id: 22, name: "Iceberg Ascent", width: 12800, height: 1000, biome: 'ice-snow',
+    cameraMode: 'bidirectional',
     platforms: [
       createPlat(725, 820, 1450, 40, 'snow'),                       // top 800 [0,1450]
+      // The lower snowbank catches missed zig-zag jumps. Two shallow
+      // steps lead back to the valley, and the climb can be retried from the left.
+      createPlat(2050, 900, 1200, 200, 'snow'),                    // top 800 [1450,2650]
+      createPlat(2500, 760, 300, 80, 'snow'),                      // top 720 [2350,2650]
       // Zig-zag climb #1
       ...zigzagClimb(1430, 800, 6, 90, 168, 102, 'platform_medium'),// tops 710..260
       createPlat(1820, 280, 460, 40, 'snow'),                       // top 260 [1590,2050]
