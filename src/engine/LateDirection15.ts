@@ -194,7 +194,7 @@ export class LateDirection15 {
     if (!type) {
       this.art.lineStyle(2, 0x7d5060).lineBetween(x - 5, y, x + 5, y)
         .lineBetween(x, y - 5, x, y + 5);
-    } else if (type === 'spiny' || type === 'buzzy_beetle') {
+    } else if (type === 'hedgehog' || type === 'crystal_beetle') {
       this.art.fillStyle(0x805266).fillTriangle(x - 7, y + 4, x - 4, y - 7, x, y + 4)
         .fillTriangle(x - 1, y + 4, x + 3, y - 8, x + 7, y + 4);
     } else if (type === 'boss') {

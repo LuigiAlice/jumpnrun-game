@@ -13,7 +13,7 @@ export function goalRequirementHint(coins: number, coinGoal: number | undefined,
   if (bossHp > 0) return 'Ziel gesperrt: Besiege den Burghüter!';
   if (coinGoal && coins < coinGoal) {
     const missing = coinGoal - coins;
-    return `Ziel gesperrt: noch ${missing} ${missing === 1 ? 'Münze' : 'Münzen'} (${coins} / ${coinGoal})`;
+    return `Ziel gesperrt: noch ${missing} ${missing === 1 ? 'Pilz' : 'Pilze'} (${coins} / ${coinGoal})`;
   }
   if (timeGate !== undefined && elapsed < timeGate) return `Ziel gesperrt: noch ${Math.ceil(timeGate - elapsed)} Sekunden`;
   return 'Ziel frei!';

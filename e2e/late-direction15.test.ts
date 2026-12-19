@@ -59,7 +59,7 @@ test('15-5 keeps the 33-coin gate closed until enough coins are collected', asyn
     const scene = (window as any).__game.scene.getScene('Game');
     return { transitioning: scene.isTransitioning, text: scene.goalRequirementText.text, gate: scene.currentLevelData.coinGoal };
   });
-  expect(locked).toEqual({ transitioning: false, text: expect.stringContaining('21 Münzen'), gate: 33 });
+  expect(locked).toEqual({ transitioning: false, text: expect.stringContaining('21 Pilze'), gate: 33 });
   await page.evaluate(() => {
     const scene = (window as any).__game.scene.getScene('Game');
     scene.player.body.reset(scene.goal.x - 140, scene.goal.y - 20);

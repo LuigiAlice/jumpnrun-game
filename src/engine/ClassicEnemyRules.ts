@@ -2,7 +2,7 @@
 export const BOMB_FUSE_MS = 1500;
 export const BOMB_BLAST_RADIUS = 90;
 
-export function parakoopaOffset(gameTimeMs: number, phaseMs = 0): number {
+export function wingedSnailOffset(gameTimeMs: number, phaseMs = 0): number {
   return Math.sin((gameTimeMs + phaseMs) * Math.PI * 2 / 2400) * 48;
 }
 
@@ -12,7 +12,7 @@ export function advanceBombFuse(remainingMs: number, deltaMs: number): { remaini
 }
 
 export function fireHitEffect(type: string): 'resist' | 'ignite' | 'defeat' {
-  return type === 'buzzy_beetle' ? 'resist' : type === 'bobomb' ? 'ignite' : 'defeat';
+  return type === 'crystal_beetle' ? 'resist' : type === 'pinecone' ? 'ignite' : 'defeat';
 }
 
 export function isInBombBlast(x: number, y: number, targetX: number, targetY: number): boolean {

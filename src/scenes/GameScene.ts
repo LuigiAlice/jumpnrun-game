@@ -1,3 +1,4 @@
+import { basketTexture, goldenFind } from '../art/forestFinds';
 import { EXIT_VELOCITY, swimSurface, WaterExit } from '../engine/WaterExit';
 import { mobileHeight } from '../input/fullscreen';
 import { isTouchDevice, TouchControls } from '../input/touchControls';
@@ -34,7 +35,7 @@ import { CanopyFork } from '../engine/CanopyFork';
 import { PistonHall } from '../engine/PistonHall';
 import { OrchardApple } from '../engine/OrchardApple';
 import { StageEvents } from '../engine/StageEvents';
-import { advanceBombFuse, BOMB_FUSE_MS, BOMB_BLAST_RADIUS, fireHitEffect, isInBombBlast, parakoopaOffset } from '../engine/ClassicEnemyRules';
+import { advanceBombFuse, BOMB_FUSE_MS, BOMB_BLAST_RADIUS, fireHitEffect, isInBombBlast, wingedSnailOffset } from '../engine/ClassicEnemyRules';
 import { BellGarden } from '../rendering/BellGarden';
 import { MAX_TERRAIN_TEXTURE_SIZE, terrainCornerRadii, TerrainTextures, type TerrainCorners } from '../rendering/terrain';
 import { isRoundedTerrain, terrainCorners } from '../rendering/terrainCorners';
@@ -49,7 +50,7 @@ import { BIOME_MUSIC } from '../audio/biomeMusic';
 import type { BiomeSong } from '../audio/biomeMusic';
 import { MusicPlayer } from '../audio/musicPlayer';
 import { createJumpState, stepJump, stepHorizontalVelocity } from '../engine/PlayerMovement';
-import { advanceProtection, enemyContact, pipeEntryAligned, powerUpMotion, stepPiranha } from '../engine/EnemyRules';
+import { advanceProtection, enemyContact, pipeEntryAligned, powerUpMotion, stepWoodpecker } from '../engine/EnemyRules';
 
 const MIN_ENEMY_SPAWN_DISTANCE = 500;
 
@@ -158,10 +159,12 @@ export class GameScene extends Phaser.Scene {
   private animTime: number = 0;
   private readonly ANIM_SPEED: number = 120;
   private storedItemType: string | null = null;
-  private storedItemIcon: Phaser.GameObjects.Rectangle | null = null;
+  private storedItemIcon: Phaser.GameObjects.Image | null = null;
   private lastFired: number = 0;
   private starKillChain: number = 0;
-  private lastCoinMilestone: number = 0;
+  private goldCollected = false;
+  private basket!: Phaser.GameObjects.Image;
+  private findFrame = -1;
 
   private scoreText!: Phaser.GameObjects.Text;
   private coinText!: Phaser.GameObjects.Text;
@@ -243,7 +246,9 @@ export class GameScene extends Phaser.Scene {
     this.animFrame = 0;
     this.animTime = 0;
     this.starKillChain = 0;
-    this.lastCoinMilestone = 0;
+    this.goldCollected = !!data.goldCollected;
+    this.displayedCoinCount = this.coinCount;
+    this.findFrame = -1;
     this.isMusicPlaying = false;
     this.stopMusic();
     this.storedItemType = null;
@@ -374,7 +379,7 @@ export class GameScene extends Phaser.Scene {
         if (this.isDead || this.isTransitioning) return;
         if (kind === 'oneup') this.lives++;
         else this.score += 1000;
-        this.showScorePopup(kind === 'oneup' ? '1-UP!' : '+1000', x, y - 36);
+        this.showScorePopup(kind === 'oneup' ? '+1 Leben!' : '+1000', x, y - 36);
         this.playPowerUpSound();
       },
     });
@@ -506,7 +511,7 @@ export class GameScene extends Phaser.Scene {
     // Render decorations in background
     if (level.decorations) {
       level.decorations.forEach((d, di) => {
-        const dec = this.add.image(d.x, d.y, d.type);
+        const dec = this.add.image(d.x, d.y, d.type === 'flower' ? 'wildflower' : d.type === 'mushroom' ? 'toadstool' : d.type);
         dec.setScrollFactor(1, 1).setDepth(-85);
         // Animate certain decoration types (deterministic index-based timing)
         if (d.type === 'fire' || d.type === 'ember') {
@@ -662,7 +667,11 @@ export class GameScene extends Phaser.Scene {
       });
     }
     
-    level.coins.forEach(c => this.coins.create(c.x, c.y, 'coin'));
+    const gold = this.goldCollected ? undefined : goldenFind(level.coins, level.width);
+    level.coins.forEach(c => {
+      const golden = c === gold;
+      this.coins.create(c.x, c.y, `find_${golden ? 'golden' : level.biome}0`).setData('golden', golden);
+    });
     level.questionBlocks.forEach(q => {
       const b = this.questionBlocks.create(q.x, q.y, 'question');
       (b as any).contents = q.contents;
@@ -672,11 +681,11 @@ export class GameScene extends Phaser.Scene {
       if (e.type !== 'boss' && e.x < level.playerStart.x + MIN_ENEMY_SPAWN_DISTANCE) return;
 
       // Safety net only for ground-walking enemies (they can fall into the void).
-      // Floating enemies (ghost/boo/ufo/squid/lakitu/thwomp/bullet_bill/fireball/boss)
+      // Floating enemies (ghost/wisp/ufo/squid/owl/falling_stump/dart_acorn/fireball/boss)
       // must NOT get hidden ground: those slabs become invisible walls that block
       // swim routes and jumps (bug: "Wasserlevel nicht durchspielbar").
-      const needsGround = e.type === 'goomba' || e.type === 'koopa' || e.type === 'spiny'
-        || e.type === 'robot' || e.type === 'crab' || e.type === 'buzzy_beetle' || e.type === 'bobomb';
+      const needsGround = e.type === 'forest_imp' || e.type === 'snail' || e.type === 'hedgehog'
+        || e.type === 'robot' || e.type === 'crab' || e.type === 'crystal_beetle' || e.type === 'pinecone';
 
       // Check if there's solid ground below the enemy (within 60px vertical gap)
       let hasSolidBelow = false;
@@ -709,21 +718,21 @@ export class GameScene extends Phaser.Scene {
       const enemy = this.enemies.create(e.x, e.y, e.type);
       enemy.setData('type', e.type);
       // Ground enemies - have edge detection (won't fall off platforms)
-      if (e.type === 'goomba' || e.type === 'spiny' || e.type === 'koopa' || e.type === 'robot' || e.type === 'crab' || e.type === 'buzzy_beetle' || e.type === 'bobomb') {
+      if (e.type === 'forest_imp' || e.type === 'hedgehog' || e.type === 'snail' || e.type === 'robot' || e.type === 'crab' || e.type === 'crystal_beetle' || e.type === 'pinecone') {
         enemy.setVelocityX(-biomeSpeed).setCollideWorldBounds(true).setBounce(0);
         enemy.setDragX(0);
-      } else if (e.type === 'parakoopa') {
+      } else if (e.type === 'winged_snail') {
         enemy.body.setAllowGravity(false);
         enemy.setData('noEdgeDetection', true);
         enemy.setData('flightBaseY', e.y);
         enemy.setData('flightPhaseMs', e.x % 2400);
         enemy.setVelocity(0, 0);
-      } else if (e.type === 'boo' || e.type === 'fireball') {
+      } else if (e.type === 'wisp' || e.type === 'fireball') {
         // Floating enemies - no gravity, no edge detection
         enemy.body.setAllowGravity(false);
         enemy.setCollideWorldBounds(true).setBounce(0);
         enemy.setData('noEdgeDetection', true);
-        if (e.type === 'boo') {
+        if (e.type === 'wisp') {
           enemy.setData('speed', biomeSpeed + 60);
         } else {
           enemy.setVelocityX(-biomeSpeed - 20);
@@ -740,7 +749,7 @@ export class GameScene extends Phaser.Scene {
         enemy.body.setAllowGravity(false);
         enemy.setCollideWorldBounds(true).setBounce(0);
         enemy.setData('noEdgeDetection', true);
-      } else if (e.type === 'piranha') {
+      } else if (e.type === 'woodpecker') {
         enemy.body.setAllowGravity(false);
         enemy.setImmovable(true);
         enemy.setData('noEdgeDetection', true);
@@ -769,23 +778,23 @@ export class GameScene extends Phaser.Scene {
           enemy.setY(hiddenY);
           enemy.setData('hiddenY', hiddenY);
           enemy.setData('peekY', peekY);
-          enemy.setData('piranhaState', { phase: 'hidden', elapsedMs: e.x % 1400 });
+          enemy.setData('woodpeckerState', { phase: 'hidden', elapsedMs: e.x % 1400 });
           enemy.body.checkCollision.none = true;
         } else {
           enemy.destroy();
         }
-      } else if (e.type === 'thwomp') {
+      } else if (e.type === 'falling_stump') {
         enemy.body.setAllowGravity(false);
         enemy.setImmovable(true);
         enemy.setData('noEdgeDetection', true);
         enemy.setData('origX', e.x);
         enemy.setData('origY', e.y);
-      } else if (e.type === 'lakitu') {
+      } else if (e.type === 'owl') {
         enemy.body.setAllowGravity(false);
         enemy.setCollideWorldBounds(true).setBounce(0);
         enemy.setData('noEdgeDetection', true);
         enemy.setData('lastEggTime', 0);
-      } else if (e.type === 'bullet_bill') {
+      } else if (e.type === 'dart_acorn') {
         enemy.body.setAllowGravity(false);
         enemy.setVelocityX(-Math.round(biomeSpeed * 4)).setCollideWorldBounds(true);
         enemy.setData('noEdgeDetection', true);
@@ -868,8 +877,7 @@ export class GameScene extends Phaser.Scene {
 
   private spawnCheckpoints(level: LevelData) {
     (level.checkpoints || []).forEach(cp => {
-      const sprite = this.checkpointGroup.create(cp.x, cp.y, 'flag');
-      sprite.setTint(0x55ff88);
+      const sprite = this.checkpointGroup.create(cp.x, cp.y, 'rest_lantern');
       sprite.setScale(0.6);
       sprite.setData('active', false);
     });
@@ -878,9 +886,8 @@ export class GameScene extends Phaser.Scene {
   private spawnKeysAndDoors(level: LevelData) {
     this.totalKeys = (level.keys || []).length;
     (level.keys || []).forEach(k => {
-      const key = this.keyGroup.create(k.x, k.y, 'star');
+      const key = this.keyGroup.create(k.x, k.y, 'grove_key');
       key.setScale(0.8);
-      key.setTint(0xffd700);
     });
 
     (level.doors || []).forEach(d => {
@@ -1065,7 +1072,11 @@ export class GameScene extends Phaser.Scene {
     
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this.physics.add.collider(this.player, this.questionBlocks, (p: any, b: any) => { if (p.body?.touching?.up && b.body?.touching?.down) this.hitQuestionBlock(b); });
-    this.physics.add.overlap(this.player, this.coins, (_p, c) => { c.destroy(); this.addCoin(); });
+    this.physics.add.overlap(this.player, this.coins, (_p, c) => {
+      const golden = !!(c as Phaser.GameObjects.Sprite).getData('golden');
+      c.destroy();
+      this.addCoin(golden);
+    });
     
     // Enemy collision - use collider for proper physics response
     this.physics.add.collider(this.player, this.enemies, (p: any, e: any) => {
@@ -1087,8 +1098,8 @@ export class GameScene extends Phaser.Scene {
         }
         if (contact === 'damage') { this.playerHit(); return; }
         if (contact === 'dewing') {
-          e.setData('type', 'koopa').setData('noEdgeDetection', false).setData('state', 'walking');
-          e.setTexture('koopa_walk1');
+          e.setData('type', 'snail').setData('noEdgeDetection', false).setData('state', 'walking');
+          e.setTexture('snail_walk1');
           e.body.setAllowGravity(true);
           e.setVelocity(-DEFAULT_ENEMY_SPEED, 0);
           this.playStompSound();
@@ -1119,11 +1130,11 @@ export class GameScene extends Phaser.Scene {
           }
           return;
         }
-        if (enemyType === 'koopa' || enemyType === 'buzzy_beetle') {
+        if (enemyType === 'snail' || enemyType === 'crystal_beetle') {
           const feet = e.body.bottom;
           e.setData('state', 'shell_idle');
           e.setData('shellDir', e.body.velocity.x > 0 ? 1 : -1);
-          e.setVelocity(0, 0).setBounce(0).setScale(1, 1).setTexture(enemyType === 'buzzy_beetle' ? 'buzzy_shell' : 'koopa_shell');
+          e.setVelocity(0, 0).setBounce(0).setScale(1, 1).setTexture(enemyType === 'crystal_beetle' ? 'crystal_shell' : 'snail_shell');
           e.body.setSize(28, 16, false).setOffset(2, 18);
           // Reset the body at the new shell origin. Updating it in-place during
           // a collision also applies the offset again in Arcade's postUpdate.
@@ -1219,7 +1230,7 @@ export class GameScene extends Phaser.Scene {
   private igniteBomb(enemy: Phaser.Physics.Arcade.Sprite): void {
     if (!enemy.active || enemy.getData('defeated') || enemy.getData('state') === 'fused') return;
     enemy.setData('state', 'fused').setData('fuseMs', BOMB_FUSE_MS).setData('noEdgeDetection', true);
-    enemy.setVelocityX(0).setTexture('bobomb_lit');
+    enemy.setVelocityX(0).setTexture('pinecone_lit');
     this.showScorePopup('!', enemy.x, enemy.y - 26);
   }
 
@@ -1288,7 +1299,7 @@ export class GameScene extends Phaser.Scene {
     if (content === 'coin') { this.addCoin(); }
     else if (content === 'oneup') {
       this.lives++;
-      this.showScorePopup('1-UP', block.x, block.y - 30);
+      this.showScorePopup('+1 Leben', block.x, block.y - 30);
       if (this.audioContext) {
         this.time.delayedCall(80, () => this.playNote(659.25, 'square', 0.06, 0.15, 0));
         this.time.delayedCall(200, () => this.playNote(987.77, 'square', 0.08, 0.25, 0));
@@ -1331,9 +1342,8 @@ export class GameScene extends Phaser.Scene {
   private updateStoredItemHUD() {
     if (this.storedItemIcon) this.storedItemIcon.destroy();
     if (this.storedItemType) {
-      const colors: Record<string, number> = { 'mushroom': 0xff4444, 'flower': 0x44ff44, 'star': 0xffff44 };
-      this.storedItemIcon = this.add.rectangle(200, 30, 12, 12, colors[this.storedItemType] || 0xffffff)
-        .setScrollFactor(0).setDepth(1000).setStrokeStyle(1, 0xffffff);
+      this.storedItemIcon = this.add.image(hudTextX('lives', isTouchDevice()) + 95, 51, this.storedItemType)
+        .setDisplaySize(20, 20).setScrollFactor(0).setDepth(1000);
     }
   }
 
@@ -1405,7 +1415,7 @@ export class GameScene extends Phaser.Scene {
           coinCount: this.coinCount,
           isPlayerBig: this.isPlayerBig,
           isPlayerFire: this.isPlayerFire,
-          respawn: this.respawnPoint,
+          goldCollected: this.goldCollected, respawn: this.respawnPoint,
         });
       },
     });
@@ -1428,14 +1438,15 @@ export class GameScene extends Phaser.Scene {
     const timeX = hudTextX('time', compact), livesX = hudTextX('lives', compact);
 
     this.scoreText = this.add.text(scoreX, hudY, 'PUNKTE', labelStyle).setScrollFactor(0).setDepth(1000);
-    this.coinText = this.add.text(coinX, hudY, 'MÜNZEN', labelStyle).setScrollFactor(0).setDepth(1000);
+    this.coinText = this.add.text(coinX, hudY, 'PILZE', labelStyle).setScrollFactor(0).setDepth(1000);
     this.worldText = this.add.text(worldX, hudY, 'WELT', labelStyle).setScrollFactor(0).setDepth(1000);
     this.timerText = this.add.text(timeX, hudY, 'ZEIT', labelStyle).setScrollFactor(0).setDepth(1000);
     this.livesText = this.add.text(livesX, hudY, 'LEBEN', labelStyle).setScrollFactor(0).setDepth(1000);
 
     // Value texts that get updated
     this.scoreValText = this.add.text(scoreX, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
-    this.coinValText = this.add.text(coinX, valY, 'x00', valueStyle).setScrollFactor(0).setDepth(1000);
+    this.basket = this.add.image(coinX + 95, 38, basketTexture(this.coinCount)).setScrollFactor(0).setDepth(1000);
+    this.coinValText = this.add.text(coinX, valY, 'x' + String(this.coinCount).padStart(2, '0'), valueStyle).setScrollFactor(0).setDepth(1000);
     this.worldValText = this.add.text(worldX, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
     this.timerValText = this.add.text(timeX, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
     this.livesValText = this.add.text(livesX, valY, '', valueStyle).setScrollFactor(0).setDepth(1000);
@@ -1452,7 +1463,7 @@ export class GameScene extends Phaser.Scene {
     
     if (!isTouchDevice()) {
       // ESC hint
-      const controls = this.add.text(GAME_WIDTH - 20, GAME_HEIGHT - 14, '← → Laufen · Shift Sprint · ↑/Z Sprung · ↑/↓ Ranken, Z Absprung · X Feuer · ESC Menü', {
+      const controls = this.add.text(GAME_WIDTH - 20, GAME_HEIGHT - 14, '← → Laufen · Shift Sprint · ↑/Z Sprung · ↑/↓ Ranken, Z Absprung · X Zauber · ESC Menü', {
         fontSize: '12px',
         fontFamily: 'Fredoka, Trebuchet MS, sans-serif',
         color: '#38565a',
@@ -1507,7 +1518,7 @@ export class GameScene extends Phaser.Scene {
       (this.goal.body as Phaser.Physics.Arcade.Body).enable = true;
       this.tweens.add({ targets: this.goal, alpha: 1, duration: 300 });
       this.tweens.add({ targets: this.goal, scaleX: 1.2, scaleY: 1.2, duration: 200, yoyo: true, ease: 'Sine.easeInOut' });
-      if (this.coinGateText) this.coinGateText.setText('Gate offen!');
+      if (this.coinGateText) this.coinGateText.setText('Haus offen!');
       this.goalRequirementText?.setText('Ziel frei!');
       this.goal.clearTint();
       if (this.audioContext) {
@@ -1581,18 +1592,32 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private addCoin() {
+  private addCoin(golden = false) {
     this.coinCount++;
     this.score += 100;
     this.playCoinSound();
     this.updateCoinGate();
-    if (this.coinCount - this.lastCoinMilestone >= 100) {
-      this.lastCoinMilestone += 100;
-      const text = this.add.text(GAME_WIDTH / 2, 200, '1-UP', {
-        fontSize: '36px', fontFamily: 'Fredoka, Trebuchet MS, sans-serif', color: '#4CAF50',
-        stroke: '#000', strokeThickness: 5
-      }).setOrigin(0.5).setScrollFactor(0).setDepth(1001);
-      this.tweens.add({ targets: text, y: 120, alpha: 0, duration: 1500, onComplete: () => text.destroy() });
+    this.basket.setTexture(basketTexture(this.coinCount)).setY(38);
+    this.tweens.killTweensOf(this.basket);
+    this.tweens.add({ targets: this.basket, y: 33, duration: 95, yoyo: true });
+    const hero = this.player;
+    const find = this.add.image(hero.x, hero.y - 30, `find_${golden ? 'golden' : this.currentBiome}0`)
+      .setDepth(hero.depth + 1);
+    this.tweens.add({
+      targets: find, scale: 0.26, duration: 360, ease: 'Quad.easeIn',
+      onUpdate: tween => {
+        const t = tween.progress;
+        const side = hero.flipX ? 1 : -1;
+        find.x = hero.x + side * ((this.isPlayerBig ? 10 : 8.5) * t + 16 * Math.sin(Math.PI * t));
+        find.y = hero.y - 30 + (this.isPlayerBig ? 39 : 42) * t * t;
+      },
+      onComplete: () => find.destroy(),
+    });
+    if (golden && !this.goldCollected) {
+      this.goldCollected = true;
+      this.lives++;
+      this.showScorePopup('Goldpilz · +1 Leben', hero.x, hero.y - 40);
+      this.playPowerUpSound();
     }
   }
 
@@ -1857,8 +1882,14 @@ export class GameScene extends Phaser.Scene {
     this.moveAccum += delta;
     const mt = this.moveAccum;
     this.bellGarden?.update(this.player.x, this.player.y, mt, delta);
-    const coinTexture = `coin_spin${Math.floor(mt / 130) % 4 + 1}`;
-    if (this.textures.exists(coinTexture)) this.coins.getChildren().forEach((coin: any) => coin.setTexture(coinTexture));
+    const frame = Math.floor(mt / 160) % 4;
+    if (frame !== this.findFrame) {
+      this.findFrame = frame;
+      this.coins.getChildren().forEach(child => {
+        const find = child as Phaser.GameObjects.Sprite;
+        find.setTexture(`find_${find.getData('golden') ? 'golden' : this.currentBiome}${frame}`);
+      });
+    }
     this.powerUps.getChildren().forEach((item: any) => {
       if (item.y > (this.currentLevelData?.height ?? GAME_HEIGHT) + 100) item.destroy();
     });
@@ -1946,41 +1977,41 @@ export class GameScene extends Phaser.Scene {
       });
     }
     
-    // Enemy AI behaviors (thwomp, boo, lakitu)
+    // Enemy AI behaviors (falling_stump, wisp, owl)
     const aiBiomeSpeed = BIOME_ENEMY_SPEED[this.currentBiome] ?? DEFAULT_ENEMY_SPEED;
     this.enemies.getChildren().forEach((enemy: any) => {
       if (!enemy.body || !enemy.body.enable || enemy.getData('defeated')) return;
       const eType = enemy.getData('type') || enemy.texture?.key;
       
       const eState = enemy.getData('state') || 'walking';
-      if (['goomba', 'koopa', 'spiny', 'robot', 'crab', 'parakoopa', 'buzzy_beetle', 'bobomb'].includes(eType) && eState === 'walking') {
+      if (['forest_imp', 'snail', 'hedgehog', 'robot', 'crab', 'winged_snail', 'crystal_beetle', 'pinecone'].includes(eType) && eState === 'walking') {
         const frame = Math.floor(mt / 140 + enemy.x / 200) % 2 + 1;
         const texture = `${eType}_walk${frame}`;
         if (this.textures.exists(texture)) enemy.setTexture(texture);
         if (enemy.body.velocity.x !== 0) enemy.setFlipX(enemy.body.velocity.x < 0);
       }
-      if (eType === 'parakoopa') {
+      if (eType === 'winged_snail') {
         enemy.setVelocity(0, 0);
-        enemy.setY(enemy.getData('flightBaseY') + parakoopaOffset(mt, enemy.getData('flightPhaseMs')));
+        enemy.setY(enemy.getData('flightBaseY') + wingedSnailOffset(mt, enemy.getData('flightPhaseMs')));
         enemy.body.updateFromGameObject();
-      } else if (eType === 'bobomb' && eState === 'fused') {
+      } else if (eType === 'pinecone' && eState === 'fused') {
         const fuse = advanceBombFuse(enemy.getData('fuseMs') ?? BOMB_FUSE_MS, delta);
         enemy.setData('fuseMs', fuse.remainingMs);
-        enemy.setTexture(fuse.lit ? 'bobomb_lit' : 'bobomb');
+        enemy.setTexture(fuse.lit ? 'pinecone_lit' : 'pinecone');
         enemy.setVelocityX(0);
         if (fuse.explode) this.explodeBomb(enemy);
-      } else if (eType === 'piranha') {
+      } else if (eType === 'woodpecker') {
         const near = Math.abs(this.player.x - enemy.x) < 64;
-        const step = stepPiranha(enemy.getData('piranhaState') || { phase: 'hidden', elapsedMs: 0 }, delta, near);
-        enemy.setData('piranhaState', step.state);
+        const step = stepWoodpecker(enemy.getData('woodpeckerState') || { phase: 'hidden', elapsedMs: 0 }, delta, near);
+        enemy.setData('woodpeckerState', step.state);
         const hiddenY = enemy.getData('hiddenY');
         const peekY = enemy.getData('peekY');
         enemy.setY(hiddenY + (peekY - hiddenY) * step.exposure);
         enemy.body.updateFromGameObject();
         enemy.body.checkCollision.none = step.exposure < 0.15;
-        const texture = step.state.phase === 'open' && Math.floor(mt / 180) % 2 ? 'piranha_open' : 'piranha_closed';
+        const texture = step.state.phase === 'open' && Math.floor(mt / 180) % 2 ? 'woodpecker_open' : 'woodpecker_closed';
         if (this.textures.exists(texture)) enemy.setTexture(texture);
-      } else if (eType === 'thwomp') {
+      } else if (eType === 'falling_stump') {
         const isFalling = enemy.getData('isFalling');
         if (!isFalling) {
           const distX = Math.abs(this.player.x - enemy.x);
@@ -2006,18 +2037,18 @@ export class GameScene extends Phaser.Scene {
             onComplete: () => { enemy.setData('isFalling', false); enemy.setData('isReturning', false); },
           });
         }
-      } else if (eType === 'boo') {
-        const playerLeftOfBoo = this.player.x < enemy.x;
-        const facingTowardBoo = playerLeftOfBoo !== this.player.flipX;
-        const booSpeed = enemy.getData('speed') || 140;
-        if (this.textures.exists(facingTowardBoo ? 'boo_shy' : 'boo')) enemy.setTexture(facingTowardBoo ? 'boo_shy' : 'boo');
+      } else if (eType === 'wisp') {
+        const playerLeftOfWisp = this.player.x < enemy.x;
+        const facingTowardWisp = playerLeftOfWisp !== this.player.flipX;
+        const wispSpeed = enemy.getData('speed') || 140;
+        if (this.textures.exists(facingTowardWisp ? 'wisp_shy' : 'wisp')) enemy.setTexture(facingTowardWisp ? 'wisp_shy' : 'wisp');
         enemy.setFlipX(this.player.x < enemy.x);
-        if (facingTowardBoo) {
+        if (facingTowardWisp) {
           enemy.setVelocityX(0);
           enemy.setVelocityY(0);
         } else {
           const dir = this.player.x > enemy.x ? 1 : -1;
-          enemy.setVelocityX(dir * booSpeed);
+          enemy.setVelocityX(dir * wispSpeed);
           const targetY = this.player.y - 80;
           enemy.setVelocityY(targetY > enemy.y ? 30 : -30);
         }
@@ -2033,7 +2064,7 @@ export class GameScene extends Phaser.Scene {
         const sDir = this.player.x > enemy.x ? 1 : -1;
         enemy.setVelocityX(sDir * (aiBiomeSpeed * 0.3));
         enemy.setVelocityY(Math.sin(mt * 0.004 + enemy.x) * 50);
-      } else if (eType === 'lakitu') {
+      } else if (eType === 'owl') {
         const distX = this.player.x - enemy.x;
         if (Math.abs(distX) > 120) {
           enemy.setVelocityX(distX > 0 ? aiBiomeSpeed * 0.5 : -aiBiomeSpeed * 0.5);
@@ -2046,8 +2077,8 @@ export class GameScene extends Phaser.Scene {
         const lastEgg = enemy.getData('lastEggTime') || 0;
         if (time - lastEgg > 3000) {
           enemy.setData('lastEggTime', time);
-          const egg = this.enemies.create(enemy.x, enemy.y + 20, 'spiny');
-          egg.setData('type', 'spiny');
+          const egg = this.enemies.create(enemy.x, enemy.y + 20, 'hedgehog');
+          egg.setData('type', 'hedgehog');
           egg.setData('noEdgeDetection', true);
           egg.setVelocity(0, 280);
           egg.setCollideWorldBounds(true).setBounce(0);
@@ -2080,14 +2111,14 @@ export class GameScene extends Phaser.Scene {
           (proj.body as Phaser.Physics.Arcade.Body).setSize(24, 24, true);
         }
       }
-      // Koopa shell timer: re-awaken after 4s
-      if ((eType === 'koopa' || eType === 'buzzy_beetle') && eState === 'shell_idle') {
+      // Snail shell timer: re-awaken after 4s
+      if ((eType === 'snail' || eType === 'crystal_beetle') && eState === 'shell_idle') {
         const timer = enemy.getData('shellTimer') || 0;
         if (timer > 0) {
           enemy.setData('shellTimer', timer - delta);
         } else {
           enemy.setData('state', 'walking');
-          enemy.setScale(1, 1).setTexture(eType === 'buzzy_beetle' ? 'buzzy_beetle_walk1' : 'koopa_walk1');
+          enemy.setScale(1, 1).setTexture(eType === 'crystal_beetle' ? 'crystal_beetle_walk1' : 'snail_walk1');
           enemy.body.setSize(28, 34, true);
           enemy.setData('noEdgeDetection', false);
           const shellDir = enemy.getData('shellDir') || -1;
@@ -2278,7 +2309,7 @@ export class GameScene extends Phaser.Scene {
       coinCount: this.coinCount,
       isPlayerBig: this.isPlayerBig,
       isPlayerFire: this.isPlayerFire,
-      respawn: this.respawnPoint,
+      goldCollected: this.goldCollected, respawn: this.respawnPoint,
     });
   }
 
@@ -2558,7 +2589,7 @@ export class GameScene extends Phaser.Scene {
   private playCoinSound() {
     if (!this.audioContext || !this.audioMaster) return;
     const now = this.audioContext.currentTime;
-    [988, 1319].forEach((freq, i) => {
+    [784, 1175, 1480].forEach((freq, i) => {
       const osc = this.audioContext!.createOscillator();
       const gain = this.audioContext!.createGain();
       osc.type = 'sine';

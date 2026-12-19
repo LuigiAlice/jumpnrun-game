@@ -44,8 +44,8 @@ function templeCourts(): LevelData {
     ],
     questionBlocks: [{ x: 330, y: 760, contents: 'mushroom' }, { x: 3250, y: 880, contents: 'flower' }],
     enemies: [
-      { x: 1080, y: 982, type: 'buzzy_beetle' }, { x: 1800, y: 502, type: 'koopa' },
-      { x: 3200, y: 982, type: 'goomba' }, { x: 4400, y: 602, type: 'spiny' },
+      { x: 1080, y: 982, type: 'crystal_beetle' }, { x: 1800, y: 502, type: 'snail' },
+      { x: 3200, y: 982, type: 'forest_imp' }, { x: 4400, y: 602, type: 'hedgehog' },
     ],
     decorations: [
       { x: 420, y: 950, type: 'moss' }, { x: 1250, y: 1060, type: 'statue' },
@@ -89,8 +89,8 @@ function sunkenExcavation(): LevelData {
     ],
     questionBlocks: [{ x: 370, y: 240, contents: 'mushroom' }, { x: 2310, y: 1140, contents: 'flower' }],
     enemies: [
-      { x: 900, y: 512, type: 'goomba' }, { x: 1650, y: 882, type: 'koopa' },
-      { x: 2800, y: 1242, type: 'buzzy_beetle' }, { x: 4140, y: 602, type: 'goomba' },
+      { x: 900, y: 512, type: 'forest_imp' }, { x: 1650, y: 882, type: 'snail' },
+      { x: 2800, y: 1242, type: 'crystal_beetle' }, { x: 4140, y: 602, type: 'forest_imp' },
     ],
     decorations: [
       { x: 530, y: 420, type: 'pillar' }, { x: 1250, y: 790, type: 'moss' },

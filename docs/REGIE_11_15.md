@@ -57,7 +57,7 @@ In 12-4 spiegelt ein flaches Becken den Eingang zur Grabkammer. Eine kurze Pause
 
 Die Fundstellen ergänzen die bestehenden Hauptwege. Sie ersetzen die folgenden Entwürfe der obigen Tabellen noch nicht vollständig.
 
-- In der Spukvilla rollen Teppich und Vorhänge auf, Spiegel zeigen Boo-Zustände, die Tänzerin bewegt sich zwischen den Stufen, und Stampfer geben Warnungen. Die neue Tanzfolge liegt an einer eigenen Fundstelle. Die Nische an der Teppichborte und das gezielte Locken beider Chorgruppen sind noch nicht als eigene Aufgaben abgebildet.
+- In der Spukvilla rollen Teppich und Vorhänge auf, Spiegel zeigen Waldgeist-Zustände, die Tänzerin bewegt sich zwischen den Stufen, und Stampfer geben Warnungen. Die neue Tanzfolge liegt an einer eigenen Fundstelle. Die Nische an der Teppichborte und das gezielte Locken beider Chorgruppen sind noch nicht als eigene Aufgaben abgebildet.
 - In den Ruinen werden die Fossilrippen und die gerollte Trommel begehbar. Der Wächterstempel öffnet sein Seitenfach. Die Sonnenflecken und Sandschalen liefern visuelle Hinweise. Die Spiegelung in 12-4 führt nach einer Pause zur Grabkammer.
 - Im Canyon reagieren Felsschuppe, Windzeichen, Adlerwarnungen und Stampferrisse auf ihre jeweiligen Zustände. Die neuen Fundaufgaben nutzen eigene Marken. Die Flugentscheidung und die Spur zur Höhle bleiben von der vorhandenen Geometrie abhängig.
 - In der Sternenwelt entstehen Flugspuren und Sternlinien durch Sprünge und Landungen. Antennen drehen sich, die UFOs werfen Licht, und der Novaring streift Risse. In 14-4 antwortet der äußere Ring der Antenne bei einem Streifkontakt im Fall.

@@ -113,13 +113,13 @@ export function polishNatureLevel(level: LevelData): LevelData {
     if (!insideSolid && !touchesBlock && !coins.some(c => Math.hypot(c.x - coin.x, c.y - coin.y) < 18)) coins.push(coin);
   }
   const recoveryPlatform = platforms.find(platform => platform.x === plan.recovery && platform.w >= 240);
-  const groundTypes = new Set<EnemyType>(['goomba','koopa','spiny','robot','crab']);
-  const naturalRobot: Partial<Record<LevelData['biome'], EnemyType>> = { desert: 'crab', water: 'crab', forest: 'goomba', village: 'koopa', 'beach-island': 'crab', 'ice-snow': 'koopa', 'sky-clouds': 'koopa' };
+  const groundTypes = new Set<EnemyType>(['forest_imp','snail','hedgehog','robot','crab']);
+  const naturalRobot: Partial<Record<LevelData['biome'], EnemyType>> = { desert: 'crab', water: 'crab', forest: 'forest_imp', village: 'snail', 'beach-island': 'crab', 'ice-snow': 'snail', 'sky-clouds': 'snail' };
   const enemies = level.enemies.map(enemy => {
     // Robots belong to the factory; natural worlds keep their own recognizable cast.
     const preserveHordePin = level.id === 11;
     const type = enemy.type === 'robot' && !preserveHordePin ? naturalRobot[level.biome] ?? enemy.type
-      : enemy.type === 'crab' && (level.biome === 'forest' || level.biome === 'village') ? 'goomba' : enemy.type;
+      : enemy.type === 'crab' && (level.biome === 'forest' || level.biome === 'village') ? 'forest_imp' : enemy.type;
     let x = enemy.x;
     if (recoveryPlatform && Math.abs(x - recoveryPlatform.x) < 130) {
       const landing = recoveryPlatform.x + Math.min(recoveryPlatform.w / 2 - 40, 220);

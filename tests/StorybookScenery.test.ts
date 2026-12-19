@@ -59,7 +59,7 @@ describe('Storybook biome scenery', () => {
     const { scene, assets } = capture();
     createStorybookDecorations(scene as any);
     const sizes: Record<string, number[]> = {
-      tree: [44,60], bush: [40,35], cloud: [60,40], flower: [24,32], mushroom: [24,28],
+      tree: [44,60], bush: [40,35], cloud: [60,40], wildflower: [24,32], toadstool: [24,28],
       house: [64,56], cactus: [32,50], rock: [32,40], palm: [32,52],
     };
     expect(assets.size).toBe(Object.keys(sizes).length);

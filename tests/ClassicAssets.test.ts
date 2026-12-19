@@ -36,17 +36,17 @@ describe('Classic expansion storybook assets', () => {
     const {assets,graphics}=capture();
     expect(assets.size).toBe(Object.keys(CLASSIC_TEXTURE_SIZES).length);
     for(const [key,size] of Object.entries(CLASSIC_TEXTURE_SIZES)) expect(assets.get(key)?.size,key).toEqual(size);
-    for(const type of ['parakoopa','buzzy_beetle','bobomb']) {
+    for(const type of ['winged_snail','crystal_beetle','pinecone']) {
       for(const suffix of ['_walk1','_walk2']) expect(assets.get(type+suffix)?.size).toEqual(assets.get(type)?.size);
       expect(assets.get(type+'_walk1')?.shapes).not.toEqual(assets.get(type+'_walk2')?.shapes);
     }
-    expect(assets.get('buzzy_shell')?.shapes.every(s=>s.bounds[1]>=18)).toBe(true);
+    expect(assets.get('crystal_shell')?.shapes.every(s=>s.bounds[1]>=18)).toBe(true);
     expect(graphics.destroy).toHaveBeenCalledOnce();
   });
   it('draws soft unclipped shapes and distinguishes dangerous and collected states', () => {
     const {assets}=capture(); assertBounded(assets);
-    for(const type of ['parakoopa','buzzy_beetle','bobomb','firebar_orb']) expect(assets.get(type)?.shapes.some(s=>s.kind==='ellipse')).toBe(true);
-    expect(assets.get('bobomb_lit')?.shapes).not.toEqual(assets.get('bobomb')?.shapes);
+    for(const type of ['winged_snail','crystal_beetle','pinecone','firebar_orb']) expect(assets.get(type)?.shapes.some(s=>s.kind==='ellipse')).toBe(true);
+    expect(assets.get('pinecone_lit')?.shapes).not.toEqual(assets.get('pinecone')?.shapes);
     expect(assets.get('red_coin_used')?.shapes).not.toEqual(assets.get('red_coin')?.shapes);
     const ring=assets.get('red_ring')?.shapes ?? [];
     expect(ring.filter(s=>s.kind==='ring')).toHaveLength(2);

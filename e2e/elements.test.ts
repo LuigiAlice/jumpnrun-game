@@ -161,7 +161,7 @@ test.describe('Pilot elements runtime verification', () => {
     // The locked flag still senses contact; only reachGoal decides whether to finish.
     expect(locked.goalBodyEnabled).toBe(true);
     expect(locked.gateText).toContain('/ 25');
-    expect(locked.worldText).toContain('25 Münzen');
+    expect(locked.worldText).toContain('25 Pilze');
 
     await inGame(page, `
       scene.player.body.reset(scene.goal.x - 45, scene.goal.y - 20);
@@ -186,7 +186,7 @@ test.describe('Pilot elements runtime verification', () => {
     expect(guard.dead).toBe(false);
     expect(guard.lives).toBe(locked.lives);
     expect(guard.gateText).toContain('Ziel gesperrt');
-    expect(guard.worldText).toMatch(/noch \d+ Münzen/);
+    expect(guard.worldText).toMatch(/noch \d+ Pilze/);
 
     await inGame(page, `
       // Leave the sensor before unlocking so the open-state assertions are observable.
@@ -202,7 +202,7 @@ test.describe('Pilot elements runtime verification', () => {
     const opened = await inGame(page, `
       return { gateText: scene.coinGateText.text, worldText: scene.goalRequirementText.text, coinGateOpen: scene.coinGateOpen };
     `);
-    expect(opened.gateText).toBe('Gate offen!');
+    expect(opened.gateText).toBe('Haus offen!');
     expect(opened.worldText).toBe('Ziel frei!');
     expect(opened.coinGateOpen).toBe(true);
 
@@ -224,11 +224,11 @@ test.describe('Pilot elements runtime verification', () => {
     expect(await inGame(page, 'return scene.lives;')).toBe(locked.lives);
   });
 
-  test('T6: stomp on goomba destroys enemy (+500, bounce -400, player alive)', async ({ page }) => {
+  test('T6: stomp on forest_imp destroys enemy (+500, bounce -400, player alive)', async ({ page }) => {
     await startLevel(page, 0);
     const setup = await inGame(page, `
       const getType = (e) => e.getData('type') || (e.texture ? e.texture.key : null);
-      const stompable = ['goomba', 'koopa', 'robot', 'crab', 'ghost', 'squid', 'ufo'];
+      const stompable = ['forest_imp', 'snail', 'robot', 'crab', 'ghost', 'squid', 'ufo'];
       const target = scene.enemies.getChildren().find(e => stompable.includes(getType(e)));
       if (!target) return { error: 'no stompable enemy in level' };
       target.setData('e2eTarget', true);

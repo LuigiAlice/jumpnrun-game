@@ -75,10 +75,10 @@ export function directMiddleRoutes(level: LevelData): LevelData {
     coins: level.coins.map(move),
     enemies: level.enemies.map(move).map(e => {
       // Keep the entire walker on its tread, clear of the higher adjacent wall.
-      if (level.id === 40 && e.x === 2850 && e.type === 'goomba') return { ...e, x: 2835 };
-      if (level.id === 42 && e.x === 2600 && e.type === 'koopa') return { ...e, x: 2610 };
+      if (level.id === 40 && e.x === 2850 && e.type === 'forest_imp') return { ...e, x: 2835 };
+      if (level.id === 42 && e.x === 2600 && e.type === 'snail') return { ...e, x: 2610 };
       // The hollow trunk has a reachable shell on the same permanent ground.
-      return level.id === 35 && e.x === 3900 ? { ...e, type: 'koopa' as const } : e;
+      return level.id === 35 && e.x === 3900 ? { ...e, type: 'snail' as const } : e;
     }),
     questionBlocks: level.questionBlocks.map(move), decorations: level.decorations.map(move),
     checkpoints: level.checkpoints?.map(move),

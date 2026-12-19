@@ -127,7 +127,7 @@ export class LateDirection1112 {
     const ghosts = this.enemies.getChildren() as Sprite[];
     for (const [i, mx, my] of [[0, 805, 695], [1, 2790, 388]]) {
       if (Math.abs(x - mx) > 400) continue;
-      const ghost = ghosts.find(e => e.active && e.getData('type') === 'boo' && Math.abs(e.x - mx) < 350);
+      const ghost = ghosts.find(e => e.active && e.getData('type') === 'wisp' && Math.abs(e.x - mx) < 350);
       if (!ghost) continue;
       const still = (ghost.body?.velocity.x ?? 0) === 0;
       if (still && !this.stonesSeen.has(i)) { this.stonesSeen.add(i); this.note(1); }
@@ -197,7 +197,7 @@ export class LateDirection1112 {
           .fillRoundedRect(px - 12, floor - 238, 24, 180 + fold * 8, 10);
       }
       for (const ghost of ghosts) {
-        if (!ghost.active || !['boo', 'ghost'].includes(ghost.getData('type')) || Math.abs(ghost.x - cx) > 700) continue;
+        if (!ghost.active || !['wisp', 'ghost'].includes(ghost.getData('type')) || Math.abs(ghost.x - cx) > 700) continue;
         const gx = ghost.x, gy = ghost.y;
         g.lineStyle(2, i ? 0xd09bcf : 0xa9a2d9, 0.45).strokeEllipse(gx, gy + 18, 35, 7);
       }
@@ -208,22 +208,22 @@ export class LateDirection1112 {
     const enemies = this.enemies.getChildren() as Sprite[];
     for (const [i, stone] of CRYPT_STONES.entries()) {
       if (Math.abs(x - stone.x) > 480) continue;
-      const thwomp = enemies.find(e => e.active && e.getData('type') === 'thwomp' &&
+      const falling_stump = enemies.find(e => e.active && e.getData('type') === 'falling_stump' &&
         Math.abs((e.getData('origX') ?? e.x) - stone.x) < 5);
-      if (!thwomp) continue;
-      const falling = Boolean(thwomp.getData('isFalling'));
+      if (!falling_stump) continue;
+      const falling = Boolean(falling_stump.getData('isFalling'));
       const close = Math.abs(x - stone.x) < 160;
       if (close || falling) {
         const g = this.art;
-        g.fillStyle(0xc9a98b, 0.18).fillTriangle(stone.x - 12, thwomp.y + 25, stone.x - 57, stone.floor, stone.x + 57, stone.floor);
+        g.fillStyle(0xc9a98b, 0.18).fillTriangle(stone.x - 12, falling_stump.y + 25, stone.x - 57, stone.floor, stone.x + 57, stone.floor);
         for (let n = 0; n < 9; n++) {
           const t = (this.elapsed / (falling ? 550 : 1100) + n / 9) % 1;
           const px = stone.x + (n % 3 - 1) * (8 + 30 * t);
-          const py = thwomp.y + 28 + (stone.floor - thwomp.y - 30) * t;
+          const py = falling_stump.y + 28 + (stone.floor - falling_stump.y - 30) * t;
           g.fillStyle(0xe5c4a0, (1 - t) * 0.72).fillCircle(px, py, 2 + n % 3);
         }
       }
-      const impact = falling && (thwomp.body?.blocked.down || thwomp.y > stone.floor - 60);
+      const impact = falling && (falling_stump.body?.blocked.down || falling_stump.y > stone.floor - 60);
       if (impact && !this.impactSeen.has(i)) { this.impactSeen.add(i); this.note(3); }
       if (!falling) this.impactSeen.delete(i);
     }

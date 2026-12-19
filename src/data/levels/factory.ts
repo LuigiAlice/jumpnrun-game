@@ -2,7 +2,7 @@
 // Archetypes:
 //   L49 "Gear Grinder"     - Maschinenhalle (Tutorial: Terrassen, erste Foerderbaender)
 //   L50 "Steel Girders"    - Stahltraeger (Girder-Hopping, Crumble-Stahlplatte, Chasm-Bruecke)
-//   L51 "Pipeworks"        - Rohrwerk (Pipes + Piranhas, zwei Kanonen, Vertikal-Aufzug)
+//   L51 "Pipeworks"        - Rohrwerk (Pipes + Woodpeckers, zwei Kanonen, Vertikal-Aufzug)
 //   L52 "Smokestack Climb" - Schornstein-Aufzug (drei vertikale Aufzuege, hohe Schornsteine)
 //   L53 "Robot Rampage"    - Roboterhorde (Kampf-Arenen, Foerderbaender in beide Richtungen)
 //   L54 "Conveyor Chaos"   - Foerderband-Finale (lange Baender, Kanonen, Schluessel+Tuer-Bonusraum)
@@ -83,11 +83,11 @@ export const FACTORY_LEVELS: LevelData[] = [
       ],
       enemies: [
         createEnemy(900, 572, 'robot'),
-        createEnemy(1600, 362, 'goomba'),
-        createEnemy(1900, 382, 'koopa'),
+        createEnemy(1600, 362, 'forest_imp'),
+        createEnemy(1900, 382, 'snail'),
         createEnemy(2400, 532, 'crab'),
-        createEnemy(4400, 552, 'spiny'),
-        createEnemy(5300, 552, 'goomba'),
+        createEnemy(4400, 552, 'hedgehog'),
+        createEnemy(5300, 552, 'forest_imp'),
         createEnemy(6000, 552, 'crab'),
       ],
       decorations: [
@@ -180,13 +180,13 @@ export const FACTORY_LEVELS: LevelData[] = [
       ],
       enemies: [
         createEnemy(800, 572, 'robot'),
-        createEnemy(1750, 432, 'goomba'),
-        createEnemy(2350, 432, 'spiny'),
+        createEnemy(1750, 432, 'forest_imp'),
+        createEnemy(2350, 432, 'hedgehog'),
         createEnemy(3200, 632, 'crab'),
-        createEnemy(4500, 592, 'koopa'),
+        createEnemy(4500, 592, 'snail'),
         createEnemy(4900, 452, 'robot'),
-        createEnemy(5450, 392, 'goomba'),
-        createEnemy(6650, 452, 'spiny'),
+        createEnemy(5450, 392, 'forest_imp'),
+        createEnemy(6650, 452, 'hedgehog'),
       ],
       decorations: [
         createDeco(250, 540, 'chain'),
@@ -208,7 +208,7 @@ export const FACTORY_LEVELS: LevelData[] = [
   })(),
 
   // ============================================================
-  // Level 51 (Rohrwerk): Rohr-Gassen mit Piranhas, zwei Kanonen
+  // Level 51 (Rohrwerk): Rohr-Gassen mit Woodpeckers, zwei Kanonen
   // (Schusslinien immer ueber Kopfhoehe der Pflicht-Landeplaetze),
   // ein Vertikal-Aufzug zur oberen Rohrebene und ein Ruecklauf-
   // Foerderband. 2 Springs, 2 Spikes.
@@ -288,18 +288,18 @@ export const FACTORY_LEVELS: LevelData[] = [
       ],
       enemies: [
         createEnemy(900, 572, 'robot'),
-        createEnemy(1950, 528, 'piranha'),
-        createEnemy(2400, 528, 'piranha'),
-        createEnemy(2600, 552, 'goomba'),
-        createEnemy(3400, 572, 'spiny'),
-        createEnemy(4650, 508, 'piranha'),
+        createEnemy(1950, 528, 'woodpecker'),
+        createEnemy(2400, 528, 'woodpecker'),
+        createEnemy(2600, 552, 'forest_imp'),
+        createEnemy(3400, 572, 'hedgehog'),
+        createEnemy(4650, 508, 'woodpecker'),
         createEnemy(4800, 532, 'crab'),
-        createEnemy(5650, 368, 'piranha'),
-        createEnemy(5900, 392, 'goomba'),
-        createEnemy(6050, 368, 'piranha'),
+        createEnemy(5650, 368, 'woodpecker'),
+        createEnemy(5900, 392, 'forest_imp'),
+        createEnemy(6050, 368, 'woodpecker'),
         createEnemy(7000, 592, 'robot'),
-        createEnemy(8300, 592, 'koopa'),
-        createEnemy(9500, 592, 'spiny'),
+        createEnemy(8300, 592, 'snail'),
+        createEnemy(9500, 592, 'hedgehog'),
       ],
       decorations: [
         createDeco(350, 540, 'pipe'),
@@ -392,13 +392,13 @@ export const FACTORY_LEVELS: LevelData[] = [
       enemies: [
         createEnemy(900, 752, 'robot'),
         createEnemy(1900, 532, 'crab'),
-        createEnemy(2700, 312, 'spiny'),
-        createEnemy(3500, 460, 'goomba'),
+        createEnemy(2700, 312, 'hedgehog'),
+        createEnemy(3500, 460, 'forest_imp'),
         createEnemy(4000, 732, 'robot'),
-        createEnemy(5200, 532, 'koopa'),
+        createEnemy(5200, 532, 'snail'),
         createEnemy(5700, 452, 'crab'),
-        createEnemy(6500, 232, 'spiny'),
-        createEnemy(7400, 272, 'goomba'),
+        createEnemy(6500, 232, 'hedgehog'),
+        createEnemy(7400, 272, 'forest_imp'),
       ],
       decorations: [
         createDeco(300, 700, 'smoke'),
@@ -480,21 +480,21 @@ export const FACTORY_LEVELS: LevelData[] = [
       ],
       enemies: [
         createEnemy(900, 632, 'robot'),
-        createEnemy(1050, 632, 'goomba'),
-        createEnemy(2300, 632, 'koopa'),
+        createEnemy(1050, 632, 'forest_imp'),
+        createEnemy(2300, 632, 'snail'),
         createEnemy(2900, 632, 'robot'),
         createEnemy(3200, 632, 'crab'),
         createEnemy(4600, 592, 'robot'),
-        createEnemy(5000, 460, 'spiny'),
+        createEnemy(5000, 460, 'hedgehog'),
         createEnemy(5500, 592, 'crab'),
-        createEnemy(6000, 632, 'koopa'),
-        createEnemy(6500, 632, 'goomba'),
+        createEnemy(6000, 632, 'snail'),
+        createEnemy(6500, 632, 'forest_imp'),
         createEnemy(7100, 572, 'robot'),
         createEnemy(7600, 572, 'crab'),
-        createEnemy(8300, 572, 'spiny'),
-        createEnemy(8700, 512, 'goomba'),
+        createEnemy(8300, 572, 'hedgehog'),
+        createEnemy(8700, 512, 'forest_imp'),
         createEnemy(9500, 472, 'robot'),
-        createEnemy(9900, 472, 'koopa'),
+        createEnemy(9900, 472, 'snail'),
       ],
       decorations: [
         createDeco(300, 600, 'gear'),
@@ -600,18 +600,18 @@ export const FACTORY_LEVELS: LevelData[] = [
       ],
       enemies: [
         createEnemy(900, 652, 'robot'),
-        createEnemy(2000, 652, 'goomba'),
+        createEnemy(2000, 652, 'forest_imp'),
         createEnemy(2600, 692, 'crab'),
-        createEnemy(3900, 652, 'spiny'),
-        createEnemy(5600, 672, 'koopa'),
+        createEnemy(3900, 652, 'hedgehog'),
+        createEnemy(5600, 672, 'snail'),
         createEnemy(7300, 352, 'robot'),
-        createEnemy(7900, 352, 'goomba'),
-        createEnemy(8700, 332, 'spiny'),
+        createEnemy(7900, 352, 'forest_imp'),
+        createEnemy(8700, 332, 'hedgehog'),
         createEnemy(9300, 372, 'crab'),
-        createEnemy(10300, 532, 'koopa'),
+        createEnemy(10300, 532, 'snail'),
         createEnemy(11200, 512, 'robot'),
-        createEnemy(12100, 592, 'goomba'),
-        createEnemy(12600, 532, 'spiny'),
+        createEnemy(12100, 592, 'forest_imp'),
+        createEnemy(12600, 532, 'hedgehog'),
       ],
       decorations: [
         createDeco(300, 620, 'conveyor'),

@@ -80,7 +80,7 @@ const report = {
   totalWidth: levels.reduce((sum, level) => sum + level.width, 0),
   featurePresence: Object.fromEntries(features.map(feature => [feature, countLevels(level => !!level[feature]?.length)])),
   movingPlatforms: countLevels(level => !!level.movingPlatforms?.length),
-  enemyPresence: Object.fromEntries(['goomba', 'koopa', 'robot'].map(type => [
+  enemyPresence: Object.fromEntries(['forest_imp', 'snail', 'robot'].map(type => [
     type, countLevels(level => level.enemies.some(enemy => enemy.type === type)),
   ])),
   coinGates: countLevels(level => !!level.coinGoal),

@@ -28,7 +28,7 @@ describe('Distinct vertical and orbital main routes', () => {
     for (let i = 1; i < ordered.length - 1; i++) expect(top(ordered[i - 1]) - top(ordered[i])).toBe(180);
     expect(level.checkpoints).toHaveLength(3);
     expect(ordered.filter(p => p.w >= 440)).toHaveLength(4);
-    expect(level.enemies.some(enemy => enemy.type === 'parakoopa')).toBe(true);
+    expect(level.enemies.some(enemy => enemy.type === 'winged_snail')).toBe(true);
   });
 
   it('uses five large orbit bodies with long air crossings and only one optional satellite', () => {

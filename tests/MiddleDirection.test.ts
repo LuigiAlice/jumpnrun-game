@@ -109,7 +109,7 @@ describe('Middle world direction', () => {
     expect(reward).toHaveBeenCalledOnce();
     expect(data.state).toBe('shell_idle');
     expect(shell.setVelocity).toHaveBeenCalledWith(0, 0);
-    expect(ALL_LEVELS[34].enemies.some(e => e.type === 'koopa' && e.x === 3900)).toBe(true);
+    expect(ALL_LEVELS[34].enemies.some(e => e.type === 'snail' && e.x === 3900)).toBe(true);
     expect(ALL_LEVELS[34].platforms.some(p => Math.abs(p.x - x) <= p.w / 2 &&
       p.y - p.h / 2 === top)).toBe(true);
   });

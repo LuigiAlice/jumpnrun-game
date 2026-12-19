@@ -428,7 +428,7 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
   // ==========================================================================
   // L17 "Abyssal Horde" — Tiefsee-Horde (width 14000, coinGoal 34)
   // Durchgehend tiefe Arenen (Tops 560-780) mit Graeben, Riffboden, Rohren +
-  // Piranhas, ~27 Gegnern; finale Treppe + Zickzack-Kletterer zum Gipfelziel.
+  // Woodpeckers, ~27 Gegnern; finale Treppe + Zickzack-Kletterer zum Gipfelziel.
   // ==========================================================================
   {
     id: 17, name: 'Abyssal Horde', width: 14000, height: 800, biome: 'water',
@@ -509,7 +509,7 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
       createEnemy(3300, 694, 'robot'),
       createEnemy(3750, 614, 'crab'),
       createEnemy(4100, 640, 'squid'),
-      createEnemy(4300, 604, 'piranha'),
+      createEnemy(4300, 604, 'woodpecker'),
       createEnemy(4400, 674, 'crab'),
       createEnemy(4900, 614, 'robot'),
       createEnemy(5300, 660, 'squid'),
@@ -519,7 +519,7 @@ const WATER_AUTHORED_LEVELS: LevelData[] = [
       createEnemy(6500, 694, 'crab'),
       createEnemy(6900, 614, 'robot'),
       createEnemy(7300, 640, 'squid'),
-      createEnemy(7400, 604, 'piranha'),
+      createEnemy(7400, 604, 'woodpecker'),
       createEnemy(7500, 674, 'crab'),
       createEnemy(7900, 594, 'robot'),
       createEnemy(8300, 554, 'crab'),

@@ -40,7 +40,7 @@ describe('readable status panels', () => {
       'fillTriangle', 'strokeEllipse', 'lineBetween', 'strokeCircle']) g[method] = vi.fn(() => g);
     drawHudCards(g as any);
     expect(g.strokeRoundedRect).toHaveBeenCalledTimes(5);
-    expect(g.strokeEllipse).toHaveBeenCalledOnce();
+    expect(g.strokeEllipse).not.toHaveBeenCalled();
     expect(g.strokeCircle).toHaveBeenCalledOnce();
     expect(g.fillTriangle).toHaveBeenCalledTimes(3);
   });

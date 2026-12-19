@@ -1,5 +1,9 @@
 # Level Design Plan: Vielfalt statt Gleichförmigkeit
 
+## Pilzsuche in allen 15 Welten
+
+Die 90 Level behalten ihre Wege und Sammelpositionen. Pro Level mit Pilzen wird der Fund nahe 65 % der Levelbreite zum Goldpilz. Er bleibt optional als Bonus und zählt einfach zum Sammelziel. Die Sorten wechseln von Honighütchen auf der Blumenwiese bis zu Kronenpilzen in der Königsburg. Die vormals als Fahnen und Röhren beschriebenen Ziele und Übergänge sind jetzt Häuser und hohle Baumstämme.
+
 ## ✅ Phase 1: DRY - Helfer zentralisieren (ABGESCHLOSSEN)
 
 `helpers.ts` erweitert um:
@@ -17,7 +21,7 @@ Alle Biome-Dateien nutzen diese Helfer.
 |-------|-----|----------|
 | **1** | Tutorial | Linear: Ground → Ziel. Wenig Gegner, viel Platz zum Üben |
 | **2** | Gap-Strecke | 4-5 große Lücken-Sektionen + 2-3 moving platforms dazwischen |
-| **3** | Röhren-Labyrinth | 5-8 Pipe-Sektionen, viele Piranhas, vertikale Pipe-Ausgänge |
+| **3** | Röhren-Labyrinth | 5-8 Pipe-Sektionen, viele Spechte, vertikale Pipe-Ausgänge |
 | **4** | Vertikal-Kletterer | 3-4 verticalClimb Sektionen, Plattformen in vielen Höhen |
 | **5** | Gegner-Horde | 15-20 Gegner, einfachere Plattformen, Kampf-Fokus |
 | **6** | Biome-Finale | Einzigartige Challenge pro Biome (s. Phase 3) |
@@ -73,7 +77,7 @@ Alle Biome-Dateien nutzen diese Helfer.
 |-----|-------------|--------|
 | **Flaggen-Ziel** | Standard: Flagge am Ende des Levels (aktuell) | ✅ |
 | **Boss-Ziel** | Boss besiegen → Flagge erscheint | ✅ (L90) |
-| **Münzen-Tor** | X Münzen gesammelt → Tor öffnet sich (`coinGoal` in LevelData) | ✅ (25 Level) |
+| **Pilze-Tor** | X Pilze gesammelt → Tor öffnet sich (`coinGoal` in LevelData) | ✅ (25 Level) |
 | **Zeit-Tor** | Ziel entsperrt erst nach X Sekunden (`timeGate`) | ✅ (L47 beach, L53 factory) |
 | **Multi-Goal** | Mehrere Ziele mit unterschiedlichen Punktwerten (`goals`) | ✅ (L12 desert, L48 beach, L53 factory) |
 
@@ -87,8 +91,8 @@ Implementiert (Engine: GameScene/helpers/config, Tests: NewElements + PilotEleme
 |---------|-------|----------|
 | **Sprungfeder** | `springs: {x,y}[]`, y = Plattform-Oberkante | Launch `SPRING_VELOCITY -1350` (~455px), Bonus-Element (Solver-agnostisch) |
 | **Stachel-Falle** | `spikes: {x,y}[]`, y = Oberkante − 8 | Overlap → Tod; Design-Regeln: ≥96px zu QBs/Goal, ≥150px zu playerStart, max 24px breit |
-| **Zerstörbare Bricks** | 'brick'-Plattform | Big Mario zerbricht von unten (+50); load-bearing Bricks wobble statt brechen (`isBrickLoadBearing`) |
-| **Münz-Tor** | `coinGoal: number` | Goal gesperrt bis X Coins, HUD-Hint |
+| **Zerstörbare Bricks** | 'brick'-Plattform | große Milli zerbricht von unten (+50); load-bearing Bricks wobble statt brechen (`isBrickLoadBearing`) |
+| **Pilz-Tor** | `coinGoal: number` | Goal gesperrt bis X Coins, HUD-Hint |
 
 **Rollout ABGESCHLOSSEN**: Alle 15 Biome (90 Level) mit Element-Mix (≥3 Plattform-Typen, variierte Moving-Plats, Coin-Muster, Gegner-Mix, 0-4 Spikes, 1-2 Springs, 1-2 coinGoal-Level pro Biome). L90-Bossarena elementefrei. Runtime-E2E: `e2e/elements.test.ts` (Springs, Spikes, Bricks, Coin-Gate + Stomp-Regression). Globaler Invariant-Test: `tests/ElementMix.test.ts`.
 
@@ -104,9 +108,9 @@ Implementiert (Engine: GameScene/helpers/config, Tests: NewElements + PilotEleme
 
 ## 🔜 Phase 8 (geplant): Power-Up-Balance
 
-- Fire-Mario in späteren Biomen häufiger
+- Zauberstab in späteren Biomen häufiger
 - Stern-Spawn-Rate anpassen
-- Big-Mario-Pflichtpassagen (enge Röhren)
+- Große-Milli-Pflichtpassagen (enge Röhren)
 
 ---
 
@@ -200,7 +204,7 @@ Abwärts ist bis 1000px Fallhöhe immer möglich. Bei `body.y > 500` schwimmt de
 - grasslands L3: zerbrechbarer Brick exakt (1950,420)
 - grasslands L5: `coinGoal: 25`
 - desert L10: `coinGoal: 30`
-- desert L11: 15–20 Gegner inkl. crab, robot, spiny
+- desert L11: 15–20 Gegner inkl. crab, robot, hedgehog
 - village L37: load-bearing `brick` exakt (2400,650)
 - Pilot L1–L12: ≥5/6 Level je Biom mit Spring; vertikale UND circulare Moving-Plats; Spikes-Regeln
 
@@ -233,7 +237,7 @@ Abwärts ist bis 1000px Fallhöhe immer möglich. Bei `body.y > 500` schwimmt de
 
 ## Klassischer Einstieg (aktuell)
 
-L1 erhält unter der bisherigen Hügelroute einen sicheren Bodenlauf, zwei Brick–Frageblock–Brick-Gruppen und eine massive vierstufige Treppe mit Münzbogen vor der Flagge. Die Hügel bleiben als höhere Belohnungsroute erhalten. Geheim-Plattform, Warp-Röhren, genau eine Feder und null Stacheln bleiben erhalten. Sprint ist optional; alle Level bleiben ohne Sprint lösbar.
+L1 erhält unter der bisherigen Hügelroute einen sicheren Bodenlauf, zwei Brick–Frageblock–Brick-Gruppen und eine massive vierstufige Treppe mit Pilzbogen vor der Flagge. Die Hügel bleiben als höhere Belohnungsroute erhalten. Geheim-Plattform, Warp-Röhren, genau eine Feder und null Stacheln bleiben erhalten. Sprint ist optional; alle Level bleiben ohne Sprint lösbar.
 
 ## Phase 10 — Landschaft und Spielrhythmus (umgesetzt)
 
@@ -246,15 +250,15 @@ Alle 90 Level wurden überarbeitet und erneut mit strenger Ballistik geprüft. B
 | Herausforderung (L49–89) | Individuelle Ruheinseln und entzerrte Gegnerwellen, 27 kleine Entdeckungen, massive Fundamente, Kammern L61/L67/L85, Rettungswege L50/L55. |
 | Finale (L90) | Kompakte 7600-px-Arena, ein Boss, Bodenweg mit wieder erhältlichen Feuerblumen und gesperrter Flagge bis zum Sieg. |
 
-Die sechs zu hoch angelegten Bonusplattformen in L73/L74/L75/L76/L86/L89 liegen jetzt 160 px über ihrer Bodenroute und sind ohne Feder erreichbar; Münzen wurden angepasst. Optionale Checkpoints sind auch in kurzen Leveln zulässig, ab width >= 16000 bleiben sie Pflicht. Lösbarkeit umfasst Ziel und Bonusplattformen; der Auto-Fixer darf nichts ergänzen.
+Die sechs zu hoch angelegten Bonusplattformen in L73/L74/L75/L76/L86/L89 liegen jetzt 160 px über ihrer Bodenroute und sind ohne Feder erreichbar; Pilze wurden angepasst. Optionale Checkpoints sind auch in kurzen Leveln zulässig, ab width >= 16000 bleiben sie Pflicht. Lösbarkeit umfasst Ziel und Bonusplattformen; der Auto-Fixer darf nichts ergänzen.
 
 ## Phase 11 — zusätzliche Figuren und optionale Entdeckungen
 
-24 kuratierte Level erhalten über `classicExpansion.ts` 21 ersetzte Gegnerspawns (Flügel-Koopa, Panzerkäfer, Bombe), vier Lianen, vier langsame Feuerarme und sechs Rotmünzen-Challenges. L1/L2/L11/L90 bleiben unverändert. Bestehende Gegner werden gezielt ersetzt statt die Gegnerdichte pauschal zu erhöhen.
+24 kuratierte Level erhalten über `classicExpansion.ts` 21 ersetzte Gegnerspawns (Flügelschnecke, Panzerkäfer, Bombe), vier Lianen, vier langsame Feuerarme und sechs Rotmünzen-Challenges. L1/L2/L11/L90 bleiben unverändert. Bestehende Gegner werden gezielt ersetzt statt die Gegnerdichte pauschal zu erhöhen.
 
 - Lianen: L4, L31, L34, L37; freie Kletterkorridore neben vorhandenen Bonuskanten, keine neue Pflichtplattform.
 - Feuerarme: L49, L55, L67, L85; überschaubare Drehgeschwindigkeit und freier Bodenweg unter dem gesamten Kreis, Abstand zu Start, Checkpoint und Ziel.
-- Rote Ringe: L10, L16, L19, L25, L43, L61; zusammenhängende sichere Plattformen, 6–8 Münzen, Reaktionsreserve im Zeitlimit, wiederholbar nach Ablauf, einmalige Erfolgsbelohnung.
+- Rote Ringe: L10, L16, L19, L25, L43, L61; zusammenhängende sichere Plattformen, 6–8 Pilze, Reaktionsreserve im Zeitlimit, wiederholbar nach Ablauf, einmalige Erfolgsbelohnung.
 - Alle 90 Ziele und Bonusplattformen bleiben mit tatsächlicher Ballistik ohne neue Elemente und ohne Auto-Fixer erreichbar.
 
 ## Phase 12 — Bilderbuchoptik
@@ -274,9 +278,9 @@ Die Rewrites liegen in `src/data/levels/variety/{nature,challenge,vertical}.ts` 
 
 Die zwölf Level erlauben Rückwärtskamera (`cameraMode: 'bidirectional'`), damit Hin-/Rückwege sichtbar bleiben. Direkte Steuerung, alle harten Pins, finale Mechaniken und die 90-Level-Struktur bleiben erhalten. Neue Sonderaktionen sind weiter optional. Unit-/Biome-Tests und abgetastete Sprungkurven prüfen die Lösbarkeit; neue Runtime-Tests sind vorbereitet, echte Browser-Playtests wegen lokaler Server-Sperre noch offen.
 
-## Zielkontakt in Münztor-Leveln
+## Zielkontakt in Pilztor-Leveln
 
-L1-5 behält `coinGoal: 25`. Die Fahne erkennt auch bei fehlenden Münzen Kontakt und erklärt die Sperre im HUD und direkt am Ziel. In Münztor-Leveln folgt die Kamera nach links, damit Münzen nachgeholt werden können. Nach erfüllten Bedingungen löst erneuter oder andauernder Kontakt den normalen sicheren Abschluss aus. Kein Geometrieumbau für diesen Fix.
+L1-5 behält `coinGoal: 25`. Die Fahne erkennt auch bei fehlenden Pilze Kontakt und erklärt die Sperre im HUD und direkt am Ziel. In Pilztor-Leveln folgt die Kamera nach links, damit Pilze nachgeholt werden können. Nach erfüllten Bedingungen löst erneuter oder andauernder Kontakt den normalen sicheren Abschluss aus. Kein Geometrieumbau für diesen Fix.
 
 ## Phase 14 — sechs weitere Hauptwege (umgesetzt)
 
@@ -336,7 +340,7 @@ Nach den bestehenden Hauptweg-Rewrites formen 24 individuelle Profile Bodenstüc
 
 `MiddleMovingLandmarks` macht die Kokosnuss in 8-3, die Kabinen in 9-4 und die Flöße in 10-2 begehbar. Feste Wege bleiben erreichbar. `RisingBuoys` bindet die Bojen in 8-6 an die steigende Wasseroberfläche.
 
-`PearlDiveRoute` führt in 8-1 zu einem sammelbaren Münzring mit Rückweg. `ParcelRoute` begleitet die Fahrt des Pakets in 9-1 über beide Bänder und die obere Schiene.
+`PearlDiveRoute` führt in 8-1 zu einem sammelbaren Pilzring mit Rückweg. `ParcelRoute` begleitet die Fahrt des Pakets in 9-1 über beide Bänder und die obere Schiene.
 
 ### Ausbau der Welten 11–15
 

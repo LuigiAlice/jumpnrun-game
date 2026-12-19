@@ -1,10 +1,16 @@
 # Jump & Run Game - Game Design Document
 
+## Milli und das Zauberkörbchen
+
+Milli sammelt in jeder Welt eine andere Pilzsorte, die in der Weltwahl vorgestellt wird. Jeder Fund bringt 100 Punkte und fliegt in ihr Körbchen. Das HUD zeigt fünf Füllstufen und beginnt nach 25 Funden mit dem nächsten Korb. Ein Goldpilz gibt zusätzlich ein Leben. Nach Tod oder Neustart liegt dort ein normaler Pilz, damit das Sammelziel erreichbar bleibt.
+
+Schatztruhen enthalten unter anderem Erdbeeren zum Wachsen, Zauberstäbe für Sternenstaub und goldene Schmetterlinge für kurzzeitigen Schutz. Milli springt auf Blumen, reist durch hohle Stämme, aktiviert Laternen und erreicht das Zielhaus. Zu den Waldwesen gehören Wichtel, Flügelschnecken, Spechte, Eulen und der Dachs in der Burg.
+
 > Anforderungen mit Test-Traceability (R-001 ff.): [REQUIREMENTS.md](REQUIREMENTS.md)
 
 ## Projektübersicht
-- **Name**: Jump & Run Abenteuer
-- **Typ**: 2D Browser-Platformer (wie Super Mario)
+- **Name**: Milli und das Zauberkörbchen
+- **Typ**: 2D Browser-Platformer
 - **Core-Feature**: 90 deterministische, garantiert lösbare Level
 - **Zielgruppe**: Casual Gamer
 
@@ -62,7 +68,7 @@ PLAYER_MOVE_SPEED:   300
 | ↑ / Z | Springen / Schwimmen (Wasser); halten = voller Sprung, kurz drücken = flacher Sprung |
 | Shift | Sprinten (400 px/s statt 300 px/s) |
 | ↑ / ↓ an Lianen | Klettern / absteigen; Z springt ab, ←/→ verlässt die Ranke |
-| X / Space | Schießen (Fire Mario) |
+| X / Space | Schießen (Milli mit Zauberstab) |
 | R | Level neustarten |
 | N | Nächstes Level |
 | ESC | Zurück zum Titelmenü |
@@ -79,9 +85,9 @@ Im Hochformat pausiert das Spiel und zeigt einen Drehhinweis. Die Pausentaste ö
 
 | Zustand | Größe (body) | Texture | Verhalten |
 |---------|-------------|---------|-----------|
-| Small Mario | 22x32 | player_idle | Normal |
-| Big Mario | 24x48 | player_big | Kann Gegner stompen, QB-Inhalt triggern |
-| Fire Mario | 24x48 | player_fire | Kann Feuerbälle schießen (alle 250ms) |
+| kleine Milli | 22x32 | player_idle | Normal |
+| große Milli | 24x48 | player_big | Kann Gegner stompen, QB-Inhalt triggern |
+| Milli mit Zauberstab | 24x48 | player_fire | Kann Sternenstaub verschießen (alle 250ms) |
 
 ## Sprungfedern (`springs`)
 
@@ -104,15 +110,15 @@ Im Hochformat pausiert das Spiel und zeigt einen Drehhinweis. Die Pausentaste ö
 
 ## Zerstörbare Bricks
 
-- Big Mario zerbricht 'brick'-Plattformen beim Sprung von unten (`canBreakBrick()`) → +50 Punkte, Debris-Partikel
-- Small Mario: nur Bonk (Wobble)
+- große Milli zerbricht 'brick'-Plattformen beim Sprung von unten (`canBreakBrick()`) → +50 Punkte, Debris-Partikel
+- kleine Milli: nur Bonk (Wobble)
 - **Load-Bearing-Schutz**: Bricks, deren Fehlen das Level unlösbar machen würde, zerbrechen nicht (`isBrickLoadBearing()`, on-demand BFS ~50-100ms pro Bonk) — Wobble-Tween stattdessen
 
-## Münz-Tor (`coinGoal`)
+## Pilz-Tor (`coinGoal`)
 
 - Optional in LevelData: Goal-Flag bleibt optisch gesperrt (alpha 0.4) bis `coins >= coinGoal`; ihr Overlap-Körper bleibt aktiv, `reachGoal()` verhindert den Abschluss bis zur Freigabe
-- HUD und Schild direkt an der Fahne zeigen „Ziel gesperrt: noch N Münzen (X / Y)“. Kontakt zeigt denselben Hinweis als Popup, höchstens alle 1500 ms Game-Time. Freigabe: „Gate offen!“ / „Ziel frei!“ + Glow-Tween + Arpeggio.
-- Münztor-Level erlauben Rückwärtskamera, damit fehlende Münzen nachgeholt werden können; L1-5 verlangt weiterhin 25 Münzen.
+- HUD und Schild direkt am Zielhaus zeigen „Ziel gesperrt: noch N Pilze (X / Y)“. Kontakt zeigt denselben Hinweis als Popup, höchstens alle 1500 ms Game-Time. Freigabe: „Haus offen!“ / „Ziel frei!“ + Glow-Tween + Arpeggio.
+- Pilztor-Level erlauben Rückwärtskamera, damit fehlende Pilze nachgeholt werden können; L1-5 verlangt weiterhin 25 Pilze.
 - Regeln: `coinGoal ≤ Coins im Level` (~60-70% der Coins empfohlen)
 
 ## Level-Elemente Phase 9 (datengetrieben)
@@ -132,7 +138,7 @@ Alle Elemente sind optional in `LevelData`, solver-agnostisch und dürfen nie Pf
 | **Zeit-Tor** | `timeGate: number` | Goal bleibt gesperrt, bis X Sekunden vergangen sind; HUD-Countdown "Zeit-Tor: Xs" |
 | **Multi-Goal** | `goals: Goal[]` | Zusätzliche goldene Flaggen mit eigenen Punkten; Berühren beendet das Level mit Bonus |
 | **1-UP-Block** | `QuestionBlockContent 'oneup'` | QB gibt +1 Leben (1-UP-Popup + Arpeggio) |
-| **Geheim-Bricks** | `hidden`, `brick_secret`, `brick_multi` | `hidden` wird beim Bonk sichtbar (+Münze), `brick_secret` gibt Münze, `brick_multi` mehrfach (300ms Cooldown) |
+| **Geheim-Bricks** | `hidden`, `brick_secret`, `brick_multi` | `hidden` wird beim Bonk sichtbar (+Pilz), `brick_secret` gibt Pilz, `brick_multi` mehrfach (300ms Cooldown) |
 
 - Steigende Lava/Flut (L60/L18/L48) ist datengetrieben (`rising: { kind: 'lava' | 'water', speed? }`), folgt dem Spieler mit Chase-Abstand 560px und kann ihn nicht einkesseln; Flut (`kind: 'water'`) ist reitbar/nicht tödlich — nur Lava (`kind: 'lava'`) tötet bei Berührung
 - Crumble via `Platform.crumble`, Windböen via `windZones`, fallende Hindernisse via `fallingHazards`-LevelData-Feld — keine Level-ID-Hardcodes
@@ -142,8 +148,8 @@ Alle Elemente sind optional in `LevelData`, solver-agnostisch und dürfen nie Pf
 | Item | Wirkung | Punkte |
 |------|--------|--------|
 | coin | +200 Coins | 100 |
-| mushroom | Big Mario (y -= 16 beim Aktivieren) | - |
-| flower | Fire Mario | - |
+| mushroom | große Milli (y -= 16 beim Aktivieren) | - |
+| flower | Milli mit Zauberstab | - |
 | star | Unverwundbarkeit (5s) | - |
 
 ## Spieler-Leben & Tod
@@ -156,7 +162,7 @@ Alle Elemente sind optional in `LevelData`, solver-agnostisch und dürfen nie Pf
 
 ## Fragezeichen-Blöcke (Question Blocks)
 
-- **Mindestabstand**: 56px zwischen QB-Oberseite und darüberliegender Plattform (Big Mario = 48px + 8px Buffer)
+- **Mindestabstand**: 56px zwischen QB-Oberseite und darüberliegender Plattform (große Milli = 48px + 8px Buffer)
 - **Triggern**: Spieler muss von UNTEN springen (player.body.touching.up && block.body.touching.down)
 - **Inhaltstypen**: `coin`, `mushroom`, `flower`, `star`
 - **Nach Benutzung**: Wechselt zu `question_used` Texture
@@ -170,14 +176,14 @@ Alle Elemente sind optional in `LevelData`, solver-agnostisch und dürfen nie Pf
 
 ## Gegner-Typen
 
-Spiny ist wegen seiner Stacheln nicht stompbar. Koopa: Stomp → eigener Panzer; laufenden Panzer von oben stoppen, seitlich kicken. Treffer-Schutz verhindert Schaden, nur ein Stern besiegt Gegner durch Berührung.
+Igel ist wegen seiner Stacheln nicht stompbar. Schnecke: Stomp → eigener Panzer; laufenden Panzer von oben stoppen, seitlich kicken. Treffer-Schutz verhindert Schaden, nur ein Stern besiegt Gegner durch Berührung.
 
 ### Stompbare Gegner (Spieler springt von oben drauf → +500 Punkte)
 
 | Typ | Verhalten |
 |-----|-----------|
-| goomba | Läuft hin und her (edge-detection) |
-| koopa | Läuft hin und her |
+| forest_imp | Läuft hin und her (edge-detection) |
+| snail | Läuft hin und her |
 | robot | Läuft hin und her |
 | crab | Läuft seitlich |
 | ghost | Schwebt, folgt Spieler langsam (+ Sinus-Bob) |
@@ -188,15 +194,15 @@ Spiny ist wegen seiner Stacheln nicht stompbar. Koopa: Stomp → eigener Panzer;
 
 | Typ | Verhalten |
 |-----|-----------|
-| piranha | Kommt aus Röhren (Pipes), auf/ab Tween |
-| thwomp | Startet unbeweglich, fällt wenn Spieler drunter, tweened zurück |
-| boo | Schwebt, erstarrt wenn Spieler hinschaut, folgt wenn wegschaut |
-| lakitu | Schwebt über Spieler, folgt X-Achse, wirft Spiny-Eier alle 3s |
-| bullet_bill | Fliegt von rechts (konstante Geschw.) |
+| woodpecker | Kommt aus Röhren (Pipes), auf/ab Tween |
+| falling_stump | Startet unbeweglich, fällt wenn Spieler drunter, tweened zurück |
+| wisp | Schwebt, erstarrt wenn Spieler hinschaut, folgt wenn wegschaut |
+| owl | Schwebt über Spieler, folgt X-Achse, wirft Igelkugeln alle 3s |
+| dart_acorn | Fliegt von rechts (konstante Geschw.) |
 | fireball | Feuergeschoss (auch von Spieler) |
 | boss | 3 HP, schiesst zielsuchende Feuerbälle alle 2s, nur Fireballs schaden |
 
-### Piranha-Pflanzen Mechanik
+### Specht Mechanik
 
 | Phase | Dauer |
 |-------|-------|
@@ -249,7 +255,7 @@ Bewegliche Plattformen können mit `oneWay: true` ebenfalls nur von oben tragen.
 - Enemies kollidieren von allen Seiten
 
 ### Spezielle Plattformen
-`pipe` (64x64) - Röhren für Piranhas
+`pipe` (64x64) - Röhren für Spechte
 `pipe_top` (80x24) - Röhren-Lippe, muss über pipe sein
 
 ## Bewegliche Plattformen
@@ -346,7 +352,7 @@ Bewegliche Plattformen können mit `oneWay: true` ebenfalls nur von oben tragen.
 
 | Aktion | Punkte |
 |--------|--------|
-| Münze sammeln | 100 |
+| Pilz sammeln | 100 |
 | Gegner stompen | 500 |
 | Boss-Treffer (Fireball) | 200 |
 | QB-Inhalt erhalten | 200 |
@@ -357,7 +363,7 @@ Bewegliche Plattformen können mit `oneWay: true` ebenfalls nur von oben tragen.
 
 Die Suite „Weltenreise“ umfasst 15 neu komponierte Themen. Die gezupfte Begleitung wechselt je nach Welt zwischen fünf Figuren. Der Mittelteil beginnt mit zurückgenommenem Schlagzeug. In der Reprise kehrt die Zupffigur in umgekehrter Reihenfolge zurück. Die Streicher führen ihre Stimmen in enger Lage. Kurze Reflexionen verteilen den Soloklang im Stereobild. Eis, Weltraum, Strand, Wald und Fabrik erhalten eigene Anschläge mit zusätzlichen Obertönen.
 
-Die Themen laufen je nach Welt mit 84 bis 196 BPM. Jedes Biom hat drei eigene Takte für Bass und Schlagzeug, die sich als Ruf, Antwort und Kontrast abwechseln. In Takt 11–12 erklingt eine neue melodische Antwort. Die Zielfanfare kürzt bei langsamen Tempi den Schlussakkord auf die verbleibende Zeit vor dem Szenenwechsel. In geeigneten Melodiepausen antwortet ein Holzbläser mit zwei kurzen Akkordtönen. An der Fahne endet jede Welt mit einer eigenen Durkadenz auf ihrem Grundton und in ihrem Tempo.
+Die Themen laufen je nach Welt mit 84 bis 196 BPM. Jedes Biom hat drei eigene Takte für Bass und Schlagzeug, die sich als Ruf, Antwort und Kontrast abwechseln. In Takt 11–12 erklingt eine neue melodische Antwort. Die Zielfanfare kürzt bei langsamen Tempi den Schlussakkord auf die verbleibende Zeit vor dem Szenenwechsel. In geeigneten Melodiepausen antwortet ein Holzbläser mit zwei kurzen Akkordtönen. Am Zielhaus endet jede Welt mit einer eigenen Durkadenz auf ihrem Grundton und in ihrem Tempo.
 
 - **15 eigenständige handkomponierte Biome-Songs** (`src/audio/biomeMusic.ts`), mit eingängigen Motiven, Antwortphrasen und Hook-Reprise in Takt 9; 16 Takte × 16 Steps. Keine Nintendo-Melodien.
 - **Tondauern**: `melodyDurations` erhält die komponierten Notenlängen in Steps; 0 im Melodie-Track bedeutet Pause oder Fortsetzung ohne neuen Anschlag. Längere Noten klingen tatsächlich aus.
@@ -397,7 +403,7 @@ Die Themen laufen je nach Welt mit 84 bis 196 BPM. Jedes Biom hat drei eigene Ta
 
 ```
 createPlat(x, y, w, h, type)  - Plattform
-createCoin(x, y)              - Münze
+createCoin(x, y)              - Pilz
 createQB(x, y, contents)      - Fragezeichen-Block
 createEnemy(x, y, type)       - Gegner
 createDeco(x, y, type)        - Dekoration
@@ -415,14 +421,14 @@ createMovingPlat(x, y, w, h, type, moveType, range, speed) - Bewegliche Plattfor
 
 ## Landschaft, Bilderbuchgrafik und Dramaturgie
 
-- `src/art/pixelAssets.ts` erzeugt einheitliche weiche, gerundete Grafiken: Laufphasen für fünf Bodengegner, eigener Koopa-Panzer, Piranha- und Boo-Zustände, vier Münzphasen sowie lesbare Power-ups.
+- `src/art/pixelAssets.ts` erzeugt einheitliche weiche, gerundete Grafiken: Laufphasen für fünf Bodengegner, eigenes Schneckenhaus, Specht- und Waldgeist-Zustände, vier Pilzphasen sowie lesbare Power-ups.
 - `src/rendering/terrain.ts` kachelt Bodenflächen in nativer Kachelgröße; Deckkachel einmal oben, separate Füllkacheln darunter. Statische TileSprites behalten die vollständige Kollisionsfläche. Mover nutzen gleich große gekachelte Panels. Röhrenlippen verwenden `pipe_top`, Eis hat eine eigene Grafik.
-- Welt 1 führt Gegnerrollen schrittweise ein. L2 ist 7300 px lang, mit sechs Goomba/Koopa, zusammenhängenden Hügeln, kurzen Lücken und einer begehbaren Bonusnische. Weitere Welt-1-Nischen und massive Erdflächen erhalten die optionalen Höhenwege.
-- Alle weiteren 84 Level haben individuell gewählte Ruhe- und Belohnungsbereiche, biomtypische Gegner und Münzführungen; massives Terrain lässt untere Routen frei. L50/L55 besitzen zusätzliche Rettungswege, L61/L67/L85 Seitenkammern.
-- Pilze laufen, Blumen bleiben stehen, Sterne hüpfen. Power-ups erscheinen zunächst über dem Block; die Physik startet nach dem Auftauchen. Versteckte Einzelblöcke geben nur einmal eine Münze.
-- Piranhas bleiben bei Spielernähe in der Röhre; Game-Time-Zyklus: verborgen 1800 ms, aufsteigen 650 ms, offen 1400 ms, absteigen 650 ms.
+- Welt 1 führt Gegnerrollen schrittweise ein. L2 ist 7300 px lang, mit sechs Waldwichtel/Schnecke, zusammenhängenden Hügeln, kurzen Lücken und einer begehbaren Bonusnische. Weitere Welt-1-Nischen und massive Erdflächen erhalten die optionalen Höhenwege.
+- Alle weiteren 84 Level haben individuell gewählte Ruhe- und Belohnungsbereiche, biomtypische Gegner und Pilzführungen; massives Terrain lässt untere Routen frei. L50/L55 besitzen zusätzliche Rettungswege, L61/L67/L85 Seitenkammern.
+- Erdbeeren rollen, Zauberstäbe bleiben stehen, Schmetterlinge hüpfen. Power-ups erscheinen zunächst über dem Block; die Physik startet nach dem Auftauchen. Versteckte Einzelblöcke geben nur einmal einen Pilz.
+- Spechte bleiben bei Spielernähe in der Röhre; Game-Time-Zyklus: verborgen 1800 ms, aufsteigen 650 ms, offen 1400 ms, absteigen 650 ms.
 - Röhrenzugang: ↓ auf dem Deckel; Prüfung anhand der Füße, für kleine und große Figur identisch. L1-Warps behalten ihre Ziellevel.
-- L90: 7600 px, ein Boss mit 3 HP, keine Nebenpatrouillen. Feuerblumen sind auf dem Bodenweg erreichbar; verbrauchte Blumenblöcke regenerieren nach sechs Spielsekunden ohne Feuerkraft. Die Flagge bleibt bis zum Boss-Sieg gesperrt; HP-Bar skaliert auf die tatsächlichen Start-HP. Nach der letzten Flagge erscheint der Siegesbildschirm statt eines erneuten Bosslevels.
+- L90: 7600 px, ein Boss mit 3 HP, keine Nebenpatrouillen. Feuerblumen sind auf dem Bodenweg erreichbar; verbrauchte Blumenblöcke regenerieren nach sechs Spielsekunden ohne Zauberkraft. Die Flagge bleibt bis zum Boss-Sieg gesperrt; HP-Bar skaliert auf die tatsächlichen Start-HP. Nach der letzten Flagge erscheint der Siegesbildschirm statt eines erneuten Bosslevels.
 - Die Hauptfahne muss ab dem Levelstart und ab jedem Checkpoint über feste Trittflächen erreichbar sein. Bewegliche und bröckelnde Plattformen bieten zusätzliche Varianten.
 - Solver prüft Auf- und Abwärtssprünge mit vorzeichenrichtiger Ballistik. Aufstieg ist durch min(MAX_JUMP_UP, v²/(2g)) begrenzt; höhere Ziele erhalten keine fiktive Flugzeit. Alle 90 Level bestehen die Prüfung ohne automatische Zusatzplattformen.
 
@@ -432,18 +438,18 @@ In 24 ausgewählten Leveln ergänzen drei neue Gegnerrollen und drei optionale E
 
 | Figur / Element | Verhalten |
 |-----------------|-----------|
-| Flügel-Koopa (`parakoopa`) | Schwebt auf einer festen vertikalen Bahn mit 48 px Amplitude. Erster Stomp entfernt Flügel und macht ihn zum normalen bodengebundenen Koopa; erst der nächste Stomp erzeugt einen Panzer. |
-| Panzerkäfer (`buzzy_beetle`) | Läuft auf dem Boden, widersteht Feuerbällen und wird beim Stomp zu einem eigenen kickbaren Panzer. Bewegte Käferpanzer lassen sich wie Koopa-Panzer von oben stoppen. |
-| Bombengegner (`bobomb`) | Stomp oder Feuerball zündet eine blinkende Lunte für 1500 ms Game-Time. Danach Explosion im Radius 90 px; Schaden am Spieler, andere normale Gegner werden besiegt, der Boss bleibt geschützt. |
+| Flügelschnecke (`winged_snail`) | Schwebt auf einer festen vertikalen Bahn mit 48 px Amplitude. Erster Stomp entfernt Flügel und macht ihn zum normalen bodengebundenen Schnecke; erst der nächste Stomp erzeugt einen Panzer. |
+| Panzerkäfer (`crystal_beetle`) | Läuft auf dem Boden, widersteht Feuerbällen und wird beim Stomp zu einem eigenen kickbaren Panzer. Bewegte Käferpanzer lassen sich wie Schneckenhaus von oben stoppen. |
+| Bombengegner (`pinecone`) | Stomp oder Feuerball zündet eine blinkende Lunte für 1500 ms Game-Time. Danach Explosion im Radius 90 px; Schaden am Spieler, andere normale Gegner werden besiegt, der Boss bleibt geschützt. |
 | Lianen (`vines`) | Vier Kletterabkürzungen zu vorhandenen Bonuswegen. ↑/↓ klettert mit 180 px/s, loslassen hält; Z springt mit −450 px/s ab, seitliche Richtung verlässt die Ranke sofort. Außerhalb der Ranke bleibt die direkte Steuerung unverändert. |
 | Feuerarme (`fireBars`) | Vier rotierende Arme mit vier Kugeln im 16-px-Abstand, langsamer positiver oder negativer Winkelgeschwindigkeit. Kollision verursacht Schaden; Bodenweg darunter bleibt frei. |
-| Rote Münzringe (`redCoinChallenges`) | Sechs Ringe starten 6–8 sichtbare rote Münzen und 10–14 Sekunden Game-Time. Alle sammeln gibt 1-UP oder 1000 Punkte; einzelne rote Münzen zählen regulär. Nach Ablauf kann nach Verlassen und erneutem Betreten des Rings wiederholt werden. Ein vollständig geschaffter Ring belohnt nur einmal pro Levelversuch. |
+| Rote Pilzringe (`redCoinChallenges`) | Sechs Ringe starten 6–8 sichtbare rote Pilze und 10–14 Sekunden Game-Time. Alle sammeln gibt 1-UP oder 1000 Punkte; einzelne rote Pilze zählen regulär. Nach Ablauf kann nach Verlassen und erneutem Betreten des Rings wiederholt werden. Ein vollständig geschaffter Ring belohnt nur einmal pro Levelversuch. |
 
 Neue Grafiken in `src/art/classicAssets.ts`: 18 maßgleiche, weich schattierte Texturen für Figuren, Panzer, Statusbilder und Elemente. `ClassicElements.ts` verwaltet Lianen, Feuerarme, Challenges und Shutdown; `ClassicEnemyRules.ts` enthält testbare Regeln für Flügel, Feuerresistenz, Bombenlunte und Explosionsradius. Keine neue Mechanik sperrt das Levelziel oder wird für die Solver-Lösbarkeit vorausgesetzt.
 
 ## Aktuelle Grafikrichtung — knuffige Bilderbuchwelt
 
-Die Grafik orientiert sich an der freundlichen, ausdrucksstarken Stimmung moderner Jump-and-Runs: runde Formen, warme Pastellfarben, große Augen und farbige Schatten. `storybookPlayer.ts` erzeugt alle Spielerposen; `storybookPrimitives.ts` bündelt weiche Formen für Gegner, Blöcke, Münzen und Power-ups. Alle bestehenden Texture-Keys, Framegrößen und Fußpositionen bleiben erhalten. Die Render-Konfiguration nutzt Antialiasing ohne Pixelrundung.
+Die Grafik orientiert sich an der freundlichen, ausdrucksstarken Stimmung moderner Jump-and-Runs: runde Formen, warme Pastellfarben, große Augen und farbige Schatten. `storybookPlayer.ts` erzeugt alle Spielerposen; `storybookPrimitives.ts` bündelt weiche Formen für Gegner, Blöcke, Pilze und Power-ups. Die Framegrößen und Fußpositionen bleiben erhalten. Die Render-Konfiguration nutzt Antialiasing ohne Pixelrundung.
 
 `storybookScenery.ts` erzeugt sieben Parallax-Ebenen je Biom (105 Texturen) mit individuellen Motiven, sanftem Himmelslicht und nahtlos wiederholten Rändern. Neun zentrale Dekotexturen erhalten passende runde Silhouetten. Menü, HUD und Ergebnisbildschirm verwenden helle, gerundete Karten und gut lesbare dunkle Schrift. Levelgeometrie, Kollisionsgrößen und direkte Steuerung bleiben unverändert. Es handelt sich um eine eigene prozedurale 2D-Bilderbuchoptik.
 
@@ -475,7 +481,7 @@ In 9-2 startet die Bodenplatte einen Zyklus von 3240 ms. Die drei Warnlampen fol
 
 Die Kokosnuss in 8-3, die Kabinen in 9-4 und die Flöße in 10-2 tragen die Figur auf ihren sichtbaren Bahnen. In 8-6 bewegen sich die Bojen mit der steigenden Wasseroberfläche.
 
-In 8-1 führt eine Perle zu sechs roten Münzen unter dem Steg. Eine Trittstufe führt zurück ans Ufer. In 9-1 fährt ein Paket über beide Bänder und eine Schiene. Das Etikett über der Rampe bringt einmalig Punkte. In 12-3 rastet eine rollende Sandsteintrommel ein und dient als Tritt zur seitlichen Stufe.
+In 8-1 führt eine Perle zu sechs roten Pilzen unter dem Steg. Eine Trittstufe führt zurück ans Ufer. In 9-1 fährt ein Paket über beide Bänder und eine Schiene. Das Etikett über der Rampe bringt einmalig Punkte. In 12-3 rastet eine rollende Sandsteintrommel ein und dient als Tritt zur seitlichen Stufe.
 
 24 Bodenprofile ergänzen die bestehenden Hauptwege der Welten 6–10. An den freiwilligen Kontaktstrecken folgen Motive aus den jeweiligen Biomen. Die Eichel in 6-1 trägt erst nach dem Stillstand. Ein bewegter Panzer kann in 6-5 den hohlen Stamm treffen. Der Ast in 6-6 zeigt vor dem Fall Laub und einen Schatten. Die Szenen verwenden Spielzeit und geben Grafik sowie gegebenenfalls Kollisionen beim Szenenwechsel frei. Die noch offenen Spielhandlungen sind im [Regieplan](REGIE_06_10.md) vermerkt.
 ## Material und Spielaufgaben

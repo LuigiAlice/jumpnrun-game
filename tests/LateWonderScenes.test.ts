@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { ALL_LEVELS } from '../src/data/levels';
-import { LateWonderScenes, booFacesPlayer, orbitLanding, COLUMN_DRUM } from '../src/engine/LateWonderScenes';
+import { LateWonderScenes, wispFacesPlayer, orbitLanding, COLUMN_DRUM } from '../src/engine/LateWonderScenes';
 
 function fixture(id: number) {
   const art: ReturnType<typeof makeGraphics>[] = [];
@@ -32,11 +32,11 @@ function makeGraphics() {
   ].map(key => [key, vi.fn().mockReturnThis()]));
 }
 
-it('reflects a nearby Boo and mirrors its shy pose when the runner faces it', () => {
+it('reflects a nearby Wisp and mirrors its shy pose when the runner faces it', () => {
   const { moments, player, art } = fixture(62);
   moments.update(16);
   const reflection = art[1];
-  expect(booFacesPlayer(800, false, 950)).toBe(true);
+  expect(wispFacesPlayer(800, false, 950)).toBe(true);
   expect(reflection.fillEllipse).toHaveBeenCalledWith(expect.any(Number), expect.any(Number), 3, 2);
   player.flipX = true;
   reflection.fillEllipse.mockClear();

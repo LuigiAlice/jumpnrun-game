@@ -27,7 +27,7 @@ describe('Pyramid and root chamber identities', () => {
     const blockedExit = level.platforms.filter(p => !(p.x < 750 && top(p) >= 560 && top(p) <= 800));
     expect(solver(level, blockedExit).isSolvable(level.playerStart.x, level.playerStart.y, level.goal.x, level.goal.y)).toBe(false);
     expect(level.springs).toHaveLength(1);
-    const beetle = level.enemies.find(e => e.type === 'buzzy_beetle')!;
+    const beetle = level.enemies.find(e => e.type === 'crystal_beetle')!;
     expect(level.platforms.some(p => Math.abs(p.x - beetle.x) < p.w / 2 && top(p) === beetle.y + 18)).toBe(true);
   });
 

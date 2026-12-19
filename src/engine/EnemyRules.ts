@@ -1,14 +1,14 @@
 /** Small, renderer-independent rules shared by runtime and regression tests. */
 export type EnemyContact = 'ignore' | 'damage' | 'stomp' | 'kick' | 'stop-shell' | 'star-kill' | 'dewing' | 'ignite';
 export const NON_STOMPABLE_ENEMIES = new Set([
-  'piranha', 'thwomp', 'boo', 'lakitu', 'bullet_bill', 'fireball', 'boss', 'spiny',
+  'woodpecker', 'falling_stump', 'wisp', 'owl', 'dart_acorn', 'fireball', 'boss', 'hedgehog',
 ]);
 
 export function enemyContact(type: string, state: string, fromAbove: boolean, star: boolean, hitShield: boolean): EnemyContact {
   if (star) return type === 'boss' ? 'ignore' : 'star-kill';
-  if (type === 'bobomb' && state === 'fused') return 'ignore';
-  if (type === 'parakoopa' && fromAbove) return 'dewing';
-  if (type === 'bobomb' && fromAbove) return 'ignite';
+  if (type === 'pinecone' && state === 'fused') return 'ignore';
+  if (type === 'winged_snail' && fromAbove) return 'dewing';
+  if (type === 'pinecone' && fromAbove) return 'ignite';
   if (state === 'shell_moving') return fromAbove ? 'stop-shell' : hitShield ? 'ignore' : 'damage';
   if (state === 'shell_idle') return 'kick';
   if (NON_STOMPABLE_ENEMIES.has(type)) return hitShield ? 'ignore' : 'damage';
@@ -34,22 +34,22 @@ export function pipeEntryAligned(playerX: number, feetY: number, pipeX: number, 
   return Math.abs(playerX - pipeX) <= Math.min(24, pipeWidth / 2 - 12) && Math.abs(feetY - pipeTop) <= 8;
 }
 
-export type PiranhaPhase = 'hidden' | 'rising' | 'open' | 'falling';
-export interface PiranhaState { phase: PiranhaPhase; elapsedMs: number }
-const PIRANHA_DURATIONS: Record<PiranhaPhase, number> = { hidden: 1800, rising: 650, open: 1400, falling: 650 };
-const NEXT_PHASE: Record<PiranhaPhase, PiranhaPhase> = { hidden: 'rising', rising: 'open', open: 'falling', falling: 'hidden' };
-export function stepPiranha(state: PiranhaState, deltaMs: number, playerNear: boolean): { state: PiranhaState; exposure: number } {
+export type WoodpeckerPhase = 'hidden' | 'rising' | 'open' | 'falling';
+export interface WoodpeckerState { phase: WoodpeckerPhase; elapsedMs: number }
+const WOODPECKER_DURATIONS: Record<WoodpeckerPhase, number> = { hidden: 1800, rising: 650, open: 1400, falling: 650 };
+const NEXT_PHASE: Record<WoodpeckerPhase, WoodpeckerPhase> = { hidden: 'rising', rising: 'open', open: 'falling', falling: 'hidden' };
+export function stepWoodpecker(state: WoodpeckerState, deltaMs: number, playerNear: boolean): { state: WoodpeckerState; exposure: number } {
   let phase = state.phase;
   let elapsedMs = state.elapsedMs + Math.max(0, deltaMs);
-  while (elapsedMs >= PIRANHA_DURATIONS[phase]) {
+  while (elapsedMs >= WOODPECKER_DURATIONS[phase]) {
     if (phase === 'hidden' && playerNear) {
-      elapsedMs = PIRANHA_DURATIONS.hidden;
+      elapsedMs = WOODPECKER_DURATIONS.hidden;
       break;
     }
-    elapsedMs -= PIRANHA_DURATIONS[phase];
+    elapsedMs -= WOODPECKER_DURATIONS[phase];
     phase = NEXT_PHASE[phase];
   }
   const exposure = phase === 'hidden' ? 0 : phase === 'open' ? 1
-    : phase === 'rising' ? elapsedMs / PIRANHA_DURATIONS.rising : 1 - elapsedMs / PIRANHA_DURATIONS.falling;
+    : phase === 'rising' ? elapsedMs / WOODPECKER_DURATIONS.rising : 1 - elapsedMs / WOODPECKER_DURATIONS.falling;
   return { state: { phase, elapsedMs }, exposure };
 }

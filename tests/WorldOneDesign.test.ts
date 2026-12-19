@@ -12,7 +12,7 @@ describe('World one: staged landscape and discoveries', () => {
     const level = GRASSLANDS_LEVELS[1];
     expect(level.width).toBeLessThanOrEqual(8000);
     expect(level.enemies.length).toBeLessThanOrEqual(8);
-    expect(level.enemies.every(e => e.type === 'goomba' || e.type === 'koopa')).toBe(true);
+    expect(level.enemies.every(e => e.type === 'forest_imp' || e.type === 'snail')).toBe(true);
     expect(level.spikes || []).toHaveLength(0);
     expect(level.platforms.some(p => p.crumble)).toBe(false);
     const hill = level.platforms.filter(p => p.type === 'grass' && left(p) >= 1100 && right(p) <= 2090);

@@ -18,7 +18,7 @@ Jedes der 90 Level erhält eine eigene Szene, die verändert, was man beim Spiel
 | Wüste, Eis und Wolken | Vögel zeigen zur Oase, Sonnenspiegel markieren Wendepunkte, Luftglocken zeigen den Wechsel aus dem Wasser, Steinschlag und Eiszapfen haben Vorwarnungen, Schnee zeigt Spuren, Wolkenringe zeigen den ersten Sprung in 5-1, Drachen zeigen Wind und Nebel gibt Turmbalkone frei |
 | Wald, Dorf und Strand | Der Kronenweg öffnet einen Blättervorhang, Markisen tragen in den Innenhöfen, zwei Buchten zeigen eine sammelbare Muschelspur |
 | Fabrik und Vulkan | Drei Kolben geben den Sprungrhythmus vor, eine erkaltete Platte öffnet einen Münzabzweig, Felsringe klingen beim Abstieg |
-| Spukhaus bis Burg | Teppich und rollende Säulentrommel zeigen Abzweige. Spiegel zeigen Boo, Staub kündigt Gefahren in der Krypta an, Felsbänder und Tempelhöfe geben Richtungshinweise, Landungen zeichnen Sternbilder, Winde und Gitter markieren Burgwege, Bosstreffer bauen das Wappen ab |
+| Spukhaus bis Burg | Teppich und rollende Säulentrommel zeigen Abzweige. Spiegel zeigen Waldgeist, Staub kündigt Gefahren in der Krypta an, Felsbänder und Tempelhöfe geben Richtungshinweise, Landungen zeichnen Sternbilder, Winde und Gitter markieren Burgwege, Bosstreffer bauen das Wappen ab |
 
 Die drei Pilotabschnitte sind im [Regieplan](LEVEL_REGIE.md) mit ihren ersten automatisierten Spielproben dokumentiert.
 

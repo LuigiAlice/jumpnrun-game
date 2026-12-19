@@ -23,7 +23,7 @@ const top = (p: Platform) => p.y - p.h / 2;
 const left = (p: Platform) => p.x - p.w / 2;
 const right = (p: Platform) => p.x + p.w / 2;
 
-const WALKERS = new Set(['goomba', 'koopa', 'spiny', 'robot', 'crab', 'buzzy_beetle', 'bobomb']);
+const WALKERS = new Set(['forest_imp', 'snail', 'hedgehog', 'robot', 'crab', 'crystal_beetle', 'pinecone']);
 const SOLID = new Set(['grass', 'stone', 'brick', 'brick_secret', 'brick_multi', 'cave', 'castle',
   'metal', 'wood', 'sand', 'snow', 'sandstone', 'ground', 'cloud', 'water', 'hidden', 'ruins', 'space']);
 

@@ -133,7 +133,7 @@ export class LateDirection1314 {
 
   private eagles(time: number, g: Graphics) {
     for (const enemy of this.enemies.getChildren() as Player[]) {
-      if (!enemy.active || enemy.getData('type') !== 'lakitu' || Math.abs(enemy.x - this.player.x) > 760) continue;
+      if (!enemy.active || enemy.getData('type') !== 'owl' || Math.abs(enemy.x - this.player.x) > 760) continue;
       const since = Math.max(0, time - (enemy.getData('lastEggTime') || 0));
       const warning = clamp((since - 2300) / 700);
       const floor = this.floorBelow(enemy.x, enemy.y);
@@ -159,7 +159,7 @@ export class LateDirection1314 {
 
   private rockfall(delta: number, g: Graphics) {
     for (const enemy of this.enemies.getChildren() as Player[]) {
-      if (!enemy.active || enemy.getData('type') !== 'thwomp') continue;
+      if (!enemy.active || enemy.getData('type') !== 'falling_stump') continue;
       const returning = !!enemy.getData('isReturning');
       if (returning && !this.returning.get(enemy)) {
         const floor = this.floorBelow(enemy.x, enemy.y - 36) ?? enemy.y + 24;

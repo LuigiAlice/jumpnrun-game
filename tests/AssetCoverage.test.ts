@@ -25,8 +25,8 @@ const REQUIRED_DECORATION_TEXTURES = [
 ];
 
 const REQUIRED_ENEMY_TEXTURES = [
-  'goomba', 'koopa', 'piranha', 'spiny', 'boo', 'thwomp', 'lakitu', 'bullet_bill',
-  'robot', 'crab', 'fire_bar', 'fireball', 'ghost', 'squid', 'ufo', 'boss', 'parakoopa', 'buzzy_beetle', 'bobomb'
+  'forest_imp', 'snail', 'woodpecker', 'hedgehog', 'wisp', 'falling_stump', 'owl', 'dart_acorn',
+  'robot', 'crab', 'fire_bar', 'fireball', 'ghost', 'squid', 'ufo', 'boss', 'winged_snail', 'crystal_beetle', 'pinecone'
 ];
 
 describe('Asset Coverage Tests', () => {

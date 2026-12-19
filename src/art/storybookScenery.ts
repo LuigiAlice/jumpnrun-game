@@ -249,11 +249,11 @@ export function createStorybookDecorations(scene: Phaser.Scene): void {
     bloom(g, 29, 19, 5, 0xf2aec4);
   });
   make('cloud', 60, 40, () => cloud(g, 27, 25, 0.42, 1));
-  make('flower', 24, 32, () => {
+  make('wildflower', 24, 32, () => {
     round(g, 0x62986e, 11, 12, 3, 20, 1.5); ellipse(g, 0x8abb7e, 17, 23, 11, 5);
     bloom(g, 12, 11, 8, 0xf0a0ba);
   });
-  make('mushroom', 24, 28, () => {
+  make('toadstool', 24, 28, () => {
     round(g, 0xf0d8b7, 8, 13, 10, 15, 5); ellipse(g, 0xc45a78, 12, 13, 24, 18);
     ellipse(g, 0xee91a5, 10, 9, 20, 12); ellipse(g, 0xfff5df, 7, 8, 5, 4); ellipse(g, 0xfff5df, 17, 11, 4, 3);
   });

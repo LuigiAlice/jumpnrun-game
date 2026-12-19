@@ -53,7 +53,7 @@ html.touch #game-container { height:100dvh; touch-action:none }
   color: #234957; user-select: none; -webkit-user-select: none;
 }
 #touch-menu h1 {
-  font: 700 clamp(23px, 8vh, 48px) 'Fredoka', sans-serif;
+  font: 700 clamp(17px, min(5.3vw, 8vh), 48px) 'Fredoka', sans-serif;
   color: #fff3ae; -webkit-text-stroke: 3px #315873; paint-order: stroke fill;
   text-shadow: 0 3px #315873; letter-spacing: 1px;
 }
@@ -95,3 +95,9 @@ body:has(#touch-controls) #fullscreen-toggle span { display:none }
 #touch-controls .directions button, #touch-controls .actions button { opacity:.62 }
 #touch-controls button.pressed { opacity:.84 }
 @media (max-width:680px) { #fullscreen-toggle span { display:none } }
+
+#touch-menu .find-hint { font: 600 clamp(12px, 3.6vh, 17px) 'Trebuchet MS', sans-serif; text-align:center; }
+@media (max-height: 319px) { #touch-menu .find-hint { display:none; } }
+#touch-controls [data-action=fire] { font-size:clamp(11px, 2.9vh, 15px); padding:0; }
+#touch-menu .milli { position:absolute; width:min(15vw, 29dvh); right:calc(50% + 250px); bottom:22%; pointer-events:none; }
+@media (max-width:740px) { #touch-menu .milli { display:none; } }

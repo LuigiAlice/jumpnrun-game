@@ -1,4 +1,4 @@
-# Requirements — Jump & Run Abenteuer
+# Requirements — Milli und das Zauberkörbchen
 
 Alle funktionalen Anforderungen des Spiels, maschinell abgesichert über die
 Traceability-Tabelle am Ende dieses Dokuments. Der Test
@@ -17,14 +17,14 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-003** – Physik-Limits: MAX_JUMP_DISTANCE = 800, MAX_JUMP_UP = 350, MAX_FALL_DOWN = 1000.
 - **R-004** – Biome-Gravitation: space-star 1000, water 1200, sky-clouds/beach-island 1500, volcano-lava 2200, alle anderen 2000; Solver und Gameplay nutzen `getBiomeGravity`.
 - **R-005** – Biome-Bewegungsmechaniken: Nur auf dem `ice`-Plattformtyp gelten bei Bodenkontakt Beschleunigung, Trägheit und zeitnormierter Eis-Rutsch (×0.96 pro 60-Hz-Frame); Schnee und andere Flächen im ice-snow-Biom steuern direkt. Im Biome water gilt ab `body.y > 500` Schwimmen (Gravity 600, ↑ → vY −250, horizontaler Drift ×0.95); `waterZones` aktivieren dasselbe Schwimmen auch außerhalb des water-Bioms.
-- **R-006** – Fire-Schuss: Fire Mario schießt mit X/Space Feuerbälle, maximal alle 250 ms.
+- **R-006** – Milli verschießt mit dem Zauberstab über X/Space Sternenstaub, maximal alle 250 ms.
 - **R-007** – ESC-Taste führt aus dem Spiel zurück zum Titelmenü.
 
 ## 2. Spieler-Zustände & Power-ups
 
 - **R-008** – Drei Spieler-Zustände: small (22×32, `player_idle`), big (24×48, `player_big`), fire (24×48, `player_fire`); der Big-Zustand ist Voraussetzung für Brick-Zerstörung und QB-Aktivierung.
 - **R-009** – Question Blocks enthalten coin, mushroom, flower, star oder oneup; sie werden von unten aktiviert (Spieler touching.up + Block touching.down), geben Inhalt + Punkte und wechseln zur `question_used`-Textur. Mushroom → Big, Flower → Fire, Star → 5 s Unverwundbarkeit, Coin → +100 Punkte, oneup → +1 Leben (1-UP).
-- **R-010** – QB-Clearance: Zwischen QB-Oberkante und darüberliegender Plattform liegen mindestens 56 px (Big Mario 48 px + 8 px Buffer); kein QB ist durch Plattformen unerreichbar.
+- **R-010** – QB-Clearance: Zwischen QB-Oberkante und darüberliegender Plattform liegen mindestens 56 px (große Milli 48 px + 8 px Buffer); kein QB ist durch Plattformen unerreichbar.
 
 ## 3. Neue Elemente (Pilot-Features)
 
@@ -34,17 +34,17 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-014** – E2E: Eine Feder launcht den Spieler im Laufzeit-Browser mit Velocity ≤ −1300 und erzeugt einen Apex ≥ 300 px.
 - **R-015** – Spikes: Overlap mit einer Stachelfalle tötet den Spieler sofort (wie Lava) und kostet ein Leben.
 - **R-016** – Spike-Design-Regeln: ≥ 100 px Abstand zu QBs, ≥ 150 px zu playerStart, ≥ 96 px zum Goal, auf einer Plattform „grounded", nie auf Moving-Platforms, max. 4 pro Level, keine zwei Spikes an derselben Position.
-- **R-017** – Breakable Bricks: Nur Big Mario zerbricht 'brick'-Plattformen von unten (+50 Punkte); Small Mario erzeugt nur einen Bonk; nicht-'brick'-Plattformen sind nie zerstörbar.
+- **R-017** – Breakable Bricks: Nur große Milli zerbricht 'brick'-Plattformen von unten (+50 Punkte); kleine Milli erzeugt nur einen Bonk; nicht-'brick'-Plattformen sind nie zerstörbar.
 - **R-018** – Load-Bearing-Schutz: Bricks, deren Entfernung das Level unlösbar machte, zerbrechen nicht (`isBrickLoadBearing`), sondern wobblen; E2E verifiziert, dass ein tragender Brick einen Bonk überlebt.
-- **R-019** – Münz-Tor: Ist `coinGoal` gesetzt, bleibt das Goal gesperrt (transparent, aktiver Overlap-Körper für Kontaktfeedback) und `reachGoal` wird guardiert, bis `coins ≥ coinGoal`; HUD und Fahnenschild erklären fehlende Münzen, danach erscheint „Gate offen!“.
-- **R-020** – coinGoal ist > 0 und überschreitet nie die Münz-Anzahl des Levels.
+- **R-019** – Pilz-Tor: Ist `coinGoal` gesetzt, bleibt das Goal gesperrt (transparent, aktiver Overlap-Körper für Kontaktfeedback) und `reachGoal` wird guardiert, bis `coins ≥ coinGoal`; HUD und Hausschild erklären fehlende Pilze, danach erscheint „Haus offen!“.
+- **R-020** – coinGoal ist > 0 und überschreitet nie die Pilz-Anzahl des Levels.
 - **R-021** – `ensureSolvable` erhält Springs, Spikes und coinGoal unverändert.
 
 ## 4. Gegner & Kampf
 
-- **R-022** – Gegner sind in stompbar (goomba, koopa, robot, crab, ghost, squid, ufo — Sprung von oben tötet, +500 Punkte) und nicht-stompbar (spiny, piranha, thwomp, boo, lakitu, bullet_bill, fireball, boss — Kontakt verursacht Schaden, außer bei Schutz) geteilt.
-- **R-023** – Gegner-AI: Bodengegner erkennen Kanten und drehen um; Piranhas erscheinen nur an Pipes und warten bei Spielernähe; Thwomp fällt nur bei Spielerposition darunter; Boo erstarrt bei Blickkontakt und folgt sonst; Lakitu wirft alle 3 s Spiny-Eier; Gegner-Tempo ist biome-abhängig (80–130).
-- **R-024** – Boss (L90): 3 HP, schießt alle 2 s zielsuchende Feuerbälle, ist nur durch Spieler-Fireballs verletzbar (+200 pro Treffer), hat eine HP-Bar und wird von Arena-Wänden eingegrenzt. Die Flagge öffnet erst nach seinem Tod; verlorene Feuerkraft bleibt erneut erhältlich. Der letzte Levelabschluss führt zum Siegesbildschirm.
+- **R-022** – Gegner sind in stompbar (forest_imp, snail, robot, crab, ghost, squid, ufo — Sprung von oben tötet, +500 Punkte) und nicht-stompbar (hedgehog, woodpecker, falling_stump, wisp, owl, dart_acorn, fireball, boss — Kontakt verursacht Schaden, außer bei Schutz) geteilt.
+- **R-023** – Gegner-AI: Bodengegner erkennen Kanten und drehen um; Spechte erscheinen nur an Pipes und warten bei Spielernähe; Fallstumpf fällt nur bei Spielerposition darunter; Waldgeist erstarrt bei Blickkontakt und folgt sonst; Eule wirft alle 3 s Igelkugeln; Gegner-Tempo ist biome-abhängig (80–130).
+- **R-024** – Boss (L90): 3 HP, schießt alle 2 s zielsuchende Feuerbälle, ist nur durch Sternenstaub verletzbar (+200 pro Treffer), hat eine HP-Bar und wird von Arena-Wänden eingegrenzt. Das Haus öffnet erst nach seinem Tod; verlorene Zauberkraft bleibt erneut erhältlich. Der letzte Levelabschluss führt zum Siegesbildschirm.
 - **R-025** – Alle in Leveln verwendeten Gegner-Typen mappen auf gültige, generierte Texturen.
 
 ## 5. Level-Struktur & Lösbarkeit
@@ -56,18 +56,18 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-030** – Moving Platforms (horizontal, vertikal, zirkular) werden vom Solver berücksichtigt (32 diskrete Positionen); Pilot-Levels nutzen alle 3 Bewegungstypen.
 - **R-031** – Auto-Fixer `ensureSolvable`: fügt bei überschrittener Sprungweite automatisch 'platform_easy'-Tritte hinzu, hebt platY auf das QB-Clearance-Maximum aller betroffenen QBs, warnt genau einmal per `console.warn`, falls ein Level unlösbar bleibt, und mutiert die Original-Daten nicht.
 - **R-032** – Secret Rooms: 15 Stück (eines pro Biome, im jeweiligen 1. Level), bestehend aus Plattform + 3–5 Coins + optionalem QB, physikalisch erreichbar.
-- **R-033** – Pilot-Levels (1–12): jeder Level mixt ≥ 3 Plattform-Typen, nutzt variierte Moving-Platform-Typen und enthält Gegner-Horden (L11: 15–20 crab/robot/spiny).
+- **R-033** – Pilot-Levels (1–12): jeder Level mixt ≥ 3 Plattform-Typen, nutzt variierte Moving-Platform-Typen und enthält Gegner-Horden (L11: 15–20 crab/robot/hedgehog).
 - **R-034** – Biome-Finale: Jedes 6. Level eines Bioms (L6, L12, …, L84) hat eine eigene Finale-Mechanik (Windböen, fallende Hindernisse, steigendes Wasser/Lava, Eiszapfen, Bröckel-Plattformen).
 
 ## 6. Scoring & Progression
 
-- **R-035** – Punktevergabe: Münze +100, Stomp +500, Brick-Zerstörung +50, QB-Inhalt +200, Boss-Treffer +200.
+- **R-035** – Punktevergabe: Pilz +100, Stomp +500, Brick-Zerstörung +50, QB-Inhalt +200, Boss-Treffer +200.
 - **R-036** – Level-Clear: Beim Ziel gibt es +1000 Punkte plus TimeBonus (Restzeit); danach automatischer Übergang zum nächsten Level.
 - **R-037** – Leben & Tod: 3 Leben beim Start; Tod durch nicht-stompbaren Gegner, Lava, Spike, Timer-Ablauf oder Fall unter das Level; bei 0 Leben → GameOver-Szene; nach Treffer 2 s Unverwundbarkeit (Blinken).
 
 ## 7. UI / HUD
 
-- **R-038** – HUD zeigt permanent World-Level, Punkte, Münzen, Zeit und Leben. Statuskarten und Timer bleiben lesbar, der Münzzähler zeigt auch null. Boss-HP-Bar bei L90.
+- **R-038** – HUD zeigt permanent World-Level, Punkte, Pilze, Zeit und Leben. Statuskarten und Timer bleiben lesbar, der Pilzzähler zeigt auch null. Boss-HP-Bar bei L90.
 - **R-039** – Canvas 1200×800 mit FIT-Skalierung; das Spiel lädt ohne kritische Konsolen-Fehler.
 
 ## 8. Audio
@@ -96,7 +96,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-055** – Kanonen (`cannons`) feuern in factory, castle-final und canyon-base tödliche Projektile; Zeit-Tore (`timeGate`) entsperren das Goal erst nach X Sekunden und sind innerhalb des Zeitbonus erreichbar.
 - **R-056** – 1-UP-Blöcke (`oneup`) kommen in mehreren Leveln vor; die Plattformtypen `hidden`, `brick_secret` und `brick_multi` werden in ≥ 3 Biomen für Geheimnisse genutzt.
 - **R-057** – Moving-Platform-Escape (Bugfix „Figur bleibt auf der Plattform kleben"): Die Mitnahme durch bewegliche Plattformen erfolgt ausschliesslich positionsbasiert (`setX`/`setY`) und darf `body.velocity` nie überschreiben — Sprung- und Laufeingaben müssen jederzeit greifen; `dx*60`-Velocity-Übergabe ist framezeitabhängig und verboten.
-- **R-058** – Wasserlevel spielbar (Bugfix „Wasserlevel nicht durchspielbar"): Unsichtbare Notfallböden (`safePlat`) werden nur noch für bodengebundene Gegner erzeugt — schwebende Gegner (ghost/boo/ufo/squid/lakitu/thwomp/bullet_bill/fireball/boss) hinterlassen keine Hindernisse; Schwimmpfade bleiben offen.
+- **R-058** – Wasserlevel spielbar (Bugfix „Wasserlevel nicht durchspielbar"): Unsichtbare Notfallböden (`safePlat`) werden nur noch für bodengebundene Gegner erzeugt — schwebende Gegner (ghost/wisp/ufo/squid/owl/falling_stump/dart_acorn/fireball/boss) hinterlassen keine Hindernisse; Schwimmpfade bleiben offen.
 - **R-059** – Hidden-Blöcke (`hidden`/`brick_secret`/`brick_multi`) werden durch Bonk von unten enthüllt und geben Bonusinhalte; die Enthüllung liest den echten `platformType` (nicht die Textur).
 - **R-060** – Runtime-Smoke aller 15 Biome: je 2 Level pro Biome werden auf Spawn, Bodenkontakt, Sprung (gravity-abhängig), Laufen und lebende Mover geprüft; dazu verifizieren Element-Probes die Phase-9-Mechaniken zur Laufzeit (Crumble, Conveyor, Eis, Checkpoint, Wind, Schwimmzone, Schlüssel/Tür, Kanonen, Zeit-Tor, Multi-Goal, Rising, Hidden, 1-UP).
 - **R-061** – Frame-Rate-Independenz der Bewegung: Mover (horizontal/vertikal/circular) und Gegner-Bob rechnen auf kumulierter Game-Time (`delta`-Akkumulator), nie auf der Wandzeit — bei Slow-Mo/Fokus-Cooldown (gekappte Phaser-Delta) dürfen Plattformen die Physik nicht überholen. Bei konstanten 60fps identisch zum alten Verhalten.
@@ -105,21 +105,21 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 
 - **R-062** – Präzises Bewegungsgefühl: sofortige horizontale Geschwindigkeit, sofortiges Stoppen und Umkehren auch in der Luft; Beschleunigung/Rutschen ausschließlich auf Eis bei Bodenkontakt. Optionaler Shift-Sprint (400), variable Sprunghöhe mit ↑/Z, 90 ms Coyote-Zeit, 120 ms Sprungpuffer, kein Auto-Bounce; externe Feder-/Stomp-Impulse bleiben erhalten.
 
-- **R-063** – Klassischer L1-Einstieg: sicherer Bodenlauf unter optionaler Hügelroute, erreichbare Brick–Frageblock–Brick-Gruppen und massive Zieltreppe mit frei liegendem Münzbogen.
+- **R-063** – Klassischer L1-Einstieg: sicherer Bodenlauf unter optionaler Hügelroute, erreichbare Brick–Frageblock–Brick-Gruppen und massive Zieltreppe mit frei liegendem Pilzbogen.
 
 - **R-064** – Melodische Biome-Musik: 15 unterschiedliche Motive mit harmonischen Taktankern, echten Notenlängen und Hook-Reprise; ruhige Biome mit weniger Percussion und langsameren Tempi als Action-Biome. Begleitdichte und Mischung sind pro Song steuerbar.
 - **R-065** – Musik-Wiedergabe: Akkordflächen einmal pro Takt, notenlängentreuer Lead, taktsynchrones Delay, deterministische Percussion sowie vollständige Audio-Knoten-Freigabe beim Stoppen.
 
-- **R-066** – Einheitliche Grafik mit maßgleichen Gegner-/Münzanimationsphasen und eigenem Panzer. Terrain nutzt native Deck- und Füllkacheln. Jedes Biom erhält einen eigenen, wiederholbaren Himmel.
-- **R-067** – Verlässliche Gegner-/Itemregeln: Treffer-Schutz ist kein Stern, bewegte Panzer von oben stoppbar, Spiny gefährlich, Bullet Bills ohne Gravitation, Piranhas warten bei Nähe; Pilz/Blume/Stern bewegen sich unterschiedlich.
+- **R-066** – Einheitliche Grafik mit maßgleichen Gegner-/Pilzanimationsphasen und eigenem Panzer. Terrain nutzt native Deck- und Füllkacheln. Jedes Biom erhält einen eigenen, wiederholbaren Himmel.
+- **R-067** – Verlässliche Gegner-/Itemregeln: Treffer-Schutz ist kein Stern, bewegte Panzer von oben stoppbar, Igel gefährlich, Pfeileicheln ohne Gravitation, Spechte warten bei Nähe; Erdbeere/Zauberstab/Schmetterling bewegen sich unterschiedlich.
 - **R-068** – Levelrhythmus aller 90 Level: kompakter gestaffelter Einstieg, individuelle Belohnungs-/Erholungsstellen, geschützte untere Routen und freiwillige Entdeckungsräume; alle Ziele und Bonusplattformen ohne Auto-Fixer erreichbar.
 - **R-069** – Röhrenzugänge prüfen die Fußposition auf dem Deckel; tiefe Levelstarts bleiben in der Kamera sichtbar und Hintergründe decken auch lange Level ab.
 - **R-070** – Physikalische Lösbarkeit verwendet die tatsächliche biomeabhängige Sprunghöhe und eine kürzere Flugzeit beim Aufwärtssprung; unerreichbare Höhen werden abgelehnt.
 
-- **R-071** – Zusätzliche Gegnerrollen: Flügel-Koopa verliert beim ersten Stomp die Flügel, Panzerkäfer widersteht Feuer und besitzt Panzerzustände, Bombengegner blinkt 1500 ms vor einer 90-px-Explosion; der Boss bleibt geschützt.
+- **R-071** – Zusätzliche Gegnerrollen: Flügelschnecke verliert beim ersten Stomp die Flügel, Panzerkäfer widersteht Feuer und besitzt Panzerzustände, Bombengegner blinkt 1500 ms vor einer 90-px-Explosion; der Boss bleibt geschützt.
 - **R-072** – Lianen erlauben optionales Klettern mit ↑/↓, Halten, direkten seitlichen Ausstieg und Z-Absprung; nur der eigene Klettermodus darf die Schwerkraft deaktivieren.
 - **R-073** – Rotierende Feuerarme bewegen vorhandene Kollisionskörper auf Game-Time, verursachen Schaden und lassen eine sichere Bodenroute frei.
-- **R-074** – Rote Münzringe zeigen einen Game-Time-Countdown, belohnen einen vollständigen Satz genau einmal und erlauben nach Ablauf und Verlassen einen neuen Versuch.
+- **R-074** – Rote Pilzringe zeigen einen Game-Time-Countdown, belohnen einen vollständigen Satz genau einmal und erlauben nach Ablauf und Verlassen einen neuen Versuch.
 - **R-075** – Die Erweiterung verteilt sich kuratiert auf 24 Level, bewahrt Einführungen, Pins und Bossarena sowie die tatsächliche Lösbarkeit aller 90 Level ohne die neuen Elemente; neue Figuren und Elemente haben gültige maßgleiche Texturen.
 
 - **R-076** – Knuffige Bilderbuchgrafik: gerundete, schattierte Spieler-, Gegner- und Objektgrafiken; alle Texture-Keys, nativen Framegrößen und Fußpositionen bleiben erhalten.
@@ -130,7 +130,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-079** – Zwölf eigenständige Hauptwege in L8/14/20/28/32/38/44/50/58/62/74/80: Schluchten, Galerien, Eisfelder, Turm, lange Verzweigungen, Dächer, Buchten, Maschinenetagen, Krater, Geistersäle, Felsbänder und Orbitinseln. Jeweils kompakt, ohne Pflicht-Sonderaktionen, alle Ziele und Bonusplattformen as-authored erreichbar. Keine Mover-/Feder-/Stachel-Vollausstattung dieser Rewrites; harte Pins bleiben erhalten.
 - **R-080** – Die Kamera folgt auf umgebauten Wegen und bei optionalen Rückwegen auch nach links. Vertikale Weltgrenzen und sichere Zielabschlüsse bleiben gültig.
 
-- **R-081** – Gesperrte Fahnen reagieren sichtbar auf Kontakt: fehlende Münzen bzw. Zeit/Boss werden im HUD, direkt am Ziel und mit gedrosseltem Kontakt-Popup angezeigt. Münztor-Level erlauben Rückwege per Kamera; L1-5 endet nach 25 Münzen beim Fahnenkontakt zuverlässig genau einmal.
+- **R-081** – Gesperrte Zielhäuser reagieren sichtbar auf Kontakt: fehlende Pilze bzw. Zeit/Boss werden im HUD, direkt am Ziel und mit gedrosseltem Kontakt-Popup angezeigt. Pilztor-Level erlauben Rückwege per Kamera; L1-5 endet nach 25 Pilze beim Hauskontakt zuverlässig genau einmal.
 
 - **R-082** – Sechs weitere eigenständige Hauptwege in L9/33/68/70/86/87: Pyramidenetagen, Wurzelkammern, Tempelhöfe, tiefe Grabung, Zugbrücke/Burggraben und Kerkerhöfe. Insgesamt 18 Identitäten; ohne Pflicht-Sonderaktionen, freie Rückwärtskamera, kleine/große Körper kollisionsfrei, gültige Coins/QBs und as-authored Lösbarkeit. L9 bewahrt Pilot-Feder und Käferrolle.
 
@@ -157,6 +157,11 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-095** – Die mobile Spielansicht passt die Kamerahöhe an das Querformat an. Vollbild lässt sich im Menü und im Spiel umschalten, sofern der Browser es unterstützt. Touch-Steuerung und Statusanzeigen bleiben sichtbar.
 
 - **R-096** – Beim Auftauchen ermöglicht eine gehaltene oder innerhalb von 120 ms erneut gedrückte Sprungtaste den Sprung an Land. Dies gilt für beide Figurgrößen, Tastatur und Touch. Überlappende Wasserbereiche lösen unter Wasser keinen Absprung aus.
+
+## Milli und das Zauberkörbchen
+
+- **R-097** – Milli trägt Zöpfe und ein Körbchen in jeder Pose. Hohle Stämme, Sprungblumen und Zielhäuser behalten ihre Kollisionsmaße.
+- **R-098** – Jedes Biom hat eine eigene Pilzsorte. Die Korbanzeige füllt sich in fünf Stufen pro 25 Pilze. Ein Goldpilz zählt als ein Fund und schenkt ein Leben. Bei einem Neustart im selben Durchlauf bleibt der Bonus verbraucht.
 
 ## Traceability
 
@@ -195,7 +200,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-018 | Load-Bearing-Schutz | tests/GameLogic.test.ts | should flag a brick that is the only path across a gap |
 | R-018 | Load-Bearing-Schutz | e2e/elements.test.ts | load-bearing brick survives bonk |
 | R-018 | Load-Bearing-Schutz | tests/NewElements.test.ts | removing any brick either keeps the level traversable or is flagged load-bearing |
-| R-019 | Münz-Tor sperrt Goal | e2e/elements.test.ts | coin gate locks goal |
+| R-019 | Pilz-Tor sperrt Goal | e2e/elements.test.ts | coin gate locks goal |
 | R-020 | coinGoal ≤ Coins | tests/PilotElements.test.ts | coinGoal never exceeds the coin count of the level |
 | R-021 | ensureSolvable erhält neue Felder | tests/NewElements.test.ts | ensureSolvable should preserve springs |
 | R-021 | ensureSolvable erhält neue Felder | tests/PilotElements.test.ts | ensureSolvable keeps springs |
@@ -222,7 +227,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-031 | Auto-Fixer ensureSolvable | tests/LevelSolvability.test.ts | original level data must not be mutated by ensureSolvable |
 | R-032 | Secret Rooms erreichbar | tests/PilotElements.test.ts | pilot levels keep the grasslands secret room intact and reachable |
 | R-033 | Pilot-Level-Vielfalt | tests/PilotElements.test.ts | each pilot level mixes at least 3 platform types |
-| R-033 | Pilot-Level-Vielfalt | tests/PilotElements.test.ts | desert level 11 keeps a crab/robot/spiny-heavy horde |
+| R-033 | Pilot-Level-Vielfalt | tests/PilotElements.test.ts | desert level 11 keeps a crab/robot/hedgehog-heavy horde |
 | R-034 | Biome-Finale-Mechaniken | tests/Phase9Features.test.ts | crumble platforms appear in the finale biomes |
 | R-035 | Scoring-Tabelle | e2e/elements.test.ts | big player destroys breakable brick |
 | R-035 | Scoring-Tabelle | e2e/elements.test.ts | stomp |
@@ -281,7 +286,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-062 | Runtime-Sprunghöhe | e2e/player-feel.test.ts | holding jump rises higher |
 | R-063 | Klassischer Leveleinstieg | tests/ClassicIntro.test.ts | provides a continuous safe running lane |
 | R-063 | Blockgruppen | tests/ClassicIntro.test.ts | introduces reachable power-up |
-| R-063 | Zieltreppe und Münzen | tests/ClassicIntro.test.ts | guides the final jump |
+| R-063 | Zieltreppe und Pilze | tests/ClassicIntro.test.ts | guides the final jump |
 | R-064 | Echte Notenlängen | tests/MusicArrangement.test.ts | preserves written note lengths |
 | R-064 | Biome-Motive | tests/MusicArrangement.test.ts | gives all fifteen biomes distinct hooks |
 | R-064 | Harmonische Melodien | tests/MusicArrangement.test.ts | anchors melodic downbeats |
@@ -298,8 +303,8 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-067 | Treffer und Stern | tests/EnemyRules.test.ts | keeps hit protection separate |
 | R-067 | Panzer und Stacheln | tests/EnemyRules.test.ts | stops moving shells from above |
 | R-067 | Item-Bewegung | tests/EnemyRules.test.ts | gives flowers, walking mushrooms |
-| R-067 | Piranha-Nähe | tests/EnemyRules.test.ts | holds hidden piranhas near |
-| R-067 | Bullet-Flug | e2e/enemy-behavior.test.ts | bullet bills keep horizontal flight |
+| R-067 | Specht-Nähe | tests/EnemyRules.test.ts | holds hidden woodpeckers near |
+| R-067 | Bullet-Flug | e2e/enemy-behavior.test.ts | dart acorns keep horizontal flight |
 | R-068 | Gestaffelter Einstieg | tests/WorldOneDesign.test.ts | introduces hills in a compact second level |
 | R-068 | Naturwelten | tests/NatureLevelPolish.test.ts | gives all 42 nature levels |
 | R-068 | Herausforderung | tests/ChallengeLevelPolish.test.ts | provides a broad recovery deck |
@@ -310,18 +315,18 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-070 | Aufwärtssprung | tests/Physics.test.ts | upward jump uses the shorter ballistic flight time |
 | R-070 | Gesamte Levelprüfung | tests/StrictPhysicsAudit.test.ts | reaches every authored goal and bonus platform |
 | R-024 | Finale Boss-Sperre | tests/GoalRules.test.ts | keeps the final flag locked |
-| R-024 | Boss und Feuerkraft | e2e/rendering-polish.test.ts | final boss gates the flag |
+| R-024 | Boss und Zauberkraft | e2e/rendering-polish.test.ts | final boss gates the flag |
 | R-024 | Kampagnenabschluss | tests/GoalRules.test.ts | ends the campaign after the final level |
-| R-071 | Flügel-Koopa | tests/ClassicEnemyRules.test.ts | removes wings on the first stomp |
+| R-071 | Flügelschnecke | tests/ClassicEnemyRules.test.ts | removes wings on the first stomp |
 | R-071 | Feuerfester Käfer | tests/ClassicEnemyRules.test.ts | makes armored beetles resist fire |
 | R-071 | Bombenwarnung | tests/ClassicEnemyRules.test.ts | arms bombs on a stomp or fireball |
 | R-071 | Bombenzeit und Radius | tests/ClassicEnemyRules.test.ts | uses game-time fuse duration |
-| R-071 | Runtime-Flügel | e2e/classic-expansion.test.ts | a winged koopa loses its wings |
+| R-071 | Runtime-Flügel | e2e/classic-expansion.test.ts | a winged snail loses its wings |
 | R-072 | Lianensteuerung | tests/ClassicElements.test.ts | climbs vines, holds still, jumps off |
 | R-072 | Runtime-Klettern | e2e/classic-expansion.test.ts | a vine supports climbing |
 | R-073 | Feuerarmbewegung | tests/ClassicElements.test.ts | rotates fire bars on game time |
 | R-073 | Sicherer Bodenweg | tests/ClassicExpansion.test.ts | places slow fire arms overhead |
-| R-074 | Einmalige Münzbelohnung | tests/ClassicElements.test.ts | reveals timed red coins |
+| R-074 | Einmalige Pilzbelohnung | tests/ClassicElements.test.ts | reveals timed red coins |
 | R-074 | Ablauf und Wiederholung | tests/ClassicElements.test.ts | expires trials in game time |
 | R-074 | Faire Sammlung | tests/ClassicExpansion.test.ts | offers timed red coins on contiguous safe shelves |
 | R-075 | Kuratierter Rollout | tests/ClassicExpansion.test.ts | curates twenty-four levels |
@@ -350,11 +355,11 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-080 | Rückwärtskamera | tests/CameraRules.test.ts | follows both directions |
 | R-080 | Runtime-Turmsprung | e2e/level-variety.test.ts | the cloud tower first ascent |
 
-| R-081 | Kontakt und fehlende Münzen | tests/GoalGateFeedback.test.ts | keeps level 1-5 contact detectable |
+| R-081 | Kontakt und fehlende Pilze | tests/GoalGateFeedback.test.ts | keeps level 1-5 contact detectable |
 | R-081 | Popup-Drosselung | tests/GoalGateFeedback.test.ts | throttles contact popups |
-| R-081 | Zielabschluss ab 25 Münzen | tests/GoalFinish.test.ts | finishes level 1-5 exactly |
+| R-081 | Zielabschluss ab 25 Pilze | tests/GoalFinish.test.ts | finishes level 1-5 exactly |
 | R-081 | Rückweg zum Sammeln | tests/CameraRules.test.ts | lets coin-gate players return |
-| R-081 | Runtime-Fahnenkontakt | e2e/elements.test.ts | T5: coin gate locks goal |
+| R-081 | Runtime-Hauskontakt | e2e/elements.test.ts | T5: coin gate locks goal |
 
 | R-082 | 18 aktive Identitäten | tests/VarietyRollout.test.ts | loads eighteen complete main-route identities |
 | R-082 | Kollisionsfreie Wege | tests/VarietyTraversal.test.ts | provides a sampled collision-clear |
@@ -380,7 +385,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-086 | Holz und Metall | tests/BloomChime.test.ts | plays a short wooden tap |
 | R-086 | Kolben und Paket | tests/PistonHall.test.ts | sounds one strike per landing window |
 | R-086 | Kopffreiheit in der Fabrik | tests/PistonHall.test.ts | leaves room above the first cap |
-| R-086 | Wüste und Münzschleifen | tests/DesertDirection.test.ts | can complete the two oasis loops |
+| R-086 | Wüste und Pilzschleifen | tests/DesertDirection.test.ts | can complete the two oasis loops |
 | R-086 | Meer und Wasserfontäne | tests/SeaDirection.test.ts | reads the real fountain body |
 | R-086 | Warnung vor Eiszapfen | tests/IceDirection.test.ts | warns before each icicle and lets a retreating player escape |
 | R-086 | Apfel im Obstgarten | tests/OrchardApple.test.ts | rolls over the second hill |
@@ -394,7 +399,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-086 | Panzer am hohlen Stamm | tests/MiddleDirection.test.ts | rewards a moving shell |
 | R-086 | Auftrieb der Bojen | tests/RisingBuoys.test.ts | follows the water surface |
 | R-086 | Bewegliche Landungen an Strand, Fabrik und Vulkan | tests/MiddleMovingLandmarks.test.ts | keeps every moving landing clear of authored fixed terrain throughout its cycle |
-| R-086 | Perle und sammelbarer Münzring | tests/PearlDiveRoute.test.ts | reveals six real pickups at the ring |
+| R-086 | Perle und sammelbarer Pilzring | tests/PearlDiveRoute.test.ts | reveals six real pickups at the ring |
 | R-086 | Paketfahrt durch die Fabrik | tests/ParcelRoute.test.ts | visits the lift, stack, rail and counter-belt in order |
 | R-086 | Rollende Sandsteintrommel | tests/SandstoneDrum.test.ts | carries grounded riders without changing a jump |
 | R-086 | Fallender Stempel | tests/LateDirection1112.test.ts | warns before the stamp falls |
@@ -453,3 +458,8 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-096 | Wasseroberfläche und Uferhöhe | tests/WaterExit.test.ts | clears high banks |
 | R-096 | Sprungfenster | tests/WaterExit.test.ts | allows a late press once |
 | R-096 | Ausstieg mit Tastatur und Touch | e2e/water-exit.test.ts | swims onto dry land |
+| R-097 | Milli | tests/StorybookPlayer.test.ts | shows Milli with woven basket |
+| R-097 | Waldobjekte | tests/WoodlandProps.test.ts | keeps collision frames for cottages |
+| R-098 | Pilzarten | tests/ForestFinds.test.ts | gives each biome its own mushroom |
+| R-098 | Korbfüllung | tests/ForestFinds.test.ts | fills the basket in five stages |
+| R-098 | Extraleben | e2e/forest-finds.test.ts | gold mushroom grants one life |

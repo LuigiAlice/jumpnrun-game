@@ -239,20 +239,6 @@ export class BootScene extends Phaser.Scene {
     g.fillCircle(20, 12, 3);
     g.generateTexture('cloud', 60, 40);
     
-    // PIPE decoration (for decoration list)
-    g.clear();
-    g.fillStyle(0x00a000, 1); g.fillRoundedRect(0, 0, 48, 24, 4);
-    g.fillStyle(0x00d800, 1); g.fillRoundedRect(4, 0, 8, 24, 2);
-    g.fillStyle(0x007000, 1); g.fillRoundedRect(36, 0, 8, 24, 2);
-    g.generateTexture('decoration_pipe', 48, 24);
-    
-    // FLAG
-    g.clear();
-    g.fillStyle(0x8B4513, 1); g.fillRect(6, 0, 4, 50);
-    g.fillStyle(0xFF0000, 1); g.fillTriangle(10, 5, 35, 12, 10, 20);
-    g.fillStyle(0xFFFFFF, 0.9); g.fillTriangle(10, 22, 25, 26, 10, 32);
-    g.generateTexture('flag', 40, 50);
-    
     // Difficulty markers for paths
     // Star marker - shows hard path
     g.clear();
@@ -281,58 +267,6 @@ export class BootScene extends Phaser.Scene {
     g.generateTexture('easy_marker', 20, 20);
     
     // === BIOME SPECIFIC DECORATIONS ===
-    
-    // Flower (grass world)
-    g.clear();
-    g.fillStyle(0x123c0c, 1);
-    g.fillRoundedRect(9, 19, 6, 13, 2.5);
-    g.fillStyle(0x2c7a28, 1);
-    g.fillRoundedRect(10, 19, 4, 13, 2);
-    g.fillEllipse(6, 26, 6, 3);
-    g.fillStyle(0x74d864, 0.7);
-    g.fillRect(11, 20, 1.5, 10);
-    g.fillStyle(0xc86898, 1);
-    for (let p = 0; p < 5; p++) {
-      const pa = (p / 5) * Math.PI * 2;
-      g.fillEllipse(12 + Math.cos(pa) * 4.4, 15 + Math.sin(pa) * 4.4, 5, 5);
-    }
-    g.fillStyle(0xFF86C8, 1);
-    g.fillCircle(12, 15, 5.4);
-    g.fillStyle(0xff7cc4, 0.55);
-    g.fillCircle(12, 14.6, 6.2);
-    g.fillStyle(0xffb8dc, 0.7);
-    g.fillEllipse(10.4, 13.4, 4.5, 3.5);
-    g.fillStyle(0xffe860, 1);
-    g.fillCircle(12, 15, 2.4);
-    g.fillStyle(0xfff8b4, 0.9);
-    g.fillCircle(11.3, 14.3, 1);
-    g.generateTexture('flower', 24, 32);
-
-    // Mushroom (grass world)
-    g.clear();
-    g.fillStyle(0x000000, 0.2);
-    g.fillEllipse(12, 26.5, 14, 3);
-    g.fillStyle(0xd8c8a8, 1);
-    g.fillRoundedRect(9, 17, 6, 10, 2.5);
-    g.fillStyle(0x8B4513, 0.5);
-    g.fillRoundedRect(12, 18, 2.5, 8, 1);
-    g.fillStyle(0xc05050, 1);
-    g.fillEllipse(12, 12, 22, 15);
-    g.fillStyle(0xf06860, 1);
-    g.fillEllipse(12, 11.5, 20, 13);
-    g.fillStyle(0xffa08a, 0.6);
-    g.fillEllipse(9, 8.5, 8, 5);
-    g.fillStyle(0xff8078, 0.3);
-    g.fillCircle(11, 10, 8.5);
-    g.fillStyle(0xFFFFFF, 1);
-    g.fillCircle(8, 10, 2.4); g.fillCircle(15, 8, 2);
-    g.fillCircle(14, 13, 1.6);
-    g.fillStyle(0xfff0f0, 0.85);
-    g.fillCircle(8, 9.4, 1);
-    g.fillStyle(0xffffff, 0.6);
-    g.fillCircle(9, 8.2, 1.2);
-    this.strokeOutline(g, 2, 4, 20, 13, 0xa04848);
-    g.generateTexture('mushroom', 24, 28);
     
     // Bat (cave world)
     g.clear();

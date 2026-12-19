@@ -10,8 +10,8 @@ interface Moment {
   destroy(): void;
 }
 
-export function booFacesPlayer(playerX: number, facingLeft: boolean, booX: number): boolean {
-  return (playerX < booX) !== facingLeft;
+export function wispFacesPlayer(playerX: number, facingLeft: boolean, wispX: number): boolean {
+  return (playerX < wispX) !== facingLeft;
 }
 
 export function orbitLanding(platforms: readonly Platform[], x: number, feet: number): number {
@@ -145,14 +145,14 @@ function mirrorGallery(scene: Phaser.Scene, player: Player, enemies: Enemies): M
           Math.abs(player.y - mirror.y) < 185;
         if (!nearPlayer) { g.setVisible(false); continue; }
 
-        const ghost = ghosts.find(enemy => enemy.active && enemy.getData('type') === 'boo' &&
+        const ghost = ghosts.find(enemy => enemy.active && enemy.getData('type') === 'wisp' &&
           !enemy.getData('defeated') && Math.abs(enemy.x - mirror.x) <= mirror.radius &&
           Math.abs(enemy.y - mirror.y) < 170);
         if (!ghost) { g.setVisible(false); continue; }
 
         const x = mirror.x + (ghost.x - mirror.x) * 0.12;
         const y = mirror.y + (ghost.y - mirror.y) * 0.11;
-        const shy = booFacesPlayer(player.x, player.flipX, ghost.x);
+        const shy = wispFacesPlayer(player.x, player.flipX, ghost.x);
         g.setVisible(true).clear();
         g.fillStyle(0xe7defa, 0.93).fillCircle(x, y, 17);
         g.fillStyle(0xd4c2eb, 0.9).fillEllipse(x - 9, y + 7, 18, 9);

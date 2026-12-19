@@ -34,7 +34,7 @@ export class TouchControls {
       this.taps.clear();
       refresh();
     };
-    const labels = { left: 'Links', right: 'Rechts', up: 'Hoch', down: 'Runter', jump: 'Sprung', fire: 'Feuer' };
+    const labels = { left: 'Links', right: 'Rechts', up: 'Hoch', down: 'Runter', jump: 'Sprung', fire: 'Zauber' };
     const arrows = { left: '←', right: '→', up: '↑', down: '↓' };
     for (const key of Object.keys(labels) as Key[]) {
       const button = document.createElement('button');

@@ -93,7 +93,7 @@ test('6-5 kicks a real shell into the hollow trunk', async ({ page }) => {
   await page.waitForFunction(() => !!(window as any).__game.scene.getScene('Game').middleDirection);
   await page.evaluate(() => {
     const scene = (window as any).__game.scene.getScene('Game');
-    const shell = scene.enemies.getChildren().find((e: any) => e.getData('type') === 'koopa' && Math.abs(e.x - 3900) < 120);
+    const shell = scene.enemies.getChildren().find((e: any) => e.getData('type') === 'snail' && Math.abs(e.x - 3900) < 120);
     scene.enemies.getChildren().filter((e: any) => e !== shell).forEach((e: any) => e.destroy());
     shell.setVelocityX(0);
     scene.testShell = shell;

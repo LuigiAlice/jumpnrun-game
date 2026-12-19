@@ -38,9 +38,9 @@ function cloudTower(): LevelData {
       createQB(300, 1410, 'oneup'),
     ],
     enemies: [
-      createEnemy(1250, 2212, 'goomba'),
-      createEnemy(1230, 1132, 'koopa'),
-      createEnemy(1680, 890, 'parakoopa'),
+      createEnemy(1250, 2212, 'forest_imp'),
+      createEnemy(1230, 1132, 'snail'),
+      createEnemy(1680, 890, 'winged_snail'),
     ],
     decorations: [
       createDeco(160, 2555, 'balloon'), createDeco(1740, 2016, 'flag'),

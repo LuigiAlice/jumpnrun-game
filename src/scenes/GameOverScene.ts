@@ -56,7 +56,7 @@ export class GameOverScene extends Phaser.Scene {
       fontStyle: 'bold'
     }).setOrigin(0.5);
 
-    this.add.text(centerX, 360, 'MÜNZEN: ' + this.coins, {
+    this.add.text(centerX, 360, 'PILZE: ' + this.coins, {
       fontSize: '36px',
       color: '#527e78',
       fontStyle: 'bold'

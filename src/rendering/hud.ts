@@ -32,13 +32,12 @@ export function drawHudCards(g: Phaser.GameObjects.Graphics, compact = false): v
       .fillStyle(0xfffcf0, 0.97).fillRoundedRect(x, 11, HUD_CARD_WIDTH, 57, 15)
       .lineStyle(2, 0x65818a, 0.55).strokeRoundedRect(x + 1, 12, HUD_CARD_WIDTH - 2, 55, 14)
       .fillStyle(accent).fillRoundedRect(x + 10, 64, 34, 3, 2);
+    if (icon === 'coin') continue; // Animated basket in GameScene
     const cx = x + 110, cy = 27;
     g.fillStyle(accent, 0.18).fillCircle(cx, cy, 12).fillStyle(accent).lineStyle(2, accent);
     if (icon === 'score') {
       g.fillTriangle(cx, cy - 8, cx + 7, cy + 5, cx - 7, cy + 5)
         .fillCircle(cx, cy + 1, 4);
-    } else if (icon === 'coin') {
-      g.strokeEllipse(cx, cy, 10, 16).lineBetween(cx, cy - 4, cx, cy + 4);
     } else if (icon === 'world') {
       g.lineBetween(cx - 5, cy + 8, cx - 5, cy - 8)
         .fillTriangle(cx - 4, cy - 8, cx + 8, cy - 4, cx - 4, cy + 1);

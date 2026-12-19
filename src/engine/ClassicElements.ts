@@ -96,7 +96,7 @@ export class ClassicElements {
 
   private createTrial(data: RedCoinChallenge): void {
     const ring = this.rings.create(data.x, data.y, 'red_ring') as Sprite;
-    const label = this.scene.add.text(data.x, data.y - 48, 'Rote Münzen', {
+    const label = this.scene.add.text(data.x, data.y - 48, 'Rote Pilze', {
       fontFamily: 'monospace', fontSize: '12px', color: '#ffd34e', stroke: '#25233b', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(10);
     const trial: CoinTrial = { data, ring, coins: [], label, state: 'ready', remainingMs: 0, collected: 0, lastSeconds: -1 };
@@ -228,7 +228,7 @@ export class ClassicElements {
     if (this.hud) {
       this.hud.setVisible(active !== null);
       if (active) {
-        const text = `Rote Münzen ${active.collected}/${active.coins.length} · ${Math.ceil(active.remainingMs / 1000)}s`;
+        const text = `Rote Pilze ${active.collected}/${active.coins.length} · ${Math.ceil(active.remainingMs / 1000)}s`;
         if (this.hud.text !== text) this.hud.setText(text);
       }
     }

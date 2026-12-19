@@ -114,11 +114,11 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
         createQB(4900, 420, 'flower'),
       ],
       enemies: [
-        createEnemy(800, 510, 'goomba'),
-        createEnemy(1440, 200, 'goomba'),
-        createEnemy(2350, 510, 'koopa'),
+        createEnemy(800, 510, 'forest_imp'),
+        createEnemy(1440, 200, 'forest_imp'),
+        createEnemy(2350, 510, 'snail'),
         // Keep the entire landing below the flowers clear on a missed jump.
-        createEnemy(3100, 510, 'goomba'),
+        createEnemy(3100, 510, 'forest_imp'),
       ],
       decorations: [
         createDeco(200, 510, 'tree'),
@@ -195,9 +195,9 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
         createQB(3710, 295, 'oneup'), createQB(6412, 420, 'coin'),
       ],
       enemies: [
-        createEnemy(850, 510, 'goomba'), createEnemy(1740, 390, 'goomba'),
-        createEnemy(2660, 510, 'koopa'), createEnemy(3310, 510, 'goomba'),
-        createEnemy(6720, 510, 'goomba'),
+        createEnemy(850, 510, 'forest_imp'), createEnemy(1740, 390, 'forest_imp'),
+        createEnemy(2660, 510, 'snail'), createEnemy(3310, 510, 'forest_imp'),
+        createEnemy(6720, 510, 'forest_imp'),
       ],
       decorations: [
         createDeco(260, 510, 'tree'), createDeco(1020, 510, 'bush'),
@@ -213,9 +213,9 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
   })(),
 
   // ============================================================
-  // Level 3 (Röhren & Geheimnisse): drei Röhrengruppen mit Piranhas,
+  // Level 3 (Röhren & Geheimnisse): drei Röhrengruppen mit Woodpeckers,
   // der zerbrechliche Brick exakt (1950, 420), ein Geheimraum mit
-  // brick_secret + 1-UP-Block, Grube mit Rand-Stufen, Zickzack-
+  // brick_secret + +1 Leben-Block, Grube mit Rand-Stufen, Zickzack-
   // Kletterpartie und ruhiger Zielauslauf.
   // ============================================================
   (() => {
@@ -266,7 +266,7 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
     coins.push(...coinDiamond(6900, 480, 70));
 
     return {
-      id: 3, name: 'Röhren und verborgene Nischen', width: 7800, height: 900, biome: 'grasslands',
+      id: 3, name: 'Hohle Stämme und verborgene Nischen', width: 7800, height: 900, biome: 'grasslands',
       platforms: landscape(platforms),
       movingPlatforms: [
         createMovingPlat(3800, 400, 110, 24, 'platform_easy', 'vertical', 90, 18),
@@ -280,15 +280,15 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
         createQB(6700, 430, 'star'),
       ],
       enemies: [
-        createEnemy(400, 520, 'goomba'),
-        createEnemy(1200, 520, 'goomba'),
-        createEnemy(2600, 460, 'piranha'),
-        createEnemy(2950, 460, 'piranha'),
-        createEnemy(3300, 460, 'piranha'),
-        createEnemy(5000, 460, 'koopa'),
-        createEnemy(5700, 460, 'koopa'),
-        createEnemy(6100, 460, 'goomba'),
-        createEnemy(6800, 520, 'goomba'),
+        createEnemy(400, 520, 'forest_imp'),
+        createEnemy(1200, 520, 'forest_imp'),
+        createEnemy(2600, 460, 'woodpecker'),
+        createEnemy(2950, 460, 'woodpecker'),
+        createEnemy(3300, 460, 'woodpecker'),
+        createEnemy(5000, 460, 'snail'),
+        createEnemy(5700, 460, 'snail'),
+        createEnemy(6100, 460, 'forest_imp'),
+        createEnemy(6800, 520, 'forest_imp'),
       ],
       decorations: [
         createDeco(250, 520, 'tree'),
@@ -380,14 +380,14 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
         createQB(7000, 490, 'mushroom'),
       ],
       enemies: [
-        createEnemy(300, 720, 'goomba'),
-        createEnemy(1400, 290, 'goomba'),
-        createEnemy(2300, 620, 'koopa'),
-        createEnemy(2905, 480, 'goomba'),
-        createEnemy(4000, 620, 'goomba'),
-        createEnemy(5450, 310, 'spiny'),
-        createEnemy(6400, 620, 'koopa'),
-        createEnemy(6900, 580, 'koopa'),
+        createEnemy(300, 720, 'forest_imp'),
+        createEnemy(1400, 290, 'forest_imp'),
+        createEnemy(2300, 620, 'snail'),
+        createEnemy(2905, 480, 'forest_imp'),
+        createEnemy(4000, 620, 'forest_imp'),
+        createEnemy(5450, 310, 'hedgehog'),
+        createEnemy(6400, 620, 'snail'),
+        createEnemy(6900, 580, 'snail'),
       ],
       decorations: [
         createDeco(200, 720, 'tree'),
@@ -464,7 +464,7 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
     coins.push(...coinDiamond(6200, 340, 60));
 
     return {
-      id: 5, name: 'Münzjagd auf den Terrassen', width: 6900, height: 900, biome: 'grasslands',
+      id: 5, name: 'Pilzsuche auf den Terrassen', width: 6900, height: 900, biome: 'grasslands',
       platforms: landscape(platforms),
       movingPlatforms: [
         createMovingPlat(3750, 560, 110, 24, 'platform_easy', 'circular', 100, 20),
@@ -478,21 +478,21 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
         createQB(6200, 290, 'oneup'),
       ],
       enemies: [
-        createEnemy(900, 620, 'goomba'),
-        createEnemy(700, 620, 'koopa'),
-        createEnemy(1070, 500, 'goomba'),
-        createEnemy(1280, 440, 'spiny'),
-        createEnemy(1480, 520, 'goomba'),
-        createEnemy(1600, 620, 'koopa'),
-        createEnemy(1900, 620, 'koopa'),
-        createEnemy(2150, 620, 'goomba'),
-        createEnemy(2933, 460, 'koopa'),
-        createEnemy(3400, 620, 'koopa'),
-        createEnemy(4000, 820, 'goomba'),
-        createEnemy(4300, 820, 'goomba'),
-        createEnemy(4700, 620, 'goomba'),
-        createEnemy(5100, 620, 'koopa'),
-        createEnemy(6100, 380, 'spiny'),
+        createEnemy(900, 620, 'forest_imp'),
+        createEnemy(700, 620, 'snail'),
+        createEnemy(1070, 500, 'forest_imp'),
+        createEnemy(1280, 440, 'hedgehog'),
+        createEnemy(1480, 520, 'forest_imp'),
+        createEnemy(1600, 620, 'snail'),
+        createEnemy(1900, 620, 'snail'),
+        createEnemy(2150, 620, 'forest_imp'),
+        createEnemy(2933, 460, 'snail'),
+        createEnemy(3400, 620, 'snail'),
+        createEnemy(4000, 820, 'forest_imp'),
+        createEnemy(4300, 820, 'forest_imp'),
+        createEnemy(4700, 620, 'forest_imp'),
+        createEnemy(5100, 620, 'snail'),
+        createEnemy(6100, 380, 'hedgehog'),
       ],
       decorations: [
         createDeco(200, 620, 'tree'),
@@ -580,15 +580,15 @@ export const GRASSLANDS_LEVELS: LevelData[] = [
         createQB(5600, 530, 'flower'),
       ],
       enemies: [
-        createEnemy(900, 620, 'goomba'),
-        createEnemy(1800, 620, 'koopa'),
-        createEnemy(1900, 620, 'koopa'),
-        createEnemy(2400, 550, 'spiny'),
-        createEnemy(2900, 380, 'goomba'),
-        createEnemy(4200, 620, 'goomba'),
-        createEnemy(5300, 620, 'koopa'),
-        createEnemy(6120, 550, 'koopa'),
-        createEnemy(7000, 310, 'spiny'),
+        createEnemy(900, 620, 'forest_imp'),
+        createEnemy(1800, 620, 'snail'),
+        createEnemy(1900, 620, 'snail'),
+        createEnemy(2400, 550, 'hedgehog'),
+        createEnemy(2900, 380, 'forest_imp'),
+        createEnemy(4200, 620, 'forest_imp'),
+        createEnemy(5300, 620, 'snail'),
+        createEnemy(6120, 550, 'snail'),
+        createEnemy(7000, 310, 'hedgehog'),
       ],
       decorations: [
         createDeco(200, 620, 'tree'),

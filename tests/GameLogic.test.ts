@@ -96,10 +96,10 @@ describe('Helper Functions', () => {
     });
 
     it('createEnemy should create valid enemy', () => {
-        const enemy = createEnemy(100, 200, 'goomba');
+        const enemy = createEnemy(100, 200, 'forest_imp');
         expect(enemy.x).toBe(100);
         expect(enemy.y).toBe(200);
-        expect(enemy.type).toBe('goomba');
+        expect(enemy.type).toBe('forest_imp');
     });
 
     it('createDeco should create valid decoration', () => {

@@ -35,7 +35,7 @@ describe('Challenge level identities', () => {
     expect(basin).toBeDefined();
     expect(top(basin) - top(level.platforms[0])).toBe(560);
     expect(level.goal.y).toBeGreaterThan(level.playerStart.y);
-    expect(level.enemies.some(enemy => enemy.type === 'bobomb')).toBe(true);
+    expect(level.enemies.some(enemy => enemy.type === 'pinecone')).toBe(true);
     expect(level.checkpoints?.some(point => point.x >= basin.x - basin.w / 2 && point.x <= basin.x + basin.w / 2)).toBe(true);
   });
 
@@ -44,7 +44,7 @@ describe('Challenge level identities', () => {
     const lowRoof = level.platforms.find(p => p.x === 770)!;
     expect(800 - (lowRoof.y + lowRoof.h / 2)).toBeGreaterThanOrEqual(100);
     expect(850 - Math.min(...level.platforms.map(top))).toBeGreaterThanOrEqual(300);
-    expect(level.enemies.filter(enemy => enemy.type === 'boo')).toHaveLength(3);
+    expect(level.enemies.filter(enemy => enemy.type === 'wisp')).toHaveLength(3);
     expect(level.width).toBeLessThan(5000);
   });
 

@@ -42,9 +42,9 @@ describe('Generated storybook assets', () => {
       for(const suffix of ['', '_walk1', '_walk2']) expect(assets.get(enemy+suffix)?.size).toEqual(size);
       expect(assets.get(enemy+'_walk1')?.shapes).not.toEqual(assets.get(enemy+'_walk2')?.shapes);
     }
-    expect(assets.get('koopa_shell')?.size).toEqual(assets.get('koopa')?.size);
-    expect(assets.get('koopa_shell')?.shapes.every(s=>s.bounds[1]>=18)).toBe(true);
-    for(const [a,b] of [['piranha_open','piranha_closed'],['boo','boo_shy'],['question','question_used']]) {
+    expect(assets.get('snail_shell')?.size).toEqual(assets.get('snail')?.size);
+    expect(assets.get('snail_shell')?.shapes.every(s=>s.bounds[1]>=18)).toBe(true);
+    for(const [a,b] of [['woodpecker_open','woodpecker_closed'],['wisp','wisp_shy'],['question','question_used']]) {
       expect(assets.get(a)?.size).toEqual(assets.get(b)?.size);
       expect(assets.get(a)?.shapes).not.toEqual(assets.get(b)?.shapes);
     }
@@ -52,7 +52,7 @@ describe('Generated storybook assets', () => {
   });
   it('draws rounded unclipped silhouettes and separate terrain caps, fills and pipe lips', () => {
     const assets=generateAssets(); assertBounded(assets); expect(assets.size).toBeGreaterThanOrEqual(70);
-    for(const type of ['goomba','koopa','robot','mushroom','flower']) {
+    for(const type of ['forest_imp','snail','robot','mushroom','flower']) {
       expect(assets.get(type)?.shapes.some(s=>s.kind==='ellipse')).toBe(true);
       expect(new Set(assets.get(type)?.shapes.map(s=>s.color)).size).toBeGreaterThan(5);
     }

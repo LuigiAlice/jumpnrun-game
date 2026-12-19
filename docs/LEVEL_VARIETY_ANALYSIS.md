@@ -77,7 +77,7 @@ Die Auswahl mischt Formen über die Kampagne. Die ersten zwölf vollständigen R
 | L44 Gezeitenstrand | In Buchten absteigen und auf Stegen weiterkommen | Untere sichere Bögen und obere kurze Sprungpassagen mit sichtbarer Wiedervereinigung | Statische Küstenform; Wasser unterstützt |
 | L50 Maschinenkreuzung | Sich durch querliegende Maschinenetagen bewegen | Kurze Richtungswechsel und vertikale Verbindungen statt langer Stahlträgerlinie | Statische sichere Route; Förderband-/Mover-Abzweige |
 | L58 Krater | Auf der Innenseite eines Kraters hinabsteigen | Abstieg, ruhige Mitte, kurzer Ausstieg; Gefahren an angekündigten Kanten | Statische Stufen, kleinere Sprungreserve bei g=2200 |
-| L62 Spiegelgalerie | Beobachten, umdrehen und weitergehen | Kurze Boo-Begegnungen in verbundenen Räumen, dazwischen ruhige Übergänge | Bestehende Blickkontakt-KI; keine Türpflicht |
+| L62 Spiegelgalerie | Beobachten, umdrehen und weitergehen | Kurze Waldgeist-Begegnungen in verbundenen Räumen, dazwischen ruhige Übergänge | Bestehende Blickkontakt-KI; keine Türpflicht |
 | L74 Canyon | Mehrere versetzte Felsbänder überqueren | Breite Auffangbänder unten und kurze exponierte Verbindungen oben | Statische Geometrie; Bröckeln nur auf Bonusweg |
 | L80 Planetenbogen | In großen Bögen durch eine offene Raumfolge springen | Wenige weit auseinanderliegende große Körper statt vieler gleich kleiner Tritte | g=1000, keine Federpflicht, sichtbare Landungen |
 
@@ -114,7 +114,7 @@ L1/L2 behalten ihre Einführungen, L11 seinen Gegner-Pin, L37 den tragenden Bric
 | L44 | 4230 × 1140 | Zwei Buchten, unterschiedliche obere Steg-/Felswege |
 | L50 | 3400 × 1720 | Maschinenetagen mit Hin-, Rück- und erneutem Hinweg |
 | L58 | 4100 × 1480 | Kraterabstieg, ruhige Talsohle und kurzer Ausstieg |
-| L62 | 4200 × 1150 | Galerie, Treppenhalle, Dachkammer und Boo-Begegnungen |
+| L62 | 4200 × 1150 | Galerie, Treppenhalle, Dachkammer und Waldgeist-Begegnungen |
 | L74 | 4600 × 1400 | Exponiertes Felsband und tiefer langer Auffangweg |
 | L80 | 4800 × 1100 | Fünf große Orbitinseln, 300–320 px Luftquerungen |
 

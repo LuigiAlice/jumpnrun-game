@@ -48,9 +48,9 @@ it('responds once to real landings on alternating canyon walls', () => {
   direction.destroy();
 });
 
-it('starts a crack wave on an actual thwomp impact and releases its graphics', () => {
+it('starts a crack wave on an actual falling_stump impact and releases its graphics', () => {
   const { direction, art, enemies, note } = fixture(78);
-  const state: Record<string, unknown> = { type: 'thwomp', isReturning: false };
+  const state: Record<string, unknown> = { type: 'falling_stump', isReturning: false };
   enemies.push({ active: true, x: 3400, y: 730, getData: (key: string) => state[key] });
   direction.update(16);
   expect(note).not.toHaveBeenCalled();
@@ -79,7 +79,7 @@ it('draws each scene against its authored level without retaining scene resource
   for (const id of CANYON_SPACE_DIRECTION_IDS) {
     const { direction, art, enemies, body } = fixture(id);
     enemies.push({ active: true, x: body.center.x, y: 300, getData: (key: string) =>
-      key === 'type' ? (id === 77 ? 'lakitu' : 'ufo') : 0 });
+      key === 'type' ? (id === 77 ? 'owl' : 'ufo') : 0 });
     direction.update(16, 4000, new Map(), 1);
     expect(art.clear, `L${id}`).toHaveBeenCalledOnce();
     direction.destroy();

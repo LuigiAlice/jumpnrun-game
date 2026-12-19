@@ -54,7 +54,7 @@ export class CastleShellBowling {
     const deckBody = this.deck.body as Phaser.Physics.Arcade.StaticBody;
     deckBody.checkCollision.left = deckBody.checkCollision.right = deckBody.checkCollision.down = false;
     this.deckCollider = scene.physics.add.collider(player, this.deck);
-    this.shell = scene.physics.add.sprite(shellStart, top - 17, 'koopa_shell');
+    this.shell = scene.physics.add.sprite(shellStart, top - 17, 'snail_shell');
     const body = this.shell.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false).setSize(28, 16, false).setOffset(2, 18);
     body.reset(shellStart, top - 17);

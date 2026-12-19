@@ -116,14 +116,14 @@ describe('Pilot Levels (1-12): spikes', () => {
         expect(ALL_LEVELS[0].spikes || []).toHaveLength(0);
     });
 
-    it('desert level 11 keeps a crab/robot/spiny-heavy horde (15-20 enemies)', () => {
+    it('desert level 11 keeps a crab/robot/hedgehog-heavy horde (15-20 enemies)', () => {
         const horde = ALL_LEVELS[10].enemies;
         expect(horde.length).toBeGreaterThanOrEqual(15);
         expect(horde.length).toBeLessThanOrEqual(20);
         const types = new Set(horde.map(e => e.type));
         expect(types.has('crab')).toBe(true);
         expect(types.has('robot')).toBe(true);
-        expect(types.has('spiny')).toBe(true);
+        expect(types.has('hedgehog')).toBe(true);
     });
 });
 

@@ -13,7 +13,7 @@ async function startLevel(page: Page, levelIndex = 0) {
 async function overlapGroundEnemy(page: Page, star: boolean) {
   await page.evaluate(isStar => {
     const scene = (window as any).__game.scene.getScene('Game');
-    const enemy = scene.enemies.getChildren().find((e: any) => e.getData('type') === 'goomba');
+    const enemy = scene.enemies.getChildren().find((e: any) => e.getData('type') === 'forest_imp');
     scene.enemyProbe = enemy;
     enemy.body.reset(800, 509);
     enemy.setVelocity(0, 0);
@@ -42,13 +42,13 @@ test('hit protection does not kill enemies while a star does', async ({ page }) 
   });
 });
 
-test('a moving koopa shell can be stopped by landing on it', async ({ page }) => {
+test('a moving snail shell can be stopped by landing on it', async ({ page }) => {
   await startLevel(page);
   await page.evaluate(() => {
     const s = (window as any).__game.scene.getScene('Game');
     s.enemies.getChildren().forEach((e: any) => e.destroy());
-    const shell = s.enemies.create(300, 513, 'koopa_shell');
-    shell.setData('type', 'koopa').setData('state', 'shell_moving').setData('noEdgeDetection', true);
+    const shell = s.enemies.create(300, 513, 'snail_shell');
+    shell.setData('type', 'snail').setData('state', 'shell_moving').setData('noEdgeDetection', true);
     shell.body.setSize(28, 16, false).setOffset(2, 18);
     shell.setVelocity(0, 0);
     s.shellProbe = shell;
@@ -59,14 +59,14 @@ test('a moving koopa shell can be stopped by landing on it', async ({ page }) =>
   expect(await page.evaluate(() => {
     const s = (window as any).__game.scene.getScene('Game');
     return { alive: !s.isDead, texture: s.shellProbe.texture.key, shellVx: s.shellProbe.body.velocity.x };
-  })).toEqual({ alive: true, texture: 'koopa_shell', shellVx: 0 });
+  })).toEqual({ alive: true, texture: 'snail_shell', shellVx: 0 });
 });
 
-test('bullet bills keep horizontal flight without gravity', async ({ page }) => {
+test('dart acorns keep horizontal flight without gravity', async ({ page }) => {
   await startLevel(page, 25);
   expect(await page.evaluate(() => {
     const s = (window as any).__game.scene.getScene('Game');
-    const bullet = s.enemies.getChildren().find((e: any) => e.getData('type') === 'bullet_bill');
+    const bullet = s.enemies.getChildren().find((e: any) => e.getData('type') === 'dart_acorn');
     return bullet ? { found: true, gravity: bullet.body.allowGravity, vy: bullet.body.velocity.y } : { found: false };
   })).toEqual({ found: true, gravity: false, vy: 0 });
 });

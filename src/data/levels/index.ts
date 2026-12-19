@@ -1,4 +1,4 @@
-// 100 Levels - 15 Biome (Super Mario inspired)
+// Milli und das Zauberkörbchen · 90 Level in 15 Biomen
 
 // Re-export helpers from separate file to avoid circular imports
 export { createPlat, createCoin, createQB, createEnemy, createDeco, createGoal, createMovingPlat, createSpring, createSpike, canBreakBrick, isBrickLoadBearing, createCrumblePlat, createConveyorPlat, createIcePlat, createCheckpoint, createWindZone, createWaterZone, createKey, createDoor, createCannon, staircase, plateauSection, pitFloor, twoTierSection, islandCluster, zigzagClimb, overhangSection, coinArc, coinDiamond, coinTrail, coinLadder, seg } from './helpers';
@@ -16,9 +16,9 @@ export type PlatformType =
   | 'lava' | 'wood' | 'ruins' | 'space' | 'water' | 'bubble' | 'hidden';
 
 export type EnemyType = 
-  | 'goomba' | 'koopa' | 'piranha' | 'spiny' | 'boo' | 'thwomp'
-  | 'lakitu' | 'bullet_bill' | 'fireball' | 'crab' | 'robot'
-  | 'ghost' | 'squid' | 'ufo' | 'boss' | 'parakoopa' | 'buzzy_beetle' | 'bobomb';
+  | 'forest_imp' | 'snail' | 'woodpecker' | 'hedgehog' | 'wisp' | 'falling_stump'
+  | 'owl' | 'dart_acorn' | 'fireball' | 'crab' | 'robot'
+  | 'ghost' | 'squid' | 'ufo' | 'boss' | 'winged_snail' | 'crystal_beetle' | 'pinecone';
 
 export type QuestionBlockContent = 'coin' | 'mushroom' | 'flower' | 'star' | 'oneup';
 

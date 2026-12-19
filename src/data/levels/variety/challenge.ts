@@ -41,8 +41,8 @@ function machineShaft(): LevelData {
     ],
     questionBlocks: [{ x: 550, y: 1300, contents: 'mushroom' }, { x: 2100, y: 1060, contents: 'flower' }],
     enemies: [
-      { x: 1040, y: 1402, type: 'robot' }, { x: 2450, y: 1162, type: 'buzzy_beetle' },
-      { x: 3010, y: 442, type: 'robot' }, { x: 1220, y: 442, type: 'goomba' },
+      { x: 1040, y: 1402, type: 'robot' }, { x: 2450, y: 1162, type: 'crystal_beetle' },
+      { x: 3010, y: 442, type: 'robot' }, { x: 1220, y: 442, type: 'forest_imp' },
     ],
     decorations: [
       { x: 500, y: 1490, type: 'gear' }, { x: 1800, y: 1250, type: 'pipe' },
@@ -77,8 +77,8 @@ function craterDescent(): LevelData {
     ],
     questionBlocks: [{ x: 380, y: 260, contents: 'mushroom' }, { x: 2250, y: 820, contents: 'flower' }],
     enemies: [
-      { x: 900, y: 482, type: 'goomba' }, { x: 1700, y: 762, type: 'bobomb' },
-      { x: 3650, y: 562, type: 'koopa' },
+      { x: 900, y: 482, type: 'forest_imp' }, { x: 1700, y: 762, type: 'pinecone' },
+      { x: 3650, y: 562, type: 'snail' },
     ],
     decorations: [
       { x: 600, y: 420, type: 'ember' }, { x: 1200, y: 730, type: 'lava-rock' },
@@ -114,8 +114,8 @@ function ghostRooms(): LevelData {
     ],
     questionBlocks: [{ x: 330, y: 680, contents: 'mushroom' }, { x: 1880, y: 730, contents: 'flower' }],
     enemies: [
-      { x: 950, y: 715, type: 'boo' }, { x: 1850, y: 760, type: 'boo' },
-      { x: 2900, y: 415, type: 'boo' },
+      { x: 950, y: 715, type: 'wisp' }, { x: 1850, y: 760, type: 'wisp' },
+      { x: 2900, y: 415, type: 'wisp' },
     ],
     decorations: [
       { x: 580, y: 640, type: 'cobweb' }, { x: 980, y: 640, type: 'chain' },
@@ -159,8 +159,8 @@ function canyonBands(): LevelData {
     ],
     questionBlocks: [{ x: 350, y: 300, contents: 'mushroom' }, { x: 2400, y: 860, contents: 'oneup' }],
     enemies: [
-      { x: 1460, y: 372, type: 'spiny' }, { x: 2790, y: 382, type: 'koopa' },
-      { x: 2560, y: 962, type: 'goomba' }, { x: 3950, y: 402, type: 'goomba' },
+      { x: 1460, y: 372, type: 'hedgehog' }, { x: 2790, y: 382, type: 'snail' },
+      { x: 2560, y: 962, type: 'forest_imp' }, { x: 3950, y: 402, type: 'forest_imp' },
     ],
     decorations: [
       { x: 600, y: 490, type: 'formation' }, { x: 1500, y: 480, type: 'eagle' },

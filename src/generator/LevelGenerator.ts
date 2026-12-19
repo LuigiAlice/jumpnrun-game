@@ -15,7 +15,7 @@ export interface LevelData {
     platforms: Platform[];
     coins: { x: number; y: number }[];
     questionBlocks: { x: number; y: number; contents: 'coin' | 'mushroom' | 'flower' | 'star' }[];
-    enemies: { x: number; y: number; type: 'goomba' | 'koopa' | 'piranha' }[];
+    enemies: { x: number; y: number; type: 'forest_imp' | 'snail' | 'woodpecker' }[];
     decorations: { x: number; y: number; type: 'tree' | 'bush' | 'cloud' | 'pipe' | 'flag' | 'star_marker' | 'coin_marker' }[];
     playerStart: { x: number; y: number };
     goal: { x: number; y: number };
@@ -55,7 +55,7 @@ export function generateLevel(levelIndex: number): LevelData {
     const platforms: Platform[] = [];
     const coins: { x: number; y: number }[] = [];
     const questionBlocks: { x: number; y: number; contents: 'coin' | 'mushroom' | 'flower' | 'star' }[] = [];
-    const enemies: { x: number; y: number; type: 'goomba' | 'koopa' | 'piranha' }[] = [];
+    const enemies: { x: number; y: number; type: 'forest_imp' | 'snail' | 'woodpecker' }[] = [];
     const decorations: { x: number; y: number; type: 'tree' | 'bush' | 'cloud' | 'pipe' | 'flag' | 'star_marker' | 'coin_marker' }[] = [];
 
     const difficulty = Math.min(levelIndex / 50, 1);
@@ -95,7 +95,7 @@ export function generateLevel(levelIndex: number): LevelData {
             
             // Basic enemies on main path
             if (platW > 120 && random() < 0.25) {
-                enemies.push({ x: plat.x, y: plat.y - 20, type: 'goomba' });
+                enemies.push({ x: plat.x, y: plat.y - 20, type: 'forest_imp' });
             }
             
             // === ADD ALTERNATIVE PATHS (medium/hard) ===
@@ -143,7 +143,7 @@ export function generateLevel(levelIndex: number): LevelData {
                     questionBlocks.push({ x: hardPlat.x, y: hardPlat.y - 64, contents: random() < 0.5 ? 'star' : 'flower' });
                 }
                 if (random() < 0.2) {
-                    enemies.push({ x: hardPlat.x, y: hardPlat.y - 16, type: 'koopa' });
+                    enemies.push({ x: hardPlat.x, y: hardPlat.y - 16, type: 'snail' });
                 }
                 timeBonus += 10;
             }
@@ -161,7 +161,7 @@ export function generateLevel(levelIndex: number): LevelData {
                         coins.push({ x: pipePlat.x, y: baseY - pipeH - 50 });
                     }
                     if (random() < 0.4) {
-                        enemies.push({ x: pipePlat.x, y: baseY - pipeH - 25, type: 'piranha' });
+                        enemies.push({ x: pipePlat.x, y: baseY - pipeH - 25, type: 'woodpecker' });
                     }
                     timeBonus += 5;
                 }

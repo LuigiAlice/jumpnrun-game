@@ -13,7 +13,7 @@ const testsDir = dirname(fileURLToPath(import.meta.url));
  * Root Cause der Regression (commit e345c5e): Phaser Arcade `body.y` ist die
  * OBERKANTE des Bodies. Die alte Formel `e.body.y - e.body.height / 2` lag
  * `halfHeight` ueber der echten Gegner-Oberkante, wodurch der Toleranz-Puffer
- * von 15px negativ wurde (Goomba h=42: 15 - 21 = -6px). Nach der Collider-
+ * von 15px negativ wurde (ForestImp h=42: 15 - 21 = -6px). Nach der Collider-
  * Separation liegt playerFeet exakt auf der Body-Oberkante -> isStomping war
  * immer false -> playerHit(). Stompen war unmoeglich.
  *
@@ -40,8 +40,8 @@ function isStomping(
 }
 
 describe('Stomp Mechanics', () => {
-    // Goomba: Texture 28x42, Body haengt an der Textur -> body.y = Sprite-Top
-    const makeGoomba = (x: number, topY: number) => ({
+    // ForestImp: Texture 28x42, Body haengt an der Textur -> body.y = Sprite-Top
+    const makeForestImp = (x: number, topY: number) => ({
         x,
         displayWidth: 28,
         body: { y: topY },
@@ -55,32 +55,32 @@ describe('Stomp Mechanics', () => {
     it('stompt wenn Fuesse exakt auf Gegner-Oberkante landen (Fallend)', () => {
         // Spieler-Fuesse auf Hoehe der Gegner-Body-Oberkante (typischer Collider-Kontakt)
         const player = makePlayerBody(456, 300); // bottom = 488
-        const goomba = makeGoomba(1622, 488);    // body.y = 488 = Oberkante
-        expect(isStomping(player, 1622, goomba)).toBe(true);
+        const forest_imp = makeForestImp(1622, 488);    // body.y = 488 = Oberkante
+        expect(isStomping(player, 1622, forest_imp)).toBe(true);
     });
 
     it('stompt innerhalb des 15px-Toleranz-Fensters an der Oberkante', () => {
         const player = makePlayerBody(471, 200); // bottom = 503 = enemyTop + 15
-        const goomba = makeGoomba(1622, 488);
-        expect(isStomping(player, 1622, goomba)).toBe(true);
+        const forest_imp = makeForestImp(1622, 488);
+        expect(isStomping(player, 1622, forest_imp)).toBe(true);
     });
 
     it('kein Stomp bei tiefem Seitkontakt (Fuesse unter Oberkante+15)', () => {
         const player = makePlayerBody(488, 100); // bottom = 520 > 488 + 15
-        const goomba = makeGoomba(1622, 488);
-        expect(isStomping(player, 1622, goomba)).toBe(false);
+        const forest_imp = makeForestImp(1622, 488);
+        expect(isStomping(player, 1622, forest_imp)).toBe(false);
     });
 
     it('kein Stomp beim Aufwaertsspringen von unten', () => {
         const player = makePlayerBody(456, -900); // steigend
-        const goomba = makeGoomba(1622, 488);
-        expect(isStomping(player, 1622, goomba)).toBe(false);
+        const forest_imp = makeForestImp(1622, 488);
+        expect(isStomping(player, 1622, forest_imp)).toBe(false);
     });
 
     it('kein Stomp bei horizontaler Versetzung ausserhalb des Gegner-Koerpers', () => {
         const player = makePlayerBody(456, 300);
-        const goomba = makeGoomba(1622, 488);
-        expect(isStomping(player, 1622 + 30, goomba)).toBe(false);
+        const forest_imp = makeForestImp(1622, 488);
+        expect(isStomping(player, 1622 + 30, forest_imp)).toBe(false);
     });
 
     it('Source-Guard: enemyTop muss aus e.body.y (Body-Oberkante) stammen', () => {
@@ -97,7 +97,7 @@ describe('Stomp Mechanics', () => {
 
     it('Source-Guard: Nicht-stompbare Gegner-Liste intakt', () => {
         const src = readFileSync(join(testsDir, '..', 'src', 'scenes', 'GameScene.ts'), 'utf8');
-        for (const t of ['piranha', 'thwomp', 'boo', 'lakitu', 'bullet_bill', 'fireball', 'boss']) {
+        for (const t of ['woodpecker', 'falling_stump', 'wisp', 'owl', 'dart_acorn', 'fireball', 'boss']) {
             expect(src, `NON_STOMPABLE fehlt '${t}'`).toContain(`'${t}'`);
         }
     });

@@ -32,8 +32,8 @@ function castleMoat(): LevelData {
     ],
     questionBlocks: [{ x: 360, y: 380, contents: 'mushroom' }, { x: 2250, y: 960, contents: 'flower' }],
     enemies: [
-      { x: 1400, y: 402, type: 'koopa' }, { x: 2270, y: 382, type: 'spiny' },
-      { x: 2630, y: 1062, type: 'goomba' }, { x: 3190, y: 402, type: 'koopa' },
+      { x: 1400, y: 402, type: 'snail' }, { x: 2270, y: 382, type: 'hedgehog' },
+      { x: 2630, y: 1062, type: 'forest_imp' }, { x: 3190, y: 402, type: 'snail' },
     ],
     decorations: [
       { x: 500, y: 540, type: 'banner' }, { x: 1490, y: 470, type: 'chain' },
@@ -74,8 +74,8 @@ function dungeonRooms(): LevelData {
     ],
     questionBlocks: [{ x: 260, y: 1040, contents: 'mushroom' }, { x: 2470, y: 1060, contents: 'flower' }],
     enemies: [
-      { x: 1440, y: 902, type: 'buzzy_beetle' }, { x: 2370, y: 1162, type: 'koopa' },
-      { x: 3370, y: 802, type: 'goomba' },
+      { x: 1440, y: 902, type: 'crystal_beetle' }, { x: 2370, y: 1162, type: 'snail' },
+      { x: 3370, y: 802, type: 'forest_imp' },
     ],
     decorations: [
       { x: 460, y: 1010, type: 'chain' }, { x: 960, y: 1080, type: 'torch' },

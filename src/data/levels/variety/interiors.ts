@@ -30,7 +30,7 @@ function pyramidGalleries(): LevelData {
       ...coinTrail(2390, 552, 3210, 552, 7),
     ],
     questionBlocks: [createQB(380, 1160, 'mushroom'), createQB(1680, 800, 'flower'), createQB(2990, 480, 'oneup')],
-    enemies: [createEnemy(980, 1262, 'goomba'), createEnemy(2020, 1262, 'buzzy_beetle'), createEnemy(1570, 902, 'koopa'), createEnemy(1870, 542, 'goomba'), createEnemy(2850, 582, 'koopa')],
+    enemies: [createEnemy(980, 1262, 'forest_imp'), createEnemy(2020, 1262, 'crystal_beetle'), createEnemy(1570, 902, 'snail'), createEnemy(1870, 542, 'forest_imp'), createEnemy(2850, 582, 'snail')],
     decorations: [createDeco(580, 1320, 'pyramid'), createDeco(1380, 1310, 'rock'), createDeco(780, 970, 'torch'), createDeco(2130, 970, 'torch'), createDeco(1390, 390, 'sun'), createDeco(3200, 650, 'palm')],
     checkpoints: [{ x: 1900, y: 892 }],
     springs: [{ x: 3070, y: 600 }], // Retain pilot spring distribution; the terrace needs no launch.
@@ -71,7 +71,7 @@ function rootChambers(): LevelData {
       ...coinTrail(2300, 512, 2400, 512, 3), ...coinTrail(3690, 532, 4270, 532, 6),
     ],
     questionBlocks: [createQB(180, 640, 'mushroom'), createQB(2450, 670, 'flower'), createQB(3980, 460, 'oneup')],
-    enemies: [createEnemy(690, 742, 'goomba'), createEnemy(1460, 692, 'koopa'), createEnemy(1960, 482, 'goomba'), createEnemy(2870, 852, 'buzzy_beetle'), createEnemy(3850, 562, 'koopa')],
+    enemies: [createEnemy(690, 742, 'forest_imp'), createEnemy(1460, 692, 'snail'), createEnemy(1960, 482, 'forest_imp'), createEnemy(2870, 852, 'crystal_beetle'), createEnemy(3850, 562, 'snail')],
     decorations: [createDeco(220, 805, 'tree'), createDeco(580, 650, 'log'), createDeco(1300, 880, 'mushroom'), createDeco(1930, 540, 'log'), createDeco(2480, 850, 'tree'), createDeco(2830, 750, 'vine'), createDeco(4130, 630, 'tree')],
     checkpoints: [{ x: 2190, y: 622 }, { x: 3450, y: 622 }],
     timeBonus: 120,

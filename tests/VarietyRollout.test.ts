@@ -33,13 +33,13 @@ it('loads eighteen complete main-route identities while leaving the other sevent
       `L${level.id} buried coin at ${coin.x},${coin.y}`).toBe(false);
     }
     for (const enemy of level.enemies) {
-      if (enemy.type === 'parakoopa') for (const offset of [-48, 48]) {
+      if (enemy.type === 'winged_snail') for (const offset of [-48, 48]) {
         expect(level.platforms.some(p => Math.abs(p.x - enemy.x) < p.w / 2 + 17
           && enemy.y + offset + 17 > p.y - p.h / 2
           && enemy.y + offset - 17 < p.y + p.h / 2), `L${level.id} full winged flight arc`).toBe(false);
       }
       expect(Math.abs(enemy.x - level.playerStart.x), `L${level.id} enemy spawn grace`).toBeGreaterThanOrEqual(500);
-      if (['goomba', 'koopa', 'spiny', 'robot', 'crab', 'buzzy_beetle', 'bobomb'].includes(enemy.type)) {
+      if (['forest_imp', 'snail', 'hedgehog', 'robot', 'crab', 'crystal_beetle', 'pinecone'].includes(enemy.type)) {
         expect(level.platforms.some(p => p.type !== 'lava' && Math.abs(p.x - enemy.x) < p.w / 2
           && p.y - p.h / 2 >= enemy.y && p.y - p.h / 2 - enemy.y <= 60), `L${level.id} grounded enemy`).toBe(true);
       }

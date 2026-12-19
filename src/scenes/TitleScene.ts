@@ -1,3 +1,4 @@
+import { FUNGI } from '../art/forestFinds';
 import Phaser from 'phaser';
 import { MusicPlayer } from '../audio/musicPlayer';
 import { BIOME_MUSIC } from '../audio/biomeMusic';
@@ -29,6 +30,8 @@ export class TitleScene extends Phaser.Scene {
     private selectedBiome: number = 0;
     private selectedLevel: number = 0;
     private startButton!: Phaser.GameObjects.Container;
+    private findPreview!: Phaser.GameObjects.Image;
+    private findName!: Phaser.GameObjects.Text;
     private levelLabel!: Phaser.GameObjects.Text;
     private levelGrid!: Phaser.GameObjects.Container;
     private backgroundImage!: Phaser.GameObjects.Image;
@@ -81,11 +84,26 @@ export class TitleScene extends Phaser.Scene {
             return;
         }
         const card = this.add.graphics();
+        for (const x of [126, 1074]) {
+            card.fillStyle(0x387663, 0.3).fillEllipse(x, 512, 172, 28);
+        }
+        this.add.image(126, 512, 'title_milli').setOrigin(0.5, 1);
+        this.add.image(185, 494, 'wildflower').setScale(1.7);
+        this.add.image(1074, 478, 'basket_5').setScale(2.4);
+        this.findPreview = this.add.image(1074, 370, 'find_grasslands0').setScale(3);
+        this.tweens.add({ targets: this.findPreview, y: 356, duration: 1050, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.findName = this.add.text(1074, 548, '', {
+            fontFamily: 'Trebuchet MS, sans-serif', fontSize: '19px', color: '#264c49', stroke: '#fff9e9', strokeThickness: 5,
+        }).setOrigin(0.5);
+        this.add.image(464, 666, 'find_golden0');
+        this.add.text(488, 666, 'Goldpilz sammeln für ein Extraleben', {
+            fontFamily: 'Trebuchet MS, sans-serif', fontSize: '16px', color: '#38565a', stroke: '#fff9e9', strokeThickness: 4,
+        }).setOrigin(0, 0.5);
         card.fillStyle(0x355568, 0.12).fillRoundedRect(252, 284, 696, 292, 28);
         card.fillStyle(0xfffcf0, 0.93).fillRoundedRect(252, 278, 696, 292, 28);
         card.lineStyle(2, 0xffffff, 0.95).strokeRoundedRect(252, 278, 696, 292, 28);
 
-        this.add.text(centerX, 60, 'SUPER JUMP WORLD', {
+        this.add.text(centerX, 60, 'Milli und das Zauberkörbchen', {
             fontSize: '48px',
             fontFamily: 'Fredoka, Trebuchet MS, sans-serif',
             color: '#fff4be',
@@ -104,7 +122,7 @@ export class TitleScene extends Phaser.Scene {
         this.createStartButton();
 
         // Control help
-        this.add.text(centerX, GAME_HEIGHT - 180, '← → Laufen  |  Shift Sprint  |  ↑ / Z Sprung · ↑/↓ Ranken  |  X / Space Feuer', {
+        this.add.text(centerX, GAME_HEIGHT - 180, '← → Laufen  |  Shift Sprint  |  ↑ / Z Sprung · ↑/↓ Ranken  |  X / Space Zauber', {
             fontSize: '16px',
             color: '#38565a',
             stroke: '#fff9e9',
@@ -121,7 +139,8 @@ export class TitleScene extends Phaser.Scene {
         menu.id = 'touch-menu';
         menu.setAttribute('aria-label', 'Levelauswahl');
         menu.innerHTML = `
-          <h1>SUPER JUMP WORLD</h1>
+          <img class="milli" alt="" src="${this.textures.getBase64('title_milli')}">
+          <h1>Milli und das Zauberkörbchen</h1>
           <div class="selection">
             <div class="worlds">
               <button id="prev-world" aria-label="Vorherige Welt">‹</button>
@@ -130,6 +149,7 @@ export class TitleScene extends Phaser.Scene {
             </div>
             <div class="levels" role="group" aria-label="Level"></div>
             <button id="start-level"></button>
+            <div class="find-hint"></div>
           </div>`;
         const select = menu.querySelector('select')!;
         this.BIOME_LABELS.forEach((name, i) => select.add(new Option(`Welt ${i + 1} · ${name}`, String(i))));
@@ -137,6 +157,8 @@ export class TitleScene extends Phaser.Scene {
         const levels = menu.querySelector('.levels')!;
         const refresh = () => {
             select.selectedIndex = this.selectedBiome;
+            menu.querySelector('.find-hint')!.textContent =
+                `${FUNGI[this.BIOME_NAMES[this.selectedBiome]][0]} sammeln · Goldpilz gibt ein Extraleben`;
             Array.from(levels.children).forEach((button, i) =>
                 button.setAttribute('aria-pressed', String(i === this.selectedLevel)));
             start.textContent = `Level ${this.selectedBiome + 1}–${this.selectedLevel + 1} spielen  ▶`;
@@ -372,6 +394,10 @@ export class TitleScene extends Phaser.Scene {
             this.selectedLevel = 0;
         }
         this.selectedBiome = biome;
+        if (this.findPreview?.active) {
+            this.findPreview.setTexture(`find_${this.BIOME_NAMES[biome]}0`);
+            this.findName.setText(FUNGI[this.BIOME_NAMES[biome]][0]);
+        }
         
         this.selectLevel(this.selectedLevel);
     }

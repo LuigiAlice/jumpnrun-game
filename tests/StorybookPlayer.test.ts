@@ -26,7 +26,8 @@ function bounds(shape: Shape): number[] {
 describe('Storybook adventurer art', () => {
   it('keeps all native player canvases stable across soft run and jump poses', () => {
     const { assets, graphics } = capture();
-    expect(assets.size).toBe(16);
+    expect(assets.size).toBe(17);
+    expect(assets.get('title_milli')?.size).toEqual([144, 208]);
     for (const [key, size] of Object.entries(STORYBOOK_PLAYER_SIZES)) expect(assets.get(key)?.size, key).toEqual(size);
     for (const prefix of ['player', 'player_big', 'player_fire']) {
       const idle = assets.get(`${prefix}_idle`)!;
@@ -51,10 +52,25 @@ describe('Storybook adventurer art', () => {
       };
       expect(nearPupilY('walk1') - nearPupilY('walk2')).toBeGreaterThanOrEqual(3);
       expect(nearPupilY('fall') - nearPupilY('jump')).toBeGreaterThan(4);
-      const scarfColor = prefix === 'player_fire' ? 0x389a97 : 0xd38843;
-      const jumpScarf = assets.get(`${prefix}_jump`)!.shapes.find(shape => shape.color === scarfColor)!;
-      const fallScarf = assets.get(`${prefix}_fall`)!.shapes.find(shape => shape.color === scarfColor)!;
-      expect(fallScarf.args[1]).toBeLessThan(jumpScarf.args[1] - 10);
+      const ribbons = (pose: string) => assets.get(prefix + '_' + pose)!.shapes.filter(shape => shape.color === 0xc13669);
+      expect(ribbons('fall')).toHaveLength(2);
+      expect(ribbons('fall')[0].args[1]).toBeLessThan(ribbons('jump')[0].args[1] - 10);
+    }
+  });
+
+  it('shows Milli with woven basket, freckles, two braids and green boots in every pose', () => {
+    const { assets } = capture();
+    for (const [key, frame] of assets) {
+      const count = (color: number) => frame.shapes.filter(shape => shape.color === color).length;
+      if (key === 'fireball') {
+        expect(count(0xffde68)).toBe(6);
+        continue;
+      }
+      expect(count(0xffcc79)).toBe(9);
+      expect(count(0xb86546)).toBe(6);
+      expect(count(0xc13669)).toBe(2);
+      expect(count(0x52be7c)).toBe(2);
+      expect(count(0x723981)).toBe(key.startsWith('player_fire') ? 1 : 0);
     }
   });
 

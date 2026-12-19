@@ -3,7 +3,7 @@ import { ALL_LEVELS } from '../src/data/levels';
 
 it('keeps walkers clear of adjacent steps after reshaping their routes', () => {
   for (const [id, x, type] of [
-    [40, 2835, 'goomba'], [42, 2610, 'koopa'], [76, 6100, 'koopa'], [89, 7120, 'robot'],
+    [40, 2835, 'forest_imp'], [42, 2610, 'snail'], [76, 6100, 'snail'], [89, 7120, 'robot'],
   ] as const) {
     const level = ALL_LEVELS[id - 1];
     const enemy = level.enemies.find(e => e.type === type && Math.abs(e.x - x) <= 64);

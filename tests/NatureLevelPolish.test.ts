@@ -63,7 +63,7 @@ describe('Nature level polish', () => {
     const horde = natureLevels.find(level => level.id === 11)!;
     expect(horde.enemies.length).toBeGreaterThanOrEqual(15);
     expect(horde.enemies.length).toBeLessThanOrEqual(20);
-    for (const type of ['crab','robot','spiny']) expect(horde.enemies.some(enemy => enemy.type === type)).toBe(true);
+    for (const type of ['crab','robot','hedgehog']) expect(horde.enemies.some(enemy => enemy.type === type)).toBe(true);
     expect(natureLevels.find(level => level.id === 37)!.platforms.some(p => p.x === 2400 && p.y === 650 && p.type === 'brick')).toBe(true);
   });
 

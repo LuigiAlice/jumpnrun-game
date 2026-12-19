@@ -54,7 +54,7 @@ describe('Canyon and space route contours', () => {
   });
 
   it('keeps the whole body of ground enemies clear of neighbouring steps', () => {
-    const walkers = new Set(['goomba', 'koopa', 'spiny', 'robot', 'crab', 'buzzy_beetle', 'bobomb']);
+    const walkers = new Set(['forest_imp', 'snail', 'hedgehog', 'robot', 'crab', 'crystal_beetle', 'pinecone']);
     const solid = new Set(['grass', 'stone', 'brick', 'brick_secret', 'brick_multi', 'cave', 'castle',
       'metal', 'wood', 'sand', 'snow', 'sandstone', 'ground', 'cloud', 'water', 'hidden', 'ruins', 'space']);
     const overlaps = (e: { x: number; y: number }, platforms: readonly Platform[]) => platforms.some(p =>
@@ -68,9 +68,9 @@ describe('Canyon and space route contours', () => {
         expect(overlaps(enemy, level.platforms), `L${level.id}, enemy ${i} (${enemy.type})`).toBe(false);
       });
     }
-    const koopa = levels.find(l => l.id === 76)!.enemies[5];
-    expect(koopa).toMatchObject({ type: 'koopa', y: 715 });
-    expect(koopa.x).toBeGreaterThanOrEqual(6116);
-    expect(koopa.x).toBeLessThanOrEqual(6132);
+    const snail = levels.find(l => l.id === 76)!.enemies[5];
+    expect(snail).toMatchObject({ type: 'snail', y: 715 });
+    expect(snail.x).toBeGreaterThanOrEqual(6116);
+    expect(snail.x).toBeLessThanOrEqual(6132);
   });
 });

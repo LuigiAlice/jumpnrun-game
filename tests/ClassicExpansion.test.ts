@@ -27,11 +27,11 @@ describe('Classic adventure expansion rollout', () => {
       expect(level.redCoinChallenges).toBeUndefined();
     }
     const types = expanded.flatMap(level => level.enemies.map(enemy => enemy.type));
-    for (const type of ['parakoopa', 'buzzy_beetle', 'bobomb']) expect(types).toContain(type);
+    for (const type of ['winged_snail', 'crystal_beetle', 'pinecone']) expect(types).toContain(type);
     const pinnedHorde = ALL_LEVELS[10];
     expect(pinnedHorde.enemies.length).toBeGreaterThanOrEqual(15);
     expect(pinnedHorde.enemies.length).toBeLessThanOrEqual(20);
-    for (const type of ['crab', 'robot', 'spiny']) expect(pinnedHorde.enemies.some(enemy => enemy.type === type)).toBe(true);
+    for (const type of ['crab', 'robot', 'hedgehog']) expect(pinnedHorde.enemies.some(enemy => enemy.type === type)).toBe(true);
   });
 
   it('keeps all ninety goals and bonus platforms solvable without expansion elements or auto-fixer additions', () => {
@@ -44,14 +44,14 @@ describe('Classic adventure expansion rollout', () => {
 
   it('grounds armoured and bomb patrols while giving winged patrols room for their full flight arc', () => {
     for (const level of expanded) for (const enemy of level.enemies) {
-      if (enemy.type === 'bobomb' || enemy.type === 'buzzy_beetle') {
+      if (enemy.type === 'pinecone' || enemy.type === 'crystal_beetle') {
         const support = level.platforms.find(p => p.type !== 'lava' && p.type !== 'water'
           && Math.abs(p.x - enemy.x) < p.w / 2 && Math.abs(top(p) - (enemy.y + 18)) < 1);
         expect(support, `L${level.id} ${enemy.type} needs visible ground`).toBeDefined();
         expect(Math.abs(enemy.x - level.playerStart.x)).toBeGreaterThanOrEqual(500);
         expect(Math.abs(enemy.x - level.goal.x)).toBeGreaterThanOrEqual(250);
       }
-      if (enemy.type === 'parakoopa') {
+      if (enemy.type === 'winged_snail') {
         expect(solidAt(level, enemy.x, enemy.y + 48, 17), `L${level.id} lower winged arc crosses terrain`).toBe(false);
         expect(solidAt(level, enemy.x, enemy.y - 48, 17), `L${level.id} upper winged arc crosses terrain`).toBe(false);
       }
@@ -121,7 +121,7 @@ describe('Classic adventure expansion rollout', () => {
   it('applies authored additions deterministically without mutating source arrays', () => {
     const original = ALL_LEVELS[89];
     expect(expandClassicLevel(original)).toBe(original);
-    const source = { ...ALL_LEVELS[3], enemies: ALL_LEVELS[3].enemies.map(enemy => enemy.type === 'parakoopa' ? { ...enemy, type: 'koopa' as const, y: enemy.y + 72 } : enemy) };
+    const source = { ...ALL_LEVELS[3], enemies: ALL_LEVELS[3].enemies.map(enemy => enemy.type === 'winged_snail' ? { ...enemy, type: 'snail' as const, y: enemy.y + 72 } : enemy) };
     const before = JSON.stringify(source);
     expect(expandClassicLevel(source)).toEqual(expandClassicLevel(source));
     expect(JSON.stringify(source)).toBe(before);

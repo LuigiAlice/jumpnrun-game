@@ -26,16 +26,16 @@ describe('Visible locked flag feedback', () => {
     expect(scene.goal.body.enable).toBe(true);
     expect(scene.goal.setAlpha).toHaveBeenCalledWith(0.4);
     for (const label of [scene.coinGateText, scene.goalRequirementText]) {
-      expect(label.setText).toHaveBeenLastCalledWith('Ziel gesperrt: noch 25 Münzen (0 / 25)');
+      expect(label.setText).toHaveBeenLastCalledWith('Ziel gesperrt: noch 25 Pilze (0 / 25)');
     }
     scene.coinCount = 24;
     (GameScene.prototype as any).updateCoinGate.call(scene);
-    expect(scene.goalRequirementText.setText).toHaveBeenLastCalledWith('Ziel gesperrt: noch 1 Münze (24 / 25)');
+    expect(scene.goalRequirementText.setText).toHaveBeenLastCalledWith('Ziel gesperrt: noch 1 Pilz (24 / 25)');
     scene.coinCount = 25;
     (GameScene.prototype as any).updateCoinGate.call(scene);
     expect(scene.coinGateOpen).toBe(true);
     expect(scene.goalRequirementText.setText).toHaveBeenLastCalledWith('Ziel frei!');
-    expect(scene.coinGateText.setText).toHaveBeenLastCalledWith('Gate offen!');
+    expect(scene.coinGateText.setText).toHaveBeenLastCalledWith('Haus offen!');
   });
 
   it('throttles contact popups on game time instead of creating one every physics step', () => {

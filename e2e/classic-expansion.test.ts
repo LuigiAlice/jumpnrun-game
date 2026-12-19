@@ -14,17 +14,17 @@ const inGame = (page: Page, code: string) => page.evaluate(source => {
   return new Function('scene', source)(scene);
 }, code);
 
-test('a winged koopa loses its wings on the first stomp and becomes a ground koopa', async ({ page }) => {
+test('a winged snail loses its wings on the first stomp and becomes a ground snail', async ({ page }) => {
   await start(page, 3);
   await inGame(page, `
-    const enemy = scene.enemies.getChildren().find(e => e.getData('type') === 'parakoopa');
+    const enemy = scene.enemies.getChildren().find(e => e.getData('type') === 'winged_snail');
     if (!enemy) throw new Error('missing winged patrol');
     scene.wingProbe = enemy;
     scene.makeInvincible(600000);
     scene.player.body.reset(enemy.x, enemy.body.top - 40);
     scene.player.body.setVelocity(0, 550);
   `);
-  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').wingProbe.getData('type') === 'koopa');
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').wingProbe.getData('type') === 'snail');
   expect(await inGame(page, `return { active: scene.wingProbe.active, gravity: scene.wingProbe.body.allowGravity, state: scene.wingProbe.getData('state') };`))
     .toEqual({ active: true, gravity: true, state: 'walking' });
 });
@@ -32,7 +32,7 @@ test('a winged koopa loses its wings on the first stomp and becomes a ground koo
 test('an armored beetle resists a fireball and can still become a kickable shell', async ({ page }) => {
   await start(page, 8);
   await inGame(page, `
-    const beetle = scene.enemies.getChildren().find(e => e.getData('type') === 'buzzy_beetle');
+    const beetle = scene.enemies.getChildren().find(e => e.getData('type') === 'crystal_beetle');
     if (!beetle) throw new Error('missing beetle patrol');
     scene.beetleProbe = beetle;
     scene.fireProbe = scene.fireballs.create(beetle.x, beetle.y, 'fireball');
@@ -44,14 +44,14 @@ test('an armored beetle resists a fireball and can still become a kickable shell
   expect(await inGame(page, `return scene.beetleProbe.active && scene.beetleProbe.body.enable;`)).toBe(true);
   await inGame(page, `scene.player.body.reset(scene.beetleProbe.x, scene.beetleProbe.body.top - 40); scene.player.body.setVelocity(0, 550);`);
   await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').beetleProbe.getData('state') === 'shell_idle');
-  expect(await inGame(page, `return scene.beetleProbe.texture.key;`)).toBe('buzzy_shell');
+  expect(await inGame(page, `return scene.beetleProbe.texture.key;`)).toBe('crystal_shell');
 });
 
 test('a bomb ignites from a fireball and explodes after its game-time warning', async ({ page }) => {
   test.setTimeout(60000);
   await start(page, 48);
   await inGame(page, `
-    const bomb = scene.enemies.getChildren().find(e => e.getData('type') === 'bobomb');
+    const bomb = scene.enemies.getChildren().find(e => e.getData('type') === 'pinecone');
     if (!bomb) throw new Error('missing bomb patrol');
     scene.bombProbe = bomb;
     const fire = scene.fireballs.create(bomb.x, bomb.y, 'fireball');

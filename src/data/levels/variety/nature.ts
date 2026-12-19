@@ -55,7 +55,7 @@ function desertValley(base: LevelData): LevelData {
       ...coinTrail(3470, 690, 3600, 690, 2), ...coinTrail(3730, 580, 3930, 580, 3), ...coinTrail(4120, 580, 4500, 580, 5),
     ],
     questionBlocks: [createQB(410, 168, 'mushroom'), createQB(2810, 940, 'flower')],
-    enemies: [enemy(920, 430, 'goomba'), enemy(1620, 760, 'koopa'), enemy(2290, 1060, 'spiny'), enemy(3360, 850, 'goomba'), enemy(4190, 630, 'koopa')],
+    enemies: [enemy(920, 430, 'forest_imp'), enemy(1620, 760, 'snail'), enemy(2290, 1060, 'hedgehog'), enemy(3360, 850, 'forest_imp'), enemy(4190, 630, 'snail')],
     decorations: [deco(260, 280, 'cactus'), deco(1250, 590, 'pyramid'), deco(1950, 930, 'rock'), deco(2650, 1060, 'palm'), deco(4320, 630, 'cactus')],
     springs: [{ x: 4320, y: 630 }], // Preserve pilot spring distribution; never needed.
     checkpoints: [{ x: 2760, y: 1032 }],
@@ -119,7 +119,7 @@ function glacierFields(base: LevelData): LevelData {
     ],
     questionBlocks: [createQB(390, 540, 'mushroom'), createQB(3000, 530, 'flower')],
     // Snow landings, not the end of an ice run, hold the readable encounters.
-    enemies: [enemy(1410, 570, 'buzzy_beetle'), enemy(2530, 560, 'goomba'), enemy(3800, 550, 'koopa')],
+    enemies: [enemy(1410, 570, 'crystal_beetle'), enemy(2530, 560, 'forest_imp'), enemy(3800, 550, 'snail')],
     decorations: [deco(220, 650, 'penguin'), deco(1380, 570, 'iceberg'), deco(2570, 560, 'snowflake'), deco(3760, 550, 'penguin')],
     checkpoints: [{ x: 2640, y: 532 }],
   };
@@ -155,7 +155,7 @@ function forestFork(base: LevelData): LevelData {
       ...coinTrail(2150, 740, 2640, 740, 4), ...coinTrail(3950, 610, 4330, 610, 4),
     ],
     questionBlocks: [createQB(340, 650, 'mushroom'), createQB(2220, 675, 'flower'), createQB(3120, 430, 'oneup')],
-    enemies: [enemy(900, 800, 'goomba'), createEnemy(2270, 300, 'parakoopa'), enemy(2600, 790, 'goomba'), enemy(3090, 540, 'buzzy_beetle'), enemy(4120, 660, 'koopa')],
+    enemies: [enemy(900, 800, 'forest_imp'), createEnemy(2270, 300, 'winged_snail'), enemy(2600, 790, 'forest_imp'), enemy(3090, 540, 'crystal_beetle'), enemy(4120, 660, 'snail')],
     decorations: [deco(290, 760, 'tree'), deco(2540, 790, 'tree'), deco(3150, 830, 'log'), deco(4020, 660, 'tree')],
     checkpoints: [{ x: 2700, y: 762 }],
   };
@@ -185,7 +185,7 @@ function villageRoofs(base: LevelData): LevelData {
       ...coinTrail(3280, 620, 3380, 620, 2), ...coinTrail(3470, 510, 3570, 510, 2), ...coinTrail(3660, 400, 3770, 400, 2), ...coinTrail(3940, 400, 4240, 400, 4),
     ],
     questionBlocks: [createQB(330, 640, 'mushroom'), createQB(1710, 650, 'flower'), createQB(3060, 660, 'oneup')],
-    enemies: [enemy(1110, 430, 'goomba'), enemy(1620, 760, 'koopa'), enemy(2570, 440, 'goomba'), enemy(2970, 780, 'buzzy_beetle')],
+    enemies: [enemy(1110, 430, 'forest_imp'), enemy(1620, 760, 'snail'), enemy(2570, 440, 'forest_imp'), enemy(2970, 780, 'crystal_beetle')],
     decorations: [deco(260, 760, 'fence'), deco(1140, 430, 'house'), deco(1590, 760, 'barrel'), deco(2480, 440, 'house'), deco(3000, 780, 'flower'), deco(4030, 450, 'house')],
     checkpoints: [{ x: 1800, y: 732 }],
   };
@@ -214,7 +214,7 @@ function tidalBays(base: LevelData): LevelData {
       ...coinTrail(2990, 410, 3120, 410, 3), ...coinTrail(3580, 440, 4030, 440, 5),
     ],
     questionBlocks: [createQB(360, 460, 'mushroom'), createQB(1940, 460, 'flower')],
-    enemies: [enemy(1190, 820, 'crab'), enemy(1880, 580, 'koopa'), enemy(2680, 880, 'crab'), enemy(3750, 490, 'goomba')],
+    enemies: [enemy(1190, 820, 'crab'), enemy(1880, 580, 'snail'), enemy(2680, 880, 'crab'), enemy(3750, 490, 'forest_imp')],
     decorations: [deco(250, 580, 'palm'), deco(1080, 820, 'shell'), deco(1750, 580, 'palm'), deco(2480, 880, 'coral'), deco(3800, 490, 'palm')],
     // Both basins have shores at y580. Swim ascent must surface above their
     // collision edges with enough clearance for the taller player body.
