@@ -16,7 +16,9 @@ npm run playtest:arcade -- 1,2,61 journey
 nahe der ersten Fundstation und schützt vor unabhängigen Gegnerangriffen.
 Bei Bühnen wird der Auslöser über die Spielszene aktiviert. Anschließend
 steuert die Probe ausschließlich über Spieltasten und prüft den Abschluss
-der Fundfolge. 15-6 besitzt eine eigene Bossprüfung und wird ausgelassen.
+der Fundfolge. Für jeden Fund muss genau einmal eine Gutschrift von 500 Punkten
+erfolgen. Andere Punkte, etwa von Pilzen, zählen dabei separat. Ungültige
+Bereiche und Auswahlen ohne prüfbare Level führen zum Abbruch. 15-6 besitzt eine eigene Bossprüfung und wird ausgelassen.
 Diese Probe ersetzt keinen vollständigen Leveldurchlauf.
 
 `journey` ist eine experimentelle Stichprobe. Sie nähert sich der Station

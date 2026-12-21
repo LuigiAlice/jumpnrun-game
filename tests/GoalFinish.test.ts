@@ -35,6 +35,27 @@ function fixture(unlocked = true) {
 }
 
 describe('Safe goal finish', () => {
+  it.each([
+    [29, 1750, 408, 'upper'], [29, 1840, 590, 'lower'],
+    [31, 1300, 430, 'upper'], [31, 1900, 850, 'lower'],
+  ] as const)('restores a checkpoint route in level index %i at x=%i', (levelIndex, x, feet, variant) => {
+    const game = new GameScene() as any;
+    game.init({ levelIndex });
+    game.routeMemory.observe({ x, feet, grounded: true });
+    game.respawnPoint = { x: 4600, y: 400, route: game.routeMemory.checkpoint() };
+    game.scene = { restart: (data: unknown) => game.init(data) };
+    game.restartLevel();
+    expect(game.routeMemory.variant).toBe(variant);
+    const { scene, finish } = fixture();
+    Object.assign(scene, { levelIndex, routeMemory: game.routeMemory });
+    finish();
+    expect(recordLevelCompletion).toHaveBeenLastCalledWith(levelIndex, variant);
+    game.init({ levelIndex: 85, respawn: game.respawnPoint });
+    expect(game.routeMemory.variant).toBeUndefined();
+    game.init({ levelIndex });
+    expect(game.routeMemory.variant).toBeUndefined();
+  });
+
   it('records and previews only a successful goal, once', () => {
     vi.mocked(recordLevelCompletion).mockClear();
     vi.mocked(showGoalPreview).mockClear();

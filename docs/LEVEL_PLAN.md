@@ -251,7 +251,7 @@ Alle 90 Level wurden überarbeitet und erneut mit strenger Ballistik geprüft. B
 | Welt 1 (L1–6) | Massive Erdflächen, gestaffelte Gegnerrollen, Bonusnischen; L2 auf 7300 px und sechs frühe Gegner reduziert. |
 | Naturwelten (L7–48) | 42 einzeln kuratierte Belohnungs-/Ruheanker in `naturePolish.ts`; geschützte untere Wege, tiefere Landschaftsfundamente, natürliche Gegnerbesetzung, zusätzliche Nischen L7/L31. |
 | Herausforderung (L49–89) | Individuelle Ruheinseln und entzerrte Gegnerwellen, 27 kleine Entdeckungen, massive Fundamente, Kammern L61/L67/L85, Rettungswege L50/L55. |
-| Finale (L90) | Kompakte 7600-px-Arena, ein Boss, Bodenweg mit wieder erhältlichen Feuerblumen und gesperrter Flagge bis zum Sieg. |
+| Finale (L90) | Kompakte 7600-px-Arena, ein Boss, Bodenweg mit wieder erhältlichen Zauberstäben und gesperrter Flagge bis zum Sieg. |
 
 Die sechs zu hoch angelegten Bonusplattformen in L73/L74/L75/L76/L86/L89 liegen jetzt 160 px über ihrer Bodenroute und sind ohne Feder erreichbar; Pilze wurden angepasst. Optionale Checkpoints sind auch in kurzen Leveln zulässig, ab width >= 16000 bleiben sie Pflicht. Lösbarkeit umfasst Ziel und Bonusplattformen; der Auto-Fixer darf nichts ergänzen.
 
@@ -354,14 +354,6 @@ Die ersten Aufstiege in 1-4, 4-4 und 8-4 haben einen festen unteren Rückweg. In
 `SandstoneDrum` ergänzt in 12-3 eine rollende, einseitig begehbare Trommel, die am Sockel einrastet.
 
 22 lokale Bodenprofile ergänzen die bestehenden vollständigen Rewrites. Die Szenenklassen in `LateDirection1112`, `LateDirection1314` und `LateDirection15` reagieren auf Landungen, Gegner, Wind und Schlüssel. Der Stempel in 12-5 kündigt seinen Fall an. Die Turmglocke in 15-4 antwortet auf Landungen. Die Bossarena in 15-6 bleibt frei. Die [Regiepläne](REGIE_11_15.md) halten die offenen Spielproben fest.
-
-## Motivation über alle 90 Level
-
-Der [Motivationsplan](MOTIVATION.md) beschreibt für jedes Level die besondere Spieleraktion, ihre sichtbare Wirkung und den Übergang ins nächste Abenteuer. Er enthält die Reihenfolge der Spielproben.
-
-Die Zielvorschau und Millis Bilderbuch sind umgesetzt. Die Reaktionen und Routenbeobachtung stehen in den jeweiligen Szenen und in `RouteMemory`. Für die Bewertung der Motivation sind die Spielproben im [Motivationsplan](MOTIVATION.md) vorgesehen.
-
-Die freiwilligen Fundwege sind für 1-1 bis 15-5 inszeniert. In 15-6 bleibt der Bossabschluss bestehen. Die [Fundübersicht](SIDE_DISCOVERIES.md) nennt die Aktionen. Mit der Offline-Spielprobe lassen sich die Fundfolgen in Phaser ab vorbereiteten Stationen prüfen. Die Browser- und Sichtprüfung bleibt Teil der weiteren Spielproben.
 
 ## Motivation über alle 90 Level
 

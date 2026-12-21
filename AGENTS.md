@@ -75,7 +75,7 @@ Normale Gegner laufen durcheinander und dürfen sich gegenseitig nicht blockiere
 - **wisp**: Schwebt, erstarrt wenn Spieler hinschaut, folgt wenn wegschaut
 - **falling_stump**: Startet unbeweglich, fällt wenn Spieler drunter ist, reset nach Aufprall
 - **owl**: Schwebt über Spieler, spawnt Igelkugeln alle 3s
-- **boss**: 3 HP, schiesst zielsuchende Feuerbälle alle 2s, nur mit Fireballs besiegbar
+- **boss**: 3 HP, schiesst zielsuchende Feuerbälle alle 2s, nur mit Sternenstaub besiegbar
 
 ## Biome Finale Mechaniken
 - **L6 (grasslands)**: Windböen – seitlicher Schub alle 3s
@@ -194,22 +194,8 @@ Normale Gegner laufen durcheinander und dürfen sich gegenseitig nicht blockiere
 - `PearlDiveRoute` führt in L43 zum roten Pilzring. `ParcelRoute` zeigt in L49 die Fahrt über beide Bänder. `SandstoneDrum` trägt in L69 nach dem Rollen zur seitlichen Stufe. Die Module nach dem Spieleraufbau anlegen und beim Shutdown freigeben.
 
 ## Start- und Auffangflächen (R-100)
-- `setupPlayer` hält bei großer und Feuer-Milli die Fußhöhe der kleinen Form ein, auch am Kontrollpunkt. Den Arcade-Körper nach dem Setzen der Größe synchronisieren.
+- `setupPlayer` hält bei der großen Milli und bei Milli mit Zauberstab die Fußhöhe der kleinen Form ein, auch am Kontrollpunkt. Den Arcade-Körper nach dem Setzen der Größe synchronisieren.
 - Die ersten Aufstiege in L4, L22 und L46 haben einen unteren Rückweg. L11, L43, L61 und L75 haben einen geschlossenen Übergang oder eine tiefere Landung. `tests/LevelStartSafety.test.ts` prüft die Startgeometrie und ausgewählte Übergänge. `e2e/start-terrain.test.ts` prüft alle 90 Starts in drei Formen, `e2e/early-recovery.test.ts` die frühen Landungen mit echter Arcade-Physik.
-
-## Motivation über alle 90 Level
-
-Vor Änderungen an Levelhöhepunkten und Übergängen den [Motivationsplan](docs/MOTIVATION.md) lesen. Die Besonderheit jedes Levels soll auf dem Hauptweg erlebbar sein. Bilderbuch und Zielvorschau sind eingebaut.
-
-## Motivation und Bilderbuch (R-101 bis R-105)
-
-`EarlyMainMoments`, `MiddleJourney` und die späten Regieszenen reagieren auf echte Spielaktionen. Bei Änderungen die geometrischen Prüfungen und die Szenenreaktionen erhalten. `RouteMemory` erfasst bestätigte Landungen auf getrennten Wegen. `campaignProgress` speichert Abschlüsse und beobachtete Varianten lokal. `GoalPreviewCard` verwendet dieselben Illustrationen wie das Bilderbuch. Nach gesperrtem Zielkontakt und beim Levelüberspringen keinen Abschluss speichern. Die Spielproben im [Motivationsplan](docs/MOTIVATION.md) bleiben Teil der Gestaltung.
-
-## Freiwillige Fundfolgen
-
-`SideDiscoveries0105` und `SideDiscoveries0610` steuern die frühen und mittleren Fundfolgen. `LateDiscoveryIllustrations` ergänzt die späten Fundstellen. Die [Fundübersicht](docs/SIDE_DISCOVERIES.md) nennt die eingebauten Aktionen. Belohnungen nur einmal pro Versuch vergeben und optionale Wege vom Hauptziel unabhängig halten.
-
-`node scripts/playtest/arcade.mjs 1-90 starts` prüft die Starts mit Phaser. `node scripts/playtest/arcade.mjs 1-89 discoveries` prüft die Fundfolgen ab vorbereiteten Stationen. Die [Spielproben](scripts/playtest/README.md) erklären die Grenzen und den Browserpilot. Sichtprüfung und Spielproben mit Personen bleiben erforderlich.
 
 ## Motivation über alle 90 Level
 

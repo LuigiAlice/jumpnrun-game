@@ -16,6 +16,10 @@ Die [Projektregeln](../AGENTS.md) gelten für Änderungen im Repository. Lies di
 | [WONDER_WELTEN_11_15.md](WONDER_WELTEN_11_15.md) | Szenen der Level 61 bis 90 |
 | [LEVEL_VARIETY_ANALYSIS.md](LEVEL_VARIETY_ANALYSIS.md) | Vergleich, Gestaltung der Hauptwege und Messdaten |
 | [MARIO_PLAN.md](MARIO_PLAN.md) | Frühere Referenzplanung |
-| [SPEC.md](release/SPEC.md) und [MECHANICS.md](release/MECHANICS.md) | Dokumentation des Release-Stands |
+| [SPEC.md](release/SPEC.md) und [MECHANICS.md](release/MECHANICS.md) | Release-Übersicht und Spielregeln des aktuellen Quellstands |
 
-Die Arbeitsanleitungen liegen bei ihren Werkzeugen. [Spielentwicklung](../.agents/skills/jumpnrun-gamedev/SKILL.md) und [Code-Review](../.agents/skills/jumpnrun-code-review/SKILL.md).
+## Entwicklung und Prüfung
+
+Die [Anleitung zur Spielentwicklung](../.agents/skills/jumpnrun-gamedev/SKILL.md) und die [Spieltests](../scripts/playtest/README.md) beschreiben den Ablauf. Für ein Code-Review dienen die [Anforderungen und Testzuordnungen](REQUIREMENTS.md) als Prüfliste.
+
+`npm test` führt auch die Dokumentationsprüfung aus. Mit `npx vitest run tests/Documentation.test.ts` lässt sie sich einzeln starten. Sie prüft lokale Dateilinks, Spieltitel, Weltaufteilung, Fundwege und die Anzahl der Landungen in der Uhrengalerie.

@@ -62,15 +62,14 @@ export function advanceJourney(
   if (!near) return { state: initialJourney(), earned: false };
   const grounded = body.blocked.down || body.touching.down;
   const direction = Math.abs(body.velocity.x) > 20 ? Math.sign(body.velocity.x) : 0;
-  const airborne = state.airborne || !grounded;
   const held = grounded && Math.abs(body.velocity.x) < 15 ? state.held + dt : 0;
   const earned = site.action === 'jump' ? !grounded && body.velocity.y < -100
-    : site.action === 'land' ? airborne && grounded
+    : site.action === 'land' ? state.airborne && grounded && Math.abs(body.bottom - site.y) < 4
     : site.action === 'pause' ? held >= 500
     : site.action === 'turn' ? direction !== 0 && state.direction !== 0 && direction !== state.direction
     : x >= site.x;
   return {
-    state: { airborne, held, direction: direction || state.direction, age: earned ? 0 : null },
+    state: { airborne: !grounded, held, direction: direction || state.direction, age: earned ? 0 : null },
     earned,
   };
 }

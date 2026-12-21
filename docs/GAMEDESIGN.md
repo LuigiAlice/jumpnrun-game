@@ -11,7 +11,7 @@ Schatztruhen enthalten unter anderem Erdbeeren zum Wachsen, Zauberstäbe für St
 ## Projektübersicht
 - **Name**: Milli und das Zauberkörbchen
 - **Typ**: 2D Browser-Platformer
-- **Core-Feature**: 90 deterministische, garantiert lösbare Level
+- **Core-Feature**: 90 deterministische Level mit automatischer Wegprüfung
 - **Zielgruppe**: Casual Gamer
 
 ## Technologie
@@ -152,38 +152,39 @@ Alle Elemente sind optional in `LevelData`, solver-agnostisch und dürfen nie Pf
 
 ## Power-ups (Question Blocks)
 
-| Item | Wirkung | Punkte |
-|------|--------|--------|
-| coin | +200 Coins | 100 |
-| mushroom | große Milli (y -= 16 beim Aktivieren) | - |
-| flower | Milli mit Zauberstab | - |
-| star | Unverwundbarkeit (5s) | - |
+| Inhalt | Wirkung | Punkte beim Öffnen |
+|---|---|---|
+| `coin` | Ein Pilz für das Körbchen | 100 |
+| `mushroom` | Erdbeere zum Wachsen | 200 |
+| `flower` | Zauberstab für Sternenstaub | 200 |
+| `star` | Goldener Schmetterling für 5 Sekunden Schutz | 200 |
+| `oneup` | Ein zusätzliches Leben | 0 |
 
 ## Spieler-Leben & Tod
 
 - **3 Leben** beim Start
 - **Unverwundbarkeit**: 2s nach Treffer (mit Blinken)
 - **Tod durch**: Enemy-Kontakt (nicht-stompbar/seitlich), Lava, Timer-Ablauf, Fall unter Level
-- **Level-Restart**: R-Taste oder nach Tod (kostet ein Leben)
+- **Level-Restart**: R startet am letzten Kontrollpunkt oder am Levelanfang neu und erhält die Leben. Ein Tod kostet ein Leben.
 - **Game Over**: Leben = 0 → GameOver-Szene
 
 ## Fragezeichen-Blöcke (Question Blocks)
 
 - **Mindestabstand**: 56px zwischen QB-Oberseite und darüberliegender Plattform (große Milli = 48px + 8px Buffer)
 - **Triggern**: Spieler muss von UNTEN springen (player.body.touching.up && block.body.touching.down)
-- **Inhaltstypen**: `coin`, `mushroom`, `flower`, `star`
+- **Inhaltstypen** der [Schatztruhen](release/MECHANICS.md) sind `coin`, `mushroom`, `flower`, `star` und `oneup`.
 - **Nach Benutzung**: Wechselt zu `question_used` Texture
 
 ## Kamera
 
 - Folgt Spieler horizontal (smooth lerp: 0.1)
 - Bounds: 0, 0, level.width, max(GAME_HEIGHT, level.height); Startkamera zentriert den Spieler auch in tiefen Leveln.
-- Canvas: 1200x800 (FIT Skalierung, keine Verzerrung)
+- Die Grundgröße beträgt 1200 × 800 Pixel mit FIT-Skalierung. Auf dem Handy im Querformat passt sich die Höhe an.
 - Parallax-Hintergrund: 7 bildschirmfeste Layers pro Biome; die Texturen scrollen mit Faktor 0–0.4 innerhalb der Flächen, damit lange Level keine Hintergrundlücken bekommen.
 
 ## Gegner-Typen
 
-Igel ist wegen seiner Stacheln nicht stompbar. Schnecke: Stomp → eigener Panzer; laufenden Panzer von oben stoppen, seitlich kicken. Treffer-Schutz verhindert Schaden, nur ein Stern besiegt Gegner durch Berührung.
+Igel ist wegen seiner Stacheln nicht stompbar. Schnecke: Stomp → eigener Panzer; laufenden Panzer von oben stoppen, seitlich kicken. Treffer-Schutz verhindert Schaden, nur der goldene Schmetterling besiegt Gegner durch Berührung.
 
 Normale Gegner laufen durch andere Gegner hindurch und blockieren ihre Wege dadurch nicht. Ihre Kontakte mit Spieler und Boden bleiben erhalten. Bewegte Panzer besiegen andere normale Gegner weiterhin, der Boss bleibt geschützt.
 
@@ -208,8 +209,8 @@ Normale Gegner laufen durch andere Gegner hindurch und blockieren ihre Wege dadu
 | wisp | Schwebt, erstarrt wenn Spieler hinschaut, folgt wenn wegschaut |
 | owl | Schwebt über Spieler, folgt X-Achse, wirft Igelkugeln alle 3s |
 | dart_acorn | Fliegt von rechts (konstante Geschw.) |
-| fireball | Feuergeschoss (auch von Spieler) |
-| boss | 3 HP, schiesst zielsuchende Feuerbälle alle 2s, nur Fireballs schaden |
+| fireball | Feuergeschoss der Gegner |
+| boss | 3 HP, schiesst zielsuchende Feuerbälle alle 2s, nur Sternenstaub schadet ihm |
 
 ### Specht Mechanik
 
@@ -332,7 +333,7 @@ Bewegliche Plattformen können mit `oneWay: true` ebenfalls nur von oben tragen.
 - Physikalisch erreichbar innerhalb MAX_PRACTICAL_JUMP
 
 ### Level-Anforderungen
-- Alle 90 Level garantiert lösbar (BFS-Pathfinding in Physics.ts)
+- Die Breitensuche in `Physics.ts` prüft die Plattformwege aller 90 Level. Gegnerkontakte, Timing und freiwillige Aufgaben erfordern zusätzliche Spieltests.
 - Jedes Level hat: Platforms, Coins, QuestionBlocks, Enemies, Decorations, MovingPlatforms, playerStart, goal, timeBonus
 - HUD zeigt: `World-Level` (z.B. `1-1`, `9-3`), Score, Coins, Time, Lives
 - BFS Solver berücksichtigt sowohl statische als auch bewegliche Plattformen
@@ -366,10 +367,10 @@ Bewegliche Plattformen können mit `oneWay: true` ebenfalls nur von oben tragen.
 |--------|--------|
 | Pilz sammeln | 100 |
 | Gegner stompen | 500 |
-| Boss-Treffer (Fireball) | 200 |
-| QB-Inhalt erhalten | 200 |
-| Level abschließen | 1000 + Time Bonus |
-| Time Bonus | max 120 pro Level |
+| Boss-Treffer (Sternenstaub) | 200 |
+| Schatztruhe öffnen | Je nach Inhalt 0, 100 oder 200 |
+| Zielkontakt | Je nach Höhe 100, 2000 oder 5000 plus eventuelle Bonuspunkte |
+| Level abschließen | 1000 plus verbleibende Sekunden, mindestens 1000 |
 
 ## Audio
 
@@ -440,7 +441,7 @@ createMovingPlat(x, y, w, h, type, moveType, range, speed) - Bewegliche Plattfor
 - Erdbeeren rollen, Zauberstäbe bleiben stehen, Schmetterlinge hüpfen. Power-ups erscheinen zunächst über dem Block; die Physik startet nach dem Auftauchen. Versteckte Einzelblöcke geben nur einmal einen Pilz.
 - Spechte bleiben bei Spielernähe in der Röhre; Game-Time-Zyklus: verborgen 1800 ms, aufsteigen 650 ms, offen 1400 ms, absteigen 650 ms.
 - Röhrenzugang: ↓ auf dem Deckel; Prüfung anhand der Füße, für kleine und große Figur identisch. L1-Warps behalten ihre Ziellevel.
-- L90: 7600 px, ein Boss mit 3 HP, keine Nebenpatrouillen. Feuerblumen sind auf dem Bodenweg erreichbar; verbrauchte Blumenblöcke regenerieren nach sechs Spielsekunden ohne Zauberkraft. Die Flagge bleibt bis zum Boss-Sieg gesperrt; HP-Bar skaliert auf die tatsächlichen Start-HP. Nach der letzten Flagge erscheint der Siegesbildschirm statt eines erneuten Bosslevels.
+- L90: 7600 px, ein Boss mit 3 HP, keine Nebenpatrouillen. Zauberstäbe sind auf dem Bodenweg erreichbar; verbrauchte Zauberstabtruhen regenerieren nach sechs Spielsekunden ohne Zauberkraft. Die Flagge bleibt bis zum Boss-Sieg gesperrt; HP-Bar skaliert auf die tatsächlichen Start-HP. Nach der letzten Flagge erscheint der Siegesbildschirm statt eines erneuten Bosslevels.
 - Die Hauptfahne muss ab dem Levelstart und ab jedem Checkpoint über feste Trittflächen erreichbar sein. Bewegliche und bröckelnde Plattformen bieten zusätzliche Varianten.
 - Solver prüft Auf- und Abwärtssprünge mit vorzeichenrichtiger Ballistik. Aufstieg ist durch min(MAX_JUMP_UP, v²/(2g)) begrenzt; höhere Ziele erhalten keine fiktive Flugzeit. Alle 90 Level bestehen die Prüfung ohne automatische Zusatzplattformen.
 
@@ -451,8 +452,8 @@ In 24 ausgewählten Leveln ergänzen drei neue Gegnerrollen und drei optionale E
 | Figur / Element | Verhalten |
 |-----------------|-----------|
 | Flügelschnecke (`winged_snail`) | Schwebt auf einer festen vertikalen Bahn mit 48 px Amplitude. Erster Stomp entfernt Flügel und macht ihn zum normalen bodengebundenen Schnecke; erst der nächste Stomp erzeugt einen Panzer. |
-| Panzerkäfer (`crystal_beetle`) | Läuft auf dem Boden, widersteht Feuerbällen und wird beim Stomp zu einem eigenen kickbaren Panzer. Bewegte Käferpanzer lassen sich wie Schneckenhaus von oben stoppen. |
-| Bombengegner (`pinecone`) | Stomp oder Feuerball zündet eine blinkende Lunte für 1500 ms Game-Time. Danach Explosion im Radius 90 px; Schaden am Spieler, andere normale Gegner werden besiegt, der Boss bleibt geschützt. |
+| Panzerkäfer (`crystal_beetle`) | Läuft auf dem Boden, widersteht Sternenstaub und wird beim Stomp zu einem eigenen kickbaren Panzer. Bewegte Käferpanzer lassen sich wie Schneckenhaus von oben stoppen. |
+| Bombengegner (`pinecone`) | Stomp oder Sternenstaub zündet eine blinkende Lunte für 1500 ms Game-Time. Danach Explosion im Radius 90 px; Schaden am Spieler, andere normale Gegner werden besiegt, der Boss bleibt geschützt. |
 | Lianen (`vines`) | Vier Kletterabkürzungen zu vorhandenen Bonuswegen. ↑/↓ klettert mit 180 px/s, loslassen hält; Z springt mit −450 px/s ab, seitliche Richtung verlässt die Ranke sofort. Außerhalb der Ranke bleibt die direkte Steuerung unverändert. |
 | Feuerarme (`fireBars`) | Vier rotierende Arme mit vier Kugeln im 16-px-Abstand, langsamer positiver oder negativer Winkelgeschwindigkeit. Kollision verursacht Schaden; Bodenweg darunter bleibt frei. |
 | Rote Pilzringe (`redCoinChallenges`) | Sechs Ringe starten 6–8 sichtbare rote Pilze und 10–14 Sekunden Game-Time. Alle sammeln gibt 1-UP oder 1000 Punkte; einzelne rote Pilze zählen regulär. Nach Ablauf kann nach Verlassen und erneutem Betreten des Rings wiederholt werden. Ein vollständig geschaffter Ring belohnt nur einmal pro Levelversuch. |
@@ -495,7 +496,7 @@ Die Kokosnuss in 8-3, die Kabinen in 9-4 und die Flöße in 10-2 tragen die Figu
 
 Die Kokosnuss trägt bereits am Stamm und während des Falls. Der Wasserring erscheint beim Aufprall. In 8-3 fängt ein tiefer Strand verfehlte Sprünge zwischen den ersten Inseln auf. Sandtritte führen zurück nach oben. Feste Sandstücke schließen die schmalen Übergänge. Unter dem Zickzackweg liegt ein Auffangboden mit einem Tritt zurück zum Ufer.
 
-Die Startkoordinaten bezeichnen die Mitte der kleinen Milli. Große und Feuer-Milli starten acht Pixel höher, damit ihre Füße dieselbe Höhe behalten. Das gilt auch beim Wiedereinstieg am Kontrollpunkt. Unter den frühen Treppen in 1-4, 4-4 und 8-4 liegen tragende Rückwege. Weitere Auffangflächen liegen in 2-5, 8-1 und 13-3. In 11-1 schließt ein Stück Boden die Lücke unter der Treppe.
+Die Startkoordinaten bezeichnen die Mitte der kleinen Milli. Die große Milli und Milli mit Zauberstab starten acht Pixel höher, damit ihre Füße dieselbe Höhe behalten. Das gilt auch beim Wiedereinstieg am Kontrollpunkt. Unter den frühen Treppen in 1-4, 4-4 und 8-4 liegen tragende Rückwege. Weitere Auffangflächen liegen in 2-5, 8-1 und 13-3. In 11-1 schließt ein Stück Boden die Lücke unter der Treppe.
 
 In 8-1 führt eine Perle zu sechs roten Pilzen unter dem Steg. Eine Trittstufe führt zurück ans Ufer. In 9-1 fährt ein Paket über beide Bänder und eine Schiene. Das Etikett über der Rampe bringt einmalig Punkte. In 12-3 rastet eine rollende Sandsteintrommel ein und dient als Tritt zur seitlichen Stufe.
 
@@ -507,16 +508,6 @@ Die Landschaft erhält pro Material eigene Schichten und Oberflächendetails. Gr
 Freiliegende Ecken von Böden und Plattformen erhalten sanfte Rundungen. Zusammenhängende Flächen behalten geschlossene Übergänge. Schwebende Plattformen erhalten durchgehende Farbverläufe und Lichtkanten. Die Kollisionsflächen und Sprungwege bleiben unverändert.
 
 Die Regiepläne ergänzen freiwillige Aufgaben an vorhandenen Wegen. Kontakte, Sprünge, Pausen und Rückwege lösen sichtbare und hörbare Antworten aus. Der Punktefund ist einmalig. Die Hauptfahne bleibt ohne diese Aufgaben erreichbar. In der Burgarena bleibt der Bosskampf unverändert. Die Kapitelpläne halten die konkreten Aufgaben und offenen Spielproben fest.
-
-## Motivation und Bilderbuch
-
-Jedes Level erhält eine sichtbare Reaktion auf Bewegung oder eine vorhandene Spielaktion. In den Welten 1–5 liegen die markierten Reaktionen auf geprüften Flächen. In den Welten 6–10 folgen die Szenen tatsächlichen Sprüngen, Landungen, Wendungen oder Pausen. Die späten Welten nutzen unter anderem Gegner, Schlüssel, Sprungspuren und Landungen. Die Reaktionen ändern die feste Kollisionsgeometrie nicht.
-
-Ein freigegebenes Ziel zeigt für die Dauer des normalen Abschlusses eine illustrierte Vorschau. Die Bilderbuchübersicht in der Levelwahl zeigt abgeschlossene Level und beobachtete Szenen. Ein vollständiges Weltbild erscheint nach sechs Abschlüssen. „Weiter“ startet das gespeicherte offene Level. Die freie Levelwahl bleibt erhalten. Der Fortschritt wird lokal gespeichert. Ohne verfügbaren Speicher bleibt er für die Sitzung erhalten.
-
-Die drei getrennten Routen in 5-6, 6-2 und 15-2 können als obere oder untere Variante gesammelt werden. Ohne belegte Landung bleibt die Route unmarkiert. Die einzelnen Zielbilder und offenen Spielproben stehen im [Motivationsplan](MOTIVATION.md).
-
-Freiwillige Fundfolgen geben den Wegen ein zweites Ziel. Ihre Markierungen reagieren auf die jeweilige Bewegung und zeigen am Ende eine lokale Illustration. Der Hauptweg bleibt frei. Die [Fundübersicht](SIDE_DISCOVERIES.md) führt die Aktionen pro Level auf.
 
 ## Motivation und Bilderbuch
 

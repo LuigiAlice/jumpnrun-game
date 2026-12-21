@@ -15,6 +15,17 @@ function body(x = 100, bottom = 500, grounded = true, vx = 0, vy = 0): any {
 }
 
 describe('Middle journey on permanent terrain', () => {
+  it('rejects landing on the wooden platform above the marked stone in 7-2', () => {
+    const stone = journeySite(ALL_LEVELS[37])!;
+    expect(stone).toMatchObject({ action: 'land', y: 670 });
+    const air = advanceJourney(stone, initialJourney(), body(3490, 550, false), 16);
+    const wood = advanceJourney(stone, air.state, body(3490, 560), 16);
+    expect(wood.earned).toBe(false);
+    expect(advanceJourney(stone, wood.state, body(stone.x, stone.y), 16).earned).toBe(false);
+    const falling = advanceJourney(stone, wood.state, body(stone.x, 655, false), 16);
+    expect(advanceJourney(stone, falling.state, body(stone.x, stone.y), 16).earned).toBe(true);
+  });
+
   it('anchors all thirty sites to permanent terrain', () => {
     const sites = ALL_LEVELS.slice(30, 60).map(journeySite);
     expect(sites.every(Boolean)).toBe(true);
