@@ -2,8 +2,11 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jump & Run - Abenteuer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>Milli und das Zauberkörbchen</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
     
@@ -19,6 +22,8 @@
       background: radial-gradient(ellipse at top, #e9f6ef, #b0dcd9);
       font-family: 'Fredoka', sans-serif;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
     }
     
     #game-container {
@@ -33,9 +38,11 @@
       display: block;
     }
   </style>
-  <script type="module" crossorigin src="./assets/index-B48Wrk9x.js"></script>
+  <script type="module" crossorigin src="./assets/index-CLZHo5Im.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BNMBaPWb.css">
 </head>
 <body>
+  <div id="rotate-phone">Bitte drehe dein Handy<br>ins Querformat</div>
   <div id="game-container"></div>
 </body>
 </html>
