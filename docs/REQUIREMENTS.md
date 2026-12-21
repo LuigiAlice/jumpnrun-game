@@ -23,7 +23,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 ## 2. Spieler-Zustände & Power-ups
 
 - **R-008** – Drei Spieler-Zustände: small (22×32, `player_idle`), big (24×48, `player_big`), fire (24×48, `player_fire`); der Big-Zustand ist Voraussetzung für Brick-Zerstörung und QB-Aktivierung.
-- **R-009** – Question Blocks enthalten coin, mushroom, flower, star oder oneup; sie werden von unten aktiviert (Spieler touching.up + Block touching.down), geben Inhalt + Punkte und wechseln zur `question_used`-Textur. Mushroom → Big, Flower → Fire, Star → 5 s Unverwundbarkeit, Coin → +100 Punkte, oneup → +1 Leben (1-UP).
+- **R-009** – Milli öffnet Schatztruhen von unten (Spieler `touching.up`, Truhe `touching.down`). Die Textur wechselt zu `question_used`. Ein Pilz (`coin`) bringt 100 Punkte, ein Extraleben (`oneup`) erhöht die Leben um eins. Bei Erdbeere (`mushroom`), Zauberstab (`flower`) und goldenem Schmetterling (`star`) gibt es beim Öffnen 200 Punkte. Das Einsammeln bewirkt Wachstum, Sternenstaub oder fünf Sekunden Schutz.
 - **R-010** – QB-Clearance: Zwischen QB-Oberkante und darüberliegender Plattform liegen mindestens 56 px (große Milli 48 px + 8 px Buffer); kein QB ist durch Plattformen unerreichbar.
 
 ## 3. Neue Elemente (Pilot-Features)
@@ -168,7 +168,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-101** – Alle 90 Level bieten eine sichtbare Reaktion auf eine Spieleraktion. Frühe und mittlere Szenen nutzen geprüfte Bodenkontakte, Sprünge, Pausen oder Richtungswechsel. Späte Szenen reagieren auf Landungen, Gegner, Schlüssel und besondere Fundstellen. Freiwillige Aktionen sperren den Hauptweg nicht.
 - **R-102** – Ein freigegebenes Ziel zeigt während des bestehenden Abschlusses das Motiv des nächsten Levels. Der letzte Abschluss zeigt den Rückblick auf die Wiese. Gesperrte Ziele zeigen keine Vorschau.
 - **R-103** – Millis Bilderbuch zeigt abgeschlossene Level und beobachtete Szenen. Weiter setzt beim gespeicherten offenen Level fort. Wiederholungen erhalten späteren Fortschritt, die freie Levelwahl bleibt verfügbar. Bei gesperrtem Speicher bleibt die Sitzung spielbar.
-- **R-104** – In 5-6, 6-2 und 15-2 werden obere und untere Wege nur bei bestätigtem Bodenkontakt auf einer zugehörigen Fläche festgehalten. Beide Varianten sind im Bilderbuch auswählbar, sobald sie gespielt wurden.
+- **R-104** – In 5-6, 6-2 und 15-2 werden obere und untere Wege nur bei bestätigtem Bodenkontakt auf einer zugehörigen Fläche festgehalten. Beide Varianten sind im Bilderbuch auswählbar, sobald sie gespielt wurden. Beim Wiedereinstieg am Kontrollpunkt bleibt der dort bestätigte Weg erhalten.
 - **R-105** – Freiwillige Fundfolgen reagieren auf die vorgesehenen Aktionen und zeigen eine örtliche, einmalige Belohnung. Sie bleiben ohne Einfluss auf den Zugang zum Hauptziel. Die Bossarena in 15-6 behält ihren eigenen Abschluss.
 
 ## Traceability
@@ -493,8 +493,13 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-103 | Fortschritt und Wiedereinstieg | tests/CampaignProgress.test.ts | advances after a finish without losing later progress |
 | R-103 | Bilderbuch | tests/AlbumArt.test.ts | distinguishes unplayed, completed and observed scenes |
 | R-103 | Bilderbuch im Spiel | e2e/campaign-album.test.ts | album records real finishes and continues without losing progress on replay |
+| R-101 | Landung auf dem markierten Stein | tests/MiddleJourney.test.ts | rejects landing on the wooden platform |
+| R-104 | Route am Kontrollpunkt | tests/GoalFinish.test.ts | restores a checkpoint route |
 | R-104 | Belegte Wege | tests/RouteMemory.test.ts | only uses probes on the authored collision surfaces |
 | R-104 | Bildwechsel | e2e/campaign-album.test.ts | album switches between observed upper and lower routes |
+| R-105 | Schneeinseln in 4-2 | tests/WorldScenes0105.test.ts | shares one snow island reward |
+| R-105 | Punkte je Fund | tests/ArcadeProbes.test.ts | independently of other points |
+| R-105 | Gültige Spielproben | tests/ArcadeProbes.test.ts | rejects malformed or empty discovery selections |
 | R-105 | Frühe Fundflächen | tests/SideDiscoveries0105.test.ts | places every ground interaction on a reachable authored surface |
 | R-105 | Frühe Fundbelohnung | tests/SideDiscoveries0105.test.ts | completes each illustrated find only once |
 | R-105 | Mittlere Fundwege | tests/SideDiscoveries0610.test.ts | keeps all landing stations geometrically reachable |

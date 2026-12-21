@@ -22,7 +22,7 @@ Die [Szenen und Spielproben](WONDER_WELTEN_11_15.md) bleiben die Grundlage. Die 
 | 11-2 | Spiegel | Die erste Marke erreichen, wenden und zurückkehren |
 | 11-3 | Tanzschuhe | Auf drei Bodenmarken springen und landen |
 | 11-4 | Schlüssel | Beide erhöhten Schattenmarken durchspringen |
-| 11-5 | Chormaske | Zwischen den Marken hin und zurück laufen |
+| 11-5 | Chormaske | Auf den drei markierten Trommeln nacheinander landen |
 | 11-6 | Gewölbe | Nach der ersten Marke rechtzeitig die zweite erreichen |
 | 12-1 | Fossil | Drei Rippenmarken durch Landungen anspielen |
 | 12-2 | Sonnenrad | Das wandernde Licht und die zweite Luftmarke treffen |

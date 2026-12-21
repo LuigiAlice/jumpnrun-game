@@ -167,7 +167,8 @@ export class WorldScenes0105 {
 
   constructor(scene: Phaser.Scene, private readonly player: Sprite, private readonly level: LevelData,
     coins: Phaser.Physics.Arcade.StaticGroup, private readonly enemies: Phaser.Physics.Arcade.Group,
-    private readonly note: (step: number) => void, private readonly reward: () => void = () => {}) {
+    private readonly note: (step: number) => void, private readonly reward: () => void = () => {},
+    private readonly discoveryReward: () => void = reward) {
     this.plan = WORLD_SCENES_0105[level.id];
     this.points = platformPoints(level);
     this.firstCrumble = this.points[0];
@@ -178,7 +179,10 @@ export class WorldScenes0105 {
     this.kiteCoins = level.id === 26 ? (coins.getChildren() as Sprite[]).filter(c =>
       c.x >= 1060 && c.x <= 1360 && c.y < 300) : [];
     this.art = scene.add.graphics().setDepth(-2);
-    this.discoveries = new SideDiscoveries0105(scene, level, note, reward);
+    // The snow islands share their contacts, notes and prize with the landing scene.
+    this.discoveries = level.id === 20
+      ? new SideDiscoveries0105(scene, level, () => {}, () => this.finish())
+      : new SideDiscoveries0105(scene, level, note, discoveryReward);
   }
 
   /** Called alongside the normal block interaction. */
@@ -197,7 +201,8 @@ export class WorldScenes0105 {
     if (this.complete) return;
     this.complete = true;
     this.signal(3);
-    if (this.plan.bonus) this.reward();
+    if (this.level.id === 3 || this.level.id === 20) this.discoveryReward();
+    else if (this.plan.bonus) this.reward();
   }
 
   update(delta: number, keysCollected = 0, risingWaterTop?: number): void {
@@ -205,7 +210,6 @@ export class WorldScenes0105 {
     const body = this.player.body as Body | null;
     if (!body?.enable) return;
     this.elapsed += Math.max(0, delta);
-    this.discoveries.update(body, delta, keysCollected);
     const x = body.center.x;
     const y = body.center.y;
     switch (this.plan.kind) {
@@ -348,6 +352,7 @@ export class WorldScenes0105 {
         break;
       }
     }
+    this.discoveries.update(body, delta, keysCollected);
     this.previousX = x;
     this.drawIfChanged(body);
   }

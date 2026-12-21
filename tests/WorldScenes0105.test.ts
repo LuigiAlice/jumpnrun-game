@@ -42,6 +42,18 @@ function fixture(id: number) {
 }
 
 describe('World scenes 1–5', () => {
+  it('shares one snow island reward and one note per contact in 4-2', () => {
+    const f = fixture(20);
+    for (const point of f.engine.points) {
+      f.position(point.x, point.y, true);
+      f.engine.update(16);
+      f.engine.update(16);
+    }
+    expect(f.engine.sideDiscovery.complete).toBe(true);
+    expect(f.reward).toHaveBeenCalledOnce();
+    expect(f.note.mock.calls.map(([n]) => n)).toEqual([0, 1, 2, 3]);
+  });
+
   it('reuses unchanged static drawings and refreshes on visibility or activity changes', () => {
     const f = fixture(20), point = f.engine.points[0];
     f.position(point.x - 2000, point.y, true);

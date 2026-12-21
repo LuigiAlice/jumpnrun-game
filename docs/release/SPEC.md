@@ -1,121 +1,39 @@
-# Jump & Run Spiel - Spezifikation
+# Milli und das Zauberkörbchen
 
-## Projektübersicht
-- **Name**: Jump & Run Abenteuer
-- **Typ**: 2D Browser-Platformer (wie Super Mario)
-- **Core-Feature**: 90 prozedural generierte, deterministische, garantiert lösbare Level
-- **Zielgruppe**: Casual Gamer, die kurze, spaßige Level spielen wollen
+## Spiel und Umfang
 
-## Technologie
-- TypeScript + Vite + Phaser 3 + Vitest
-- Arcade Physics (Gravity: 2000)
-- ES Modules
+Das 2D-Jump-and-Run läuft im Browser. Milli sammelt Pilze, entdeckt Nebenwege und erreicht das Zielhaus. Die Kampagne umfasst **90 Level in 15 Welten** mit je sechs Leveln. In der letzten Burg muss Milli den Dachs besiegen, bevor sich das Ziel öffnet.
 
-## Level-Struktur
-- **90 Level** über 15 Biomes
-- **6 Levels pro Biome**
-- **Garantiert lösbar** durch BFS-Pathfinding
+Die Weltwahl stellt die jeweilige Pilzsorte vor. Die [Fundwege](../SIDE_DISCOVERIES.md) beschreiben die freiwillige Aufgabe jedes Levels. Für die Hauptwege und ihre Abnahmekriterien gilt der [Levelplan](../LEVEL_PLAN.md).
 
-### Biome (15 Stück)
-| Biom | Levels | Plattform-Typen | Dekorationen |
-|------|--------|-----------------|---------------|
-| grasslands | 1-6 | grass, dirt | tree, bush |
-| desert | 7-12 | sand, sandstone | cactus, rock, skull, pyramid |
-| water | 13-18 | bubble, water | seaweed, bubble, coral, shell |
-| ice-snow | 19-24 | snow, ice | snowflake, icicle, rock |
-| sky-clouds | 25-30 | cloud | balloon, bird, sun, rainbow |
-| forest | 31-36 | grass, dirt | tree, bush, mushroom |
-| village | 37-42 | grass, dirt | house, fence, barrel |
-| beach-island | 43-48 | sand | palm, seagull, shell |
-| factory | 49-54 | metal, brick | conveyor, crane, gear, smoke |
-| volcano-lava | 55-60 | lava, stone | fire, ember, lava-rock |
-| haunted-mansion | 61-66 | stone, brick | cobweb, tombstone, web, ghost |
-| ruins | 67-72 | ruins, stone | pillar, statue |
-| canyon-base | 73-78 | sandstone | canyon-rock, formation, eagle |
-| space-star | 79-84 | space | planet, rocket, asteroid, satellite |
-| castle-final | 85-90 | castle | banner, chain, torch, boss-flag |
+## Welten
 
-## UI/UX Spezifikation
+| Welt | Biom im Code | Level-IDs |
+|---|---|---|
+| 1 | grasslands | 1-6 |
+| 2 | desert | 7-12 |
+| 3 | water | 13-18 |
+| 4 | ice-snow | 19-24 |
+| 5 | sky-clouds | 25-30 |
+| 6 | forest | 31-36 |
+| 7 | village | 37-42 |
+| 8 | beach-island | 43-48 |
+| 9 | factory | 49-54 |
+| 10 | volcano-lava | 55-60 |
+| 11 | haunted-mansion | 61-66 |
+| 12 | ruins | 67-72 |
+| 13 | canyon-base | 73-78 |
+| 14 | space-star | 79-84 |
+| 15 | castle-final | 85-90 |
 
-### Layout
-- Canvas: 1200x800 Pixel
-- HUD oben: Score (links), Coins, World, Timer (rechts), Lives (unten links)
-- Responsive mit ENVELOP mode (keine Verzerrung)
+## Darstellung und Technik
 
-### Visual Design
-- **Farbschema**: Dynamisch basierend auf Biome
-- **Stil**: Vektor/Smooth mit abgerundeten Ecken, Verläufen, Schatten
-- **Animationen**: Player-Glow, Münzen-Glanz, Partikel, Parallax-Hintergrund
+Das Spiel nutzt TypeScript, Phaser 3 mit Arcade Physics und Vite. Die Grundfläche misst 1200 × 800 Pixel. Auf dem Handy im Querformat variiert die sichtbare Höhe zwischen 480 und 800 logischen Pixeln. Im Hochformat pausiert das Spiel und fordert zum Drehen auf.
 
-### Menüs
-- **Start-Screen**: Titel, Steuerung-Info, Cloud-Dekor
-- **Game Over**: Overlay mit Stats
-- **Victory**: Konfetti-Sterne, Glückwunsch
+Die [Spielmechaniken](MECHANICS.md) erklären Steuerung, Sammeln und Kampf. Das [Game Design](../GAMEDESIGN.md) beschreibt außerdem Kamera, Plattformen, Gegner, Grafik und Musik.
 
-## Plattform-Typen (22)
+## Prüfung vor der Veröffentlichung
 
-### Feste Plattformen (Solid)
-`grass`, `stone`, `brick`, `cave`, `castle`, `metal`, `lava`, `wood`, `sand`, `snow`, `ruins`, `space`, `sandstone`, `ground`, `cloud`, `water`, `bubble`
-
-### One-Way Plattformen
-`platform_easy`, `platform_medium`, `platform_hard`
-
-### Spezielle Plattformen
-`pipe` (64x64) - Röhren für Piranhas
-`pipe_top` (80x24) - Röhren-Lippe
-
-## Gegner-Typen (15)
-
-### Stompbare Gegner
-`goomba`, `koopa`, `spiny`, `robot`, `crab`, `ghost`, `squid`, `ufo`
-
-### Nicht-stompbare Gegner
-`piranha`, `thwomp`, `boo`, `lakitu`, `bullet_bill`, `fireball`, `boss`
-
-## Fragezeichen-Blöcke
-
-### Anforderungen
-- **Mindestabstand**: 56 Pixel zwischen Block-Oberseite und darüberliegender Plattform
-- **Grund**: Big Mario ist 48px hoch + 8px Buffer
-- Alle Level haben ausreichend Münzen an erreichbaren Stellen platziert
-- Alle Level sind hübsch und detailliert ausgestattet
-- In allen Levels gibt es Gegner und Pflanzen und bewegliche Plattformen
-- Die Spielelemente sind hübsch und detailliert und erinnern an moderne Mario Jump & Run games.
-- In allen Levels gibt es Fragezeichen Boxen
-- Jedes Biom hat eine eigene Musik. Diese hat eine Loop Länge von 2 Minuten.
-
-
-### Inhaltstypen
-- `coin` - 100 Punkte
-- `mushroom` - Big Mario
-- `flower` - Fire Mario
-- `star` - Unverwundbarkeit (5s)
-
-## Spielmechanik
-
-### Steuerung
-- Pfeil Links/Rechts: Bewegen
-- Pfeil nach oben: Springen
-- R: Level neustarten
-- N: Nächstes Level
-- Leertaste: Schießen
-- ESC: zurück zum Titelmenü
-
-### Spieler-Zustände
-| Zustand | Größe | Texture |
-|---------|-------|---------|
-| Small Mario | 22x32 | player_idle |
-| Big Mario | 24x48 | player_big |
-| Fire Mario | 24x48 | player_fire |
-
-### Piranha-Mechanik
-- **Aufsteigen**: 1.5s
-- **Oben bleiben**: 3s
-- **Absteigen**: 1.5s
-- **Pause**: 2s
-- **Position**: hiddenY = pipeTopY + 35, peekY = pipeTopY - 50
-
-## Kamera
-- Folgt Spieler horizontal
-- Smooth Lerp (0.1)
-
+- `npm test` prüft Dateien, TypeScript und die Vitest-Tests. Die [Anforderungen](../REQUIREMENTS.md) verweisen auf die zugehörigen Tests.
+- Die Wegprüfung berechnet erreichbare Plattformen mit der Schwerkraft des jeweiligen Bioms. Für Timing, Gegner und das Zusammenspiel der Aktionen sind zusätzlich [Spieltests](../../scripts/playtest/README.md) vorgesehen.
+- `npm run build` erzeugt die Produktionsdateien. Mit `npm run preview` lässt sich dieser Stand lokal spielen.

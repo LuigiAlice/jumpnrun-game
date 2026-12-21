@@ -54,9 +54,13 @@ export class RouteMemory {
     this.reset(levelId);
   }
 
-  reset(levelId: number): void {
+  checkpoint() {
+    return { levelId: this.levelId, variant: this.lastVariant };
+  }
+
+  reset(levelId: number, checkpoint?: { levelId: number; variant?: RouteVariant }): void {
     this.levelId = levelId;
-    this.lastVariant = undefined;
+    this.lastVariant = checkpoint?.levelId === levelId ? checkpoint.variant : undefined;
   }
 
   observe({ x, feet, grounded }: RouteObservation): void {

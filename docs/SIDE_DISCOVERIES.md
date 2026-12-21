@@ -118,7 +118,7 @@ In den Welten 6–10 beziehen sich die Namen auf die örtliche Weltregie. Die zu
 
 | Level | Fundmotiv | Aktion |
 |---|---|---|
-| 11-1 | Uhr | Beide Luftmarken im Sprung berühren → Punktefund auf der Stufe · Zusätzlich die sechs Absätze der Uhrengalerie anlaufen |
+| 11-1 | Uhr | Beide Luftmarken im Sprung berühren → Punktefund auf der Stufe · Zusätzlich auf allen 7 Absätzen der Uhrengalerie der Reihe nach landen |
 | 11-2 | Spiegel | Erste Marke, zweite Marke, zurück zur ersten → Punktefund auf der Stufe |
 | 11-3 | Tanzschuhe | Auf drei Marken springen und landen → Punktefund auf der Stufe |
 | 11-4 | Schlüssel | Beide Luftmarken im Sprung berühren → Punktefund auf der Stufe |

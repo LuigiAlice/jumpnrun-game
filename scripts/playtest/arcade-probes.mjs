@@ -127,6 +127,28 @@ function floorBelow(scene, point) {
 
 /** Probe a station fixture, or approach it from the real level start. */
 export function probeDiscovery(scene, id, step, dt, natural = false) {
+  // Measure only this find. Coins, enemies and main-path bonuses also change the score.
+  const award = scene.awardDiscovery;
+  const payouts = [];
+  scene.awardDiscovery = function () {
+    const before = this.score;
+    award.call(this);
+    payouts.push(this.score - before);
+  };
+  try {
+    const result = runDiscovery(scene, id, step, dt, natural);
+    if (!result.ok) return result;
+    // Keep contact for a few updates to catch repeated awards.
+    for (let i = 0; i < 5 && !scene.isDead && scene.scene.isActive(); i++) step();
+    if (payouts.length !== 1 || payouts[0] !== 500)
+      return { ...result, ok: false, reason: 'expected one 500-point discovery reward', payouts };
+    return { ...result, reward: payouts[0] };
+  } finally {
+    scene.awardDiscovery = award;
+  }
+}
+
+function runDiscovery(scene, id, step, dt, natural) {
   const snapshot = () => id <= 30 ? scene.worldScenes0105?.sideDiscovery
     : id <= 60 ? scene.worldScenes0610?.sideDiscoverySnapshot
       : scene.worldScenes1115?.discoveryState;
@@ -183,17 +205,16 @@ export function probeDiscovery(scene, id, step, dt, natural = false) {
     body.reset(start.x, start.centre ? start.y : start.y - body.height / 2 - 2);
   }
   const control = controller();
-  const startScore = scene.score;
   let last = '', stalled = 0;
   for (let frame = 0; frame < 1500; frame++) {
     const s = snapshot();
     if (!s || scene.isDead || !scene.scene.isActive()) return { id, ok: false, reason: 'death or scene ended', frame };
     let target, action;
     if (id <= 30) {
-      if (s.complete) { keys(scene, body.center.x); return { id, ok: true, frame, reward: scene.score - startScore }; }
+      if (s.complete) { keys(scene, body.center.x); return { id, ok: true, frame }; }
       target = s.steps[s.index]; action = target.action;
     } else if (id <= 60) {
-      if (s.state.finished) { keys(scene, body.center.x); return { id, ok: true, frame, reward: scene.score - startScore }; }
+      if (s.state.finished) { keys(scene, body.center.x); return { id, ok: true, frame }; }
       const via = s.state.opened && s.state.next < s.plan.via.length;
       target = middlePoint(!s.state.opened ? s.plan.first : via ? s.plan.via[s.state.next] : s.plan.last, s.state.clock);
       if (id === 38 && target.x > 3000 && scene.middleWorldScenes?.courtAge[1] < 420) {
@@ -203,7 +224,7 @@ export function probeDiscovery(scene, id, step, dt, natural = false) {
       action ??= !s.state.opened || via ? (target.kind === 'near' ? 'touch' : 'land')
         : s.plan.finish === 'hold' ? 'pause' : s.plan.finish === 'touch' ? 'touch' : s.plan.finish;
     } else {
-      if (s.claimed) { keys(scene, body.center.x); return { id, ok: true, frame, reward: scene.score - startScore }; }
+      if (s.claimed) { keys(scene, body.center.x); return { id, ok: true, frame }; }
       if (s.step >= s.total) {
         target = { x: s.ledge.x, y: s.ledge.top };
         action = s.ledge.open ? 'land' : 'pause';

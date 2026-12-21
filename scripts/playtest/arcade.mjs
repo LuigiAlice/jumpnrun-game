@@ -3,6 +3,17 @@ import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 import { probeDiscovery } from './arcade-probes.mjs';
 
+const mode = process.argv[3] ?? 'starts';
+if (!['starts', 'discoveries', 'journey'].includes(mode)) throw Error('Modus muss starts, discoveries oder journey sein');
+const ids = (process.argv[2] ?? '1-90').split(',').flatMap(part => {
+  const match = /^(\d+)(?:-(\d+))?$/.exec(part);
+  const first = Number(match?.[1]);
+  const last = Number(match?.[2] ?? first);
+  if (!match || first < 1 || last < first || last > 90) throw Error('Ungültige Levelauswahl: ' + part);
+  return Array.from({ length: last - first + 1 }, (_, i) => first + i);
+}).filter(id => mode === 'starts' || id !== 90);
+if (!ids.length) throw Error('Keine prüfbaren Level für ' + mode);
+
 const dom = new JSDOM('<!doctype html><html><body><div id="game-container"></div></body></html>', {
   url: 'http://localhost/', pretendToBeVisual: true,
 });
@@ -98,17 +109,8 @@ try {
     if (!game.scene.isActive('Game') || scene.currentLevelData?.id !== id) throw Error('Levelstart ' + id);
     return scene;
   };
-  const ids = (process.argv[2] || '1-90').split(',').flatMap(part => {
-    const [first, last] = part.split('-').map(Number);
-    if (!Number.isInteger(first) || first < 1 || first > 90 || (last && (last < first || last > 90)))
-      throw Error('Ungültige Levelauswahl: ' + part);
-    return last ? Array.from({ length: last - first + 1 }, (_, i) => first + i) : [first];
-  });
-  const mode = process.argv[3] || 'starts';
-  if (!['starts', 'discoveries', 'journey'].includes(mode)) throw Error('Modus muss starts, discoveries oder journey sein');
   const results = [];
   for (const id of ids) {
-    if (mode !== 'starts' && id === 90) continue; // Boss aftermath has its own probe.
     const scene = startLevel(id);
     if (mode !== 'starts') {
       const result = probeDiscovery(scene, id, step, dt, mode === 'journey');

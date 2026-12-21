@@ -158,9 +158,10 @@ export function matchesSceneStep0610(step: SceneStep0610, body: Phaser.Physics.A
  */
 export class WorldScenes0610 {
   static create(scene: Phaser.Scene, player: Phaser.Physics.Arcade.Sprite, level: LevelData,
-    note: (step: number) => void = () => {}, reward: () => void = () => {}): WorldScenes0610 | undefined {
+    note: (step: number) => void = () => {}, reward: () => void = () => {},
+    discoveryReward: () => void = reward): WorldScenes0610 | undefined {
     const plan = scenePlan0610(level);
-    return plan && new WorldScenes0610(scene, player, plan, journeySite(level), sideDiscoveryPlan(level), note, reward);
+    return plan && new WorldScenes0610(scene, player, plan, journeySite(level), sideDiscoveryPlan(level), note, reward, discoveryReward);
   }
 
   private readonly art: Phaser.GameObjects.Graphics;
@@ -177,7 +178,7 @@ export class WorldScenes0610 {
   private constructor(scene: Phaser.Scene, private readonly player: Phaser.Physics.Arcade.Sprite,
     readonly plan: ScenePlan0610, private readonly site: JourneySite | undefined,
     private readonly sidePlan: SideDiscoveryPlan | undefined, private readonly note: (step: number) => void,
-    private readonly reward: () => void) {
+    private readonly reward: () => void, private readonly discoveryReward: () => void) {
     this.art = scene.add.graphics().setDepth(-4);
   }
 
@@ -190,7 +191,7 @@ export class WorldScenes0610 {
   private awardOptional(): void {
     if (this.optionalRewarded) return;
     this.optionalRewarded = true;
-    this.reward();
+    this.discoveryReward();
   }
   /** True after a main-path response or completion of the optional contact sequence. */
   get hasResponded(): boolean {
