@@ -111,6 +111,67 @@ html.touch #game-container { height:100dvh; touch-action:none }
 #touch-menu .worlds button { font-size: 30px; }
 #touch-menu [aria-pressed=true] { background: #ffe193; border-color: #db9e46; box-shadow: 0 3px #db9e46; }
 #touch-menu #start-level { background: #167965; color: white; border-color: #126555; box-shadow: 0 4px #0e5246; }
+#touch-menu [hidden] { display:none !important; }
+#touch-menu .album-title {
+  color:#38565a; text-align:center; font:700 clamp(16px,4.2vh,22px) 'Fredoka','Trebuchet MS',sans-serif;
+  display:flex; gap:8px; align-items:center; justify-content:center;
+}
+#touch-menu #last-completed {
+  display:flex; align-items:center; gap:4px; height:28px; min-height:0;
+  padding:0 6px; border-radius:8px; box-shadow:none; font-size:13px;
+}
+#touch-menu #last-completed img { width:27px; height:21px; border-radius:3px; }
+#touch-menu .album-panorama { height:clamp(22px, 8vh, 44px); border-radius:8px; overflow:hidden; }
+#touch-menu .album-panorama img { display:block; width:100%; height:100%; object-fit:fill; }
+#touch-menu .album-caption { text-align:center; font:600 clamp(12px,3.3vh,17px) 'Trebuchet MS',sans-serif; }
+#touch-menu #album-variant { background:#ffe193; border-color:#db9e46; height:36px; min-height:36px; }
+#touch-menu .levels button {
+  display:grid; justify-items:center; align-content:center; gap:1px;
+  height:clamp(54px,18vh,78px); padding:3px; position:relative;
+}
+#touch-menu .levels button img, #touch-menu .album-empty {
+  width:min(100%,52px); height:clamp(25px,9vh,39px); border-radius:5px;
+}
+#touch-menu .album-empty {
+  display:grid; place-items:center; background:#dce9df; color:#779487; font-size:19px;
+}
+#touch-menu .levels button > span:last-child { font-size:clamp(13px,3.8vh,19px); line-height:1; }
+#touch-menu .last-completed::after {
+  content:"★"; position:absolute; top:1px; right:3px; color:#a66b19; font-size:12px;
+}
+#touch-menu #continue-level { background:#ffe193; border-color:#db9e46; box-shadow:0 3px #db9e46; }
+#touch-menu .selection { gap:clamp(5px,2vh,15px); }
+@media (max-height:500px) {
+  #touch-menu { gap:4px; }
+  #touch-menu .selection { gap:4px; padding:10px; }
+  #touch-menu .find-hint { display:none; }
+  #touch-menu #start-level, #touch-menu #continue-level, #touch-menu .worlds button, #touch-menu select {
+    height:44px;
+  }
+  #touch-menu .levels button { height:58px; }
+  #touch-menu .levels button img, #touch-menu .album-empty { height:29px; }
+}
+@media (max-height:319px) {
+  #touch-menu .album-title { font-size:15px; }
+  #touch-menu .album-caption { font-size:12px; }
+  #touch-menu .album-panorama { height:10px; font-size:9px; line-height:10px; }
+  #touch-menu #album-variant { height:27px; min-height:27px; font-size:13px; }
+  #touch-menu .levels button { height:49px; }
+  #touch-menu .levels button img, #touch-menu .album-empty { height:23px; }
+  #touch-menu .selection { padding:8px; }
+  #touch-menu #start-level, #touch-menu #continue-level, #touch-menu .worlds button, #touch-menu select {
+    height:38px; min-height:38px;
+  }
+}
+@media (max-height:238px) {
+  #touch-menu .album-caption, #touch-menu .album-panorama { display:none; }
+  #touch-menu .selection { gap:3px; padding:6px; }
+  #touch-menu .levels button { height:43px; }
+  #touch-menu .levels button img, #touch-menu .album-empty { height:22px; }
+  #touch-menu #start-level, #touch-menu #continue-level, #touch-menu .worlds button, #touch-menu select {
+    height:34px; min-height:34px;
+  }
+}
 #touch-menu button:active { transform: translateY(2px); box-shadow: none; }
 @media (max-height: 238px) { #touch-menu h1 { display: none; } }
 @media (max-width: 355px) { #touch-menu .levels { grid-template-columns: repeat(3, 1fr); } }

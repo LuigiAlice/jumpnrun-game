@@ -6,6 +6,11 @@ import { isTouchDevice } from '../input/touchControls';
 import { type Biome } from '../data/levels/index';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config';
 import { startGameFromTitle } from '../sceneNav';
+import {
+    CAMPAIGN_WORLDS, LEVELS_PER_WORLD, levelNumber, readCampaignProgress,
+    type AlbumVariant, type CampaignProgress,
+} from '../progress/campaignProgress';
+import { albumCaption, albumVariants, drawAlbumArt, drawWorldPanorama } from '../progress/albumArt';
 
 interface BiomeButton {
     button: Phaser.GameObjects.Container;
@@ -36,6 +41,13 @@ export class TitleScene extends Phaser.Scene {
     private levelGrid!: Phaser.GameObjects.Container;
     private backgroundImage!: Phaser.GameObjects.Image;
     private backgroundLayers: Phaser.GameObjects.Image[] = [];
+    private progress!: CampaignProgress;
+    private albumHeading?: Phaser.GameObjects.Text;
+    private albumBanner?: Phaser.GameObjects.Graphics;
+    private variantButton?: Phaser.GameObjects.Text;
+    private lastAlbumArt?: Phaser.GameObjects.Graphics;
+    private readonly variantCursor = new Map<number, number>();
+    private readonly thumbnailUrls = new Map<string, string>();
     private readonly BIOME_LABELS = [
         'Blumenwiese', 'Sonnendünen', 'Korallenmeer', 'Schneeflocken', 'Wolkenland',
         'Zauberwald', 'Blütendorf', 'Muschelstrand', 'Spielzeugwerk', 'Glutgarten',
@@ -72,14 +84,26 @@ export class TitleScene extends Phaser.Scene {
         // zerstörte Game-Objekte enthalten, was zu Fehlern führt.
         this.biomeButtons = [];
         this.levelButtons = [];
+        this.albumHeading = undefined;
+        this.albumBanner = undefined;
+        this.variantButton = undefined;
+        this.lastAlbumArt = undefined;
         this.selectedBiome = 0;
         this.selectedLevel = 0;
+        this.progress = readCampaignProgress();
+        this.thumbnailUrls.clear();
+        this.variantCursor.clear();
+        const initialIndex = this.progress.resumeIndex ?? this.progress.lastCompletedIndex ?? 0;
+        const initialBiome = Math.floor(initialIndex / LEVELS_PER_WORLD);
+        const initialLevel = initialIndex % LEVELS_PER_WORLD;
 
         this.backgroundImage = this.add.image(centerX, GAME_HEIGHT / 2, 'bg_grasslands_0');
         this.backgroundLayers = [];
         const layerY = [320, 360, 400, 440, 480, 520];
         for (let i = 1; i < 7; i++) this.backgroundLayers.push(this.add.image(centerX, layerY[i - 1], `bg_grasslands_${i}`));
         if (isTouchDevice()) {
+            this.selectBiome(initialBiome);
+            this.selectLevel(initialLevel);
             this.createTouchMenu();
             return;
         }
@@ -95,13 +119,18 @@ export class TitleScene extends Phaser.Scene {
         this.findName = this.add.text(1074, 548, '', {
             fontFamily: 'Trebuchet MS, sans-serif', fontSize: '19px', color: '#264c49', stroke: '#fff9e9', strokeThickness: 5,
         }).setOrigin(0.5);
-        this.add.image(464, 666, 'find_golden0');
-        this.add.text(488, 666, 'Goldpilz sammeln für ein Extraleben', {
+        this.add.image(380, 775, 'find_golden0');
+        this.add.text(404, 775, 'Goldpilz sammeln für ein Extraleben', {
             fontFamily: 'Trebuchet MS, sans-serif', fontSize: '16px', color: '#38565a', stroke: '#fff9e9', strokeThickness: 4,
         }).setOrigin(0, 0.5);
-        card.fillStyle(0x355568, 0.12).fillRoundedRect(252, 284, 696, 292, 28);
-        card.fillStyle(0xfffcf0, 0.93).fillRoundedRect(252, 278, 696, 292, 28);
-        card.lineStyle(2, 0xffffff, 0.95).strokeRoundedRect(252, 278, 696, 292, 28);
+        card.fillStyle(0x355568, 0.12).fillRoundedRect(252, 254, 696, 368, 28);
+        card.fillStyle(0xfffcf0, 0.93).fillRoundedRect(252, 248, 696, 368, 28);
+        card.lineStyle(2, 0xffffff, 0.95).strokeRoundedRect(252, 248, 696, 368, 28);
+        card.lineStyle(2, 0xb9cbbb, 0.55).lineBetween(centerX, 315, centerX, 527);
+        this.albumHeading = this.add.text(centerX, 263, '', {
+            fontFamily: 'Fredoka, Trebuchet MS, sans-serif', fontSize: '22px', color: '#38565a',
+        }).setOrigin(0.5);
+        this.albumBanner = this.add.graphics().setPosition(285, 278).setVisible(false);
 
         this.add.text(centerX, 60, 'Milli und das Zauberkörbchen', {
             fontSize: '48px',
@@ -120,18 +149,20 @@ export class TitleScene extends Phaser.Scene {
 
         // Start button
         this.createStartButton();
+        this.createVariantButton();
+        this.createContinueButton();
+        this.createLastCompletedButton();
 
         // Control help
-        this.add.text(centerX, GAME_HEIGHT - 180, '← → Laufen  |  Shift Sprint  |  ↑ / Z Sprung · ↑/↓ Ranken  |  X / Space Zauber', {
+        this.add.text(centerX, 735, '← → Laufen  |  Shift Sprint  |  ↑ / Z Sprung · ↑/↓ Ranken  |  X / Space Zauber', {
             fontSize: '16px',
             color: '#38565a',
             stroke: '#fff9e9',
             strokeThickness: 4
         }).setOrigin(0.5);
         
-        // Select first level by default
-        this.selectBiome(0);
-        this.selectLevel(0);
+        this.selectBiome(initialBiome);
+        this.selectLevel(initialLevel);
     }
     
     private createTouchMenu() {
@@ -142,26 +173,73 @@ export class TitleScene extends Phaser.Scene {
           <img class="milli" alt="" src="${this.textures.getBase64('title_milli')}">
           <h1>Milli und das Zauberkörbchen</h1>
           <div class="selection">
+            <div class="album-title">
+              <span class="album-heading"></span>
+              <button id="last-completed" hidden><img alt=""><span></span></button>
+            </div>
+            <div class="album-panorama" hidden><img alt="Vollständiges Weltbild"></div>
             <div class="worlds">
               <button id="prev-world" aria-label="Vorherige Welt">‹</button>
               <select id="world-select" aria-label="Welt"></select>
               <button id="next-world" aria-label="Nächste Welt">›</button>
             </div>
             <div class="levels" role="group" aria-label="Level"></div>
+            <div class="album-caption" aria-live="polite"></div>
+            <button id="album-variant" hidden></button>
             <button id="start-level"></button>
+            <button id="continue-level" hidden></button>
             <div class="find-hint"></div>
           </div>`;
         const select = menu.querySelector('select')!;
         this.BIOME_LABELS.forEach((name, i) => select.add(new Option(`Welt ${i + 1} · ${name}`, String(i))));
         const start = menu.querySelector<HTMLButtonElement>('#start-level')!;
+        const resume = menu.querySelector<HTMLButtonElement>('#continue-level')!;
+        const variantButton = menu.querySelector<HTMLButtonElement>('#album-variant')!;
+        const lastButton = menu.querySelector<HTMLButtonElement>('#last-completed')!;
         const levels = menu.querySelector('.levels')!;
         const refresh = () => {
             select.selectedIndex = this.selectedBiome;
+            const first = this.selectedBiome * LEVELS_PER_WORLD;
+            const finished = this.progress.completed.filter(i => i >= first && i < first + LEVELS_PER_WORLD).length;
+            menu.querySelector('.album-heading')!.textContent = `Millis Bilderbuch · ${finished}/6`;
+            const last = this.progress.lastCompletedIndex;
+            lastButton.hidden = last === null;
+            if (last !== null) {
+                lastButton.querySelector('img')!.src = this.thumbnail(last);
+                lastButton.querySelector('span')!.textContent = `Zuletzt · ${levelNumber(last)}`;
+            }
+            const panorama = menu.querySelector<HTMLElement>('.album-panorama')!;
+            panorama.hidden = finished !== LEVELS_PER_WORLD;
+            if (finished === LEVELS_PER_WORLD) {
+                panorama.querySelector('img')!.src = this.panoramaThumbnail(this.selectedBiome);
+            }
             menu.querySelector('.find-hint')!.textContent =
                 `${FUNGI[this.BIOME_NAMES[this.selectedBiome]][0]} sammeln · Goldpilz gibt ein Extraleben`;
-            Array.from(levels.children).forEach((button, i) =>
-                button.setAttribute('aria-pressed', String(i === this.selectedLevel)));
+            Array.from(levels.children).forEach((element, i) => {
+                const button = element as HTMLButtonElement;
+                const index = first + i;
+                const completed = this.progress.completed.includes(index);
+                button.setAttribute('aria-pressed', String(i === this.selectedLevel));
+                const caption = albumCaption(this.progress, index, this.currentVariant(index));
+                button.setAttribute('aria-label', `Level ${levelNumber(index)} · ${caption}`);
+                button.title = caption;
+                button.classList.toggle('last-completed', index === this.progress.lastCompletedIndex);
+                const picture = button.querySelector('img')!;
+                const placeholder = button.querySelector('.album-empty') as HTMLElement;
+                picture.hidden = !completed;
+                placeholder.hidden = completed;
+                if (completed) picture.src = this.thumbnail(index);
+            });
+            const index = first + this.selectedLevel;
+            const variant = this.currentVariant(index);
+            menu.querySelector('.album-caption')!.textContent = albumCaption(this.progress, index, variant);
+            const paths = albumVariants(this.progress, index);
+            variantButton.hidden = paths.length < 2;
+            variantButton.textContent = variant === 'upper' ? 'Bild wechseln · oben' : 'Bild wechseln · unten';
             start.textContent = `Level ${this.selectedBiome + 1}–${this.selectedLevel + 1} spielen  ▶`;
+            const next = this.progress.resumeIndex;
+            resume.hidden = !this.progress.completed.length || next === null;
+            if (next !== null) resume.textContent = `Weiter · ${levelNumber(next)}`;
         };
         const chooseWorld = (index: number) => {
             const count = this.BIOME_NAMES.length;
@@ -172,9 +250,10 @@ export class TitleScene extends Phaser.Scene {
         select.onchange = () => chooseWorld(select.selectedIndex);
         menu.querySelector<HTMLButtonElement>('#prev-world')!.onclick = () => chooseWorld(this.selectedBiome - 1);
         menu.querySelector<HTMLButtonElement>('#next-world')!.onclick = () => chooseWorld(this.selectedBiome + 1);
-        for (let i = 0; i < 6; i++) {
+        for (let i = 0; i < LEVELS_PER_WORLD; i++) {
             const button = document.createElement('button');
-            button.dataset.level = button.textContent = String(i + 1);
+            button.dataset.level = String(i + 1);
+            button.innerHTML = `<img alt="" hidden><span class="album-empty" aria-hidden="true">✧</span><span>${i + 1}</span>`;
             button.setAttribute('aria-label', `Level ${i + 1}`);
             button.onclick = () => {
                 this.selectLevel(i);
@@ -184,6 +263,19 @@ export class TitleScene extends Phaser.Scene {
             levels.append(button);
         }
         start.onclick = () => this.launchSelectedLevel();
+        resume.onclick = () => {
+            if (this.progress.resumeIndex !== null) this.launchLevel(this.progress.resumeIndex);
+        };
+        variantButton.onclick = () => {
+            this.cycleVariant(this.selectedBiome * LEVELS_PER_WORLD + this.selectedLevel);
+            refresh();
+        };
+        lastButton.onclick = () => {
+            const last = this.progress.lastCompletedIndex;
+            if (last === null) return;
+            this.openAlbumLevel(last);
+            refresh();
+        };
         refresh();
         document.body.append(menu);
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => menu.remove());
@@ -232,46 +324,54 @@ export class TitleScene extends Phaser.Scene {
     }
     
     private createLevelGrid() {
-        this.levelGrid = this.add.container(GAME_WIDTH / 2, 380);
+        this.levelGrid = this.add.container(GAME_WIDTH / 2, 426);
         
-        const cols = 3;
-        const rows = 2;
-        const btnWidth = 180;
-        const btnHeight = 80;
-        const gapX = 30;
-        const gapY = 25;
+        const cols = 2;
+        const rows = LEVELS_PER_WORLD / cols;
+        const btnWidth = 286;
+        const btnHeight = 64;
+        const gapX = 24;
+        const gapY = 10;
         
-        for (let biome = 0; biome < 15; biome++) {
-            for (let level = 0; level < 6; level++) {
-                const col = level % cols;
-                const row = Math.floor(level / cols);
-                const x = (col - 1) * (btnWidth + gapX);
-                const y = (row - 0.5) * (btnHeight + gapY);
+        for (let biome = 0; biome < CAMPAIGN_WORLDS; biome++) {
+            for (let level = 0; level < LEVELS_PER_WORLD; level++) {
+                const col = Math.floor(level / rows);
+                const row = level % rows;
+                const x = (col - (cols - 1) / 2) * (btnWidth + gapX);
+                const y = (row - 1) * (btnHeight + gapY) + 7;
                 
-                const levelIndex = biome * 6 + level;
+                const levelIndex = biome * LEVELS_PER_WORLD + level;
                 const biomeNo = biome + 1;
                 const levelNo = level + 1;
-                const label = this.BIOME_LABELS[biome];
-                
                 const container = this.add.container(x, y);
                 container.setVisible(false);
                 
                 const bg = this.add.graphics();
                 this.drawLevelButton(bg, btnWidth, btnHeight, false, biome);
                 
-                const text = this.add.text(0, -10, label, {
+                const completed = this.progress.completed.includes(levelIndex);
+                const art = this.add.graphics();
+                drawAlbumArt(art, levelIndex, completed, this.currentVariant(levelIndex));
+                art.setPosition(-133, -26).setScale(0.68);
+                const text = this.add.text(-53, 12, albumCaption(this.progress, levelIndex, this.currentVariant(levelIndex)), {
                     fontSize: '16px',
                     fontFamily: 'Fredoka, Trebuchet MS, sans-serif',
-                    color: '#38565a'
-                }).setOrigin(0.5);
+                    color: '#38565a',
+                    wordWrap: { width: 182 },
+                }).setOrigin(0, 0.5);
                 
-                const numText = this.add.text(0, 18, `${biomeNo} – ${levelNo}`, {
-                    fontSize: '24px',
+                const numText = this.add.text(-53, -15, `${biomeNo}–${levelNo}`, {
+                    fontSize: '21px',
                     fontFamily: 'Fredoka, Trebuchet MS, sans-serif',
                     color: '#68817d'
-                }).setOrigin(0.5);
+                }).setOrigin(0, 0.5);
                 
-                container.add([bg, text, numText]);
+                container.add([bg, art, text, numText]);
+                if (levelIndex === this.progress.lastCompletedIndex) {
+                    container.add(this.add.text(129, -20, '★', {
+                        fontSize: '15px', color: '#a66b19',
+                    }).setOrigin(0.5));
+                }
                 container.setSize(btnWidth, btnHeight);
                 container.setInteractive({ useHandCursor: true });
                 
@@ -321,7 +421,7 @@ export class TitleScene extends Phaser.Scene {
     }
 
     private createStartButton() {
-        this.startButton = this.add.container(GAME_WIDTH / 2, 530);
+        this.startButton = this.add.container(GAME_WIDTH / 2, 583);
         
         const bg = this.add.graphics();
         bg.fillStyle(0x61bfa0, 1);
@@ -366,10 +466,123 @@ export class TitleScene extends Phaser.Scene {
         this.startButton.on('pointerdown', () => this.launchSelectedLevel());
     }
 
+    private createContinueButton() {
+        const next = this.progress.resumeIndex;
+        if (!this.progress.completed.length || next === null) return;
+        const button = this.add.container(GAME_WIDTH / 2, 657);
+        const bg = this.add.graphics()
+          .fillStyle(0x527e78, 0.18).fillRoundedRect(-128, -22, 256, 48, 15)
+          .fillStyle(0xffe6a3).fillRoundedRect(-128, -25, 256, 48, 15)
+          .lineStyle(2, 0xc98b3e).strokeRoundedRect(-128, -25, 256, 48, 15);
+        const label = this.add.text(0, -1, `Weiter · ${levelNumber(next)} ▶`, {
+            fontFamily: 'Fredoka, Trebuchet MS, sans-serif', fontSize: '22px', color: '#38565a',
+        }).setOrigin(0.5);
+        button.add([bg, label]).setSize(256, 48).setInteractive({ useHandCursor: true });
+        button.on('pointerdown', () => this.launchLevel(next));
+    }
+
+    private createLastCompletedButton() {
+        const last = this.progress.lastCompletedIndex;
+        if (last === null) return;
+        const button = this.add.container(958, 657);
+        const bg = this.add.graphics().fillStyle(0xfffcf0, 0.94).fillRoundedRect(-112, -25, 224, 50, 13)
+          .lineStyle(2, 0x79a69a).strokeRoundedRect(-112, -25, 224, 50, 13);
+        this.lastAlbumArt = this.add.graphics().setPosition(-105, -19).setScale(0.5);
+        drawAlbumArt(this.lastAlbumArt, last, true, this.currentVariant(last));
+        const label = this.add.text(-46, 0, `Zuletzt · ${levelNumber(last)}`, {
+            fontFamily: 'Fredoka, Trebuchet MS, sans-serif', fontSize: '17px', color: '#38565a',
+        }).setOrigin(0, 0.5);
+        button.add([bg, this.lastAlbumArt, label]).setSize(224, 50).setInteractive({ useHandCursor: true });
+        button.on('pointerdown', () => this.openAlbumLevel(last));
+    }
+
+    private openAlbumLevel(index: number) {
+        this.selectBiome(Math.floor(index / LEVELS_PER_WORLD));
+        this.selectLevel(index % LEVELS_PER_WORLD);
+        this.startMusic();
+    }
+
+    private createVariantButton() {
+        this.variantButton = this.add.text(842, 583, '', {
+            fontFamily: 'Fredoka, Trebuchet MS, sans-serif', fontSize: '15px',
+            color: '#38565a', backgroundColor: '#ffdfa0', padding: { x: 8, y: 7 },
+        }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setVisible(false);
+        this.variantButton.on('pointerdown', () => {
+            this.cycleVariant(this.selectedBiome * LEVELS_PER_WORLD + this.selectedLevel);
+            this.updateVariantButton();
+        });
+    }
+
+    private currentVariant(index: number): AlbumVariant | undefined {
+        const variants = albumVariants(this.progress, index);
+        const cursor = this.variantCursor.get(index) ?? variants.length - 1;
+        return variants[cursor];
+    }
+
+    private cycleVariant(index: number) {
+        const variants = albumVariants(this.progress, index);
+        if (variants.length < 2) return;
+        const cursor = this.variantCursor.get(index) ?? variants.length - 1;
+        this.variantCursor.set(index, (cursor + 1) % variants.length);
+        const button = this.levelButtons.find(b => b.levelIndex === index)?.button;
+        if (button) {
+            drawAlbumArt(button.getAt(1) as Phaser.GameObjects.Graphics, index, true, this.currentVariant(index));
+            (button.getAt(2) as Phaser.GameObjects.Text).setText(albumCaption(this.progress, index, this.currentVariant(index)));
+        }
+        if (this.lastAlbumArt && index === this.progress.lastCompletedIndex) {
+            drawAlbumArt(this.lastAlbumArt, index, true, this.currentVariant(index));
+        }
+    }
+
+    private updateVariantButton() {
+        const index = this.selectedBiome * LEVELS_PER_WORLD + this.selectedLevel;
+        const variant = this.currentVariant(index);
+        this.variantButton?.setVisible(albumVariants(this.progress, index).length > 1)
+          .setText(variant === 'upper' ? 'Bild wechseln · oben' : 'Bild wechseln · unten');
+    }
+
+    private panoramaThumbnail(world: number): string {
+        const key = `panorama:${world}`;
+        const cached = this.thumbnailUrls.get(key);
+        if (cached) return cached;
+        const canvas = document.createElement('canvas');
+        canvas.width = 630;
+        canvas.height = 44;
+        const art = this.add.graphics();
+        drawWorldPanorama(art, world, this.progress);
+        art.generateTexture(canvas, 630, 44);
+        art.destroy();
+        const url = canvas.toDataURL('image/png');
+        this.thumbnailUrls.set(key, url);
+        return url;
+    }
+
+    /** Render the same illustration for the touch menu as for the canvas menu. */
+    private thumbnail(index: number): string {
+        const variant = this.currentVariant(index);
+        const key = `${index}:${variant ?? 'finish'}`;
+        const cached = this.thumbnailUrls.get(key);
+        if (cached) return cached;
+        const canvas = document.createElement('canvas');
+        canvas.width = 100;
+        canvas.height = 76;
+        const art = this.add.graphics();
+        drawAlbumArt(art, index, true, variant);
+        art.generateTexture(canvas, 100, 76);
+        art.destroy();
+        const url = canvas.toDataURL('image/png');
+        this.thumbnailUrls.set(key, url);
+        return url;
+    }
+
     private launchSelectedLevel() {
+        this.launchLevel(this.selectedBiome * LEVELS_PER_WORLD + this.selectedLevel);
+    }
+
+    private launchLevel(index: number) {
         this.stopMusic();
         startGameFromTitle(this.game, {
-            levelIndex: this.selectedBiome * 6 + this.selectedLevel,
+            levelIndex: index,
             lives: 3,
             score: 0,
         });
@@ -394,6 +607,13 @@ export class TitleScene extends Phaser.Scene {
             this.selectedLevel = 0;
         }
         this.selectedBiome = biome;
+        const first = biome * LEVELS_PER_WORLD;
+        const finished = this.progress.completed.filter(i => i >= first && i < first + LEVELS_PER_WORLD).length;
+        this.albumHeading?.setText(`Millis Bilderbuch · ${finished}/${LEVELS_PER_WORLD}${finished === LEVELS_PER_WORLD ? ' · Weltbild' : ''}`);
+        if (this.albumBanner) {
+            this.albumBanner.setVisible(finished === LEVELS_PER_WORLD);
+            if (finished === LEVELS_PER_WORLD) drawWorldPanorama(this.albumBanner, biome, this.progress);
+        }
         if (this.findPreview?.active) {
             this.findPreview.setTexture(`find_${this.BIOME_NAMES[biome]}0`);
             this.findName.setText(FUNGI[this.BIOME_NAMES[biome]][0]);
@@ -405,6 +625,7 @@ export class TitleScene extends Phaser.Scene {
     private selectLevel(level: number) {
         this.selectedLevel = level;
         this.updateLevelSelection();
+        this.updateVariantButton();
         
         // Update start button label
         const biomeNo = this.selectedBiome + 1;
@@ -419,8 +640,8 @@ export class TitleScene extends Phaser.Scene {
             
             const isSelected = lb.levelInBiome === this.selectedLevel;
             const bg = lb.button.getAt(0) as Phaser.GameObjects.Graphics;
-            const btnWidth = 180;
-            const btnHeight = 80;
+            const btnWidth = 286;
+            const btnHeight = 64;
             
             this.drawLevelButton(bg, btnWidth, btnHeight, isSelected, this.selectedBiome);
         });

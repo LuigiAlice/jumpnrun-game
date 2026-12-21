@@ -3,6 +3,10 @@ import type { LevelData } from '../data/levels';
 import { PEARL_DIVE_PATH } from '../data/levels/pearlDiveRoute';
 import { CRATER_RINGS, TIDAL_SHELLS } from './MiddleWorldScenes';
 import { PISTON_STAMP, PISTONS } from './PistonHall';
+import { advanceJourney, drawJourney, initialJourney, journeySite, type JourneySite } from './MiddleJourney';
+import {
+  advanceSideDiscovery, drawSideDiscovery, initialSideDiscovery, sideDiscoveryPlan, type SideDiscoveryPlan,
+} from './SideDiscoveries0610';
 
 type Point = { x: number; y: number };
 type Action = 'enter' | 'land' | 'rise' | 'hold' | 'return' | 'near' | 'movingLand';
@@ -156,7 +160,7 @@ export class WorldScenes0610 {
   static create(scene: Phaser.Scene, player: Phaser.Physics.Arcade.Sprite, level: LevelData,
     note: (step: number) => void = () => {}, reward: () => void = () => {}): WorldScenes0610 | undefined {
     const plan = scenePlan0610(level);
-    return plan && new WorldScenes0610(scene, player, plan, note, reward);
+    return plan && new WorldScenes0610(scene, player, plan, journeySite(level), sideDiscoveryPlan(level), note, reward);
   }
 
   private readonly art: Phaser.GameObjects.Graphics;
@@ -166,20 +170,56 @@ export class WorldScenes0610 {
   private pulse = 0;
   private destroyed = false;
   private visible = false;
+  private journey = initialJourney();
+  private discovery = initialSideDiscovery();
+  private optionalRewarded = false;
 
   private constructor(scene: Phaser.Scene, private readonly player: Phaser.Physics.Arcade.Sprite,
-    readonly plan: ScenePlan0610, private readonly note: (step: number) => void,
+    readonly plan: ScenePlan0610, private readonly site: JourneySite | undefined,
+    private readonly sidePlan: SideDiscoveryPlan | undefined, private readonly note: (step: number) => void,
     private readonly reward: () => void) {
     this.art = scene.add.graphics().setDepth(-4);
   }
 
   get progress(): number { return this.index; }
+  /** Read-only snapshot for play probes and diagnostics. */
+  get sideDiscoverySnapshot() {
+    return this.sidePlan && { plan: { ...this.sidePlan, first: { ...this.sidePlan.first },
+      last: { ...this.sidePlan.last }, via: this.sidePlan.via.map(p => ({ ...p })) }, state: { ...this.discovery } };
+  }
+  private awardOptional(): void {
+    if (this.optionalRewarded) return;
+    this.optionalRewarded = true;
+    this.reward();
+  }
+  /** True after a main-path response or completion of the optional contact sequence. */
+  get hasResponded(): boolean {
+    return this.journey.age !== null || this.discovery.opened || this.index === this.plan.steps.length;
+  }
 
   update(delta: number): void {
     const body = this.player.body as Phaser.Physics.Arcade.Body | null;
     if (this.destroyed || !body?.enable) return;
     const dt = Math.max(0, delta);
     this.elapsed += dt;
+    if (this.site) {
+      const response = advanceJourney(this.site, this.journey, body, dt);
+      this.journey = response.state;
+      if (response.earned) {
+        this.note(2);
+        this.reward();
+      }
+    }
+    let sideFinished = false;
+    if (this.sidePlan) {
+      const response = advanceSideDiscovery(this.sidePlan, this.discovery, body, dt);
+      this.discovery = response.state;
+      if (response.finished) {
+        sideFinished = true;
+        this.awardOptional();
+      }
+    }
+    const previousIndex = this.index;
     this.pulse = Math.max(0, this.pulse - dt);
     const step = this.plan.steps[this.index];
     if (step) {
@@ -190,24 +230,33 @@ export class WorldScenes0610 {
           this.held = 0;
           this.pulse = 600;
           this.note((this.index - 1) % 4);
-          if (this.index === this.plan.steps.length) this.reward();
+          if (this.index === this.plan.steps.length) this.awardOptional();
         }
       } else this.held = 0;
     }
+    if (sideFinished && this.index === previousIndex) this.note(3);
 
     // Keep the marks local, including when returning from the last station.
     const nearScene = this.plan.steps.some(p => Math.abs(body.center.x - p.x) < 800);
-    if (!nearScene) {
+    const nearJourney = this.site && Math.abs(body.center.x - this.site.x) < 650;
+    const nearDiscovery = this.sidePlan && (
+      Math.abs(body.center.x - this.sidePlan.first.x) < 650 ||
+      Math.abs(body.center.x - this.sidePlan.last.x) < 650 ||
+      this.sidePlan.via.some(p => Math.abs(body.center.x - p.x) < 650));
+    if (!nearScene && !nearJourney && !nearDiscovery) {
       if (this.visible) this.art.clear();
       this.visible = false;
       return;
     }
     this.visible = true;
-    this.draw();
+    this.art.clear();
+    if (nearScene) this.draw();
+    if (nearJourney && this.site) drawJourney(this.art, this.site, this.journey, this.elapsed);
+    if (nearDiscovery && this.sidePlan) drawSideDiscovery(this.art, this.sidePlan, this.discovery, this.elapsed);
   }
 
   private draw(): void {
-    const g = this.art.clear();
+    const g = this.art;
     const { id, steps, motion, color } = this.plan;
     const next = steps[Math.min(this.index, steps.length - 1)];
     const t = this.elapsed / 1000;

@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { ALL_LEVELS } from '../src/data/levels';
-import { crumbleWarning, dancerMotion, LateDirection1112, LATE_DIRECTION_1112_IDS, stampMotion } from '../src/engine/LateDirection1112';
+import { choirPosition, crumbleWarning, dancerMotion, LateDirection1112, LATE_DIRECTION_1112_IDS, stampMotion } from '../src/engine/LateDirection1112';
 
 function fixture(id: number, sprites: any[] = []) {
   const graphics = () => {
@@ -55,6 +55,44 @@ it('warns before the stamp falls and rewards the opened side pocket once', () =>
   runtime.destroy();
 });
 
+it('opens both choir curtains only when the player leads moving singers to the stage and pit', () => {
+  const { runtime, body, enemies, note, reward } = fixture(65);
+  expect(runtime.hasResponded).toBe(false);
+  const singer = { active: true, x: 2900, y: 700, getData: () => 'wisp' };
+  enemies.push(singer);
+  body.center.x = 3200;
+  expect(choirPosition(3200)).toBe('stage');
+  runtime.update(16);
+  singer.x = 3200;
+  runtime.update(16);
+  expect(note.mock.calls).toEqual([[1]]);
+  expect(runtime.hasResponded).toBe(true);
+  body.center.x = 7800;
+  singer.x = 7800;
+  singer.y = 840;
+  runtime.update(16);
+  runtime.update(16);
+  expect(note.mock.calls).toEqual([[1], [3]]);
+  expect(reward).toHaveBeenCalledOnce();
+  runtime.destroy();
+});
+
+it('answers a jump across the moon in the open courtyard', () => {
+  const { runtime, body, note } = fixture(64);
+  body.center.x = 7900;
+  body.center.y = 624;
+  runtime.update(16);
+  expect(runtime.hasResponded).toBe(false);
+  body.blocked.down = false;
+  body.center.y = 530;
+  runtime.update(16);
+  expect(runtime.hasResponded).toBe(true);
+  expect(note).toHaveBeenCalledWith(2);
+  runtime.update(16);
+  expect(note).toHaveBeenCalledTimes(1);
+  runtime.destroy();
+});
+
 it('keeps cracks in sync with the real disappearing platform', () => {
   const p = ALL_LEVELS[71].platforms.find(p => p.crumble)!;
   const sprite = { alpha: 0, getData: (key: string) => key === 'sourcePlatformX' ? p.x : p.y,
@@ -71,6 +109,21 @@ it('keeps cracks in sync with the real disappearing platform', () => {
   runtime.update(400);
   expect(front.moveTo).toHaveBeenCalledWith(...firstCrack);
   expect(crumbleWarning(400)).toBe(0.5);
+  runtime.destroy();
+});
+
+it('uncovers three pyramid terraces on real ground contacts and pays once', () => {
+  const { runtime, body, reward } = fixture(72);
+  for (const [x, floor] of [[7600, 876], [9500, 836], [11350, 756]]) {
+    body.center.x = x;
+    body.bottom = floor;
+    body.blocked.down = false;
+    runtime.update(16);
+    body.blocked.down = true;
+    runtime.update(16);
+  }
+  runtime.update(16);
+  expect(reward).toHaveBeenCalledOnce();
   runtime.destroy();
 });
 

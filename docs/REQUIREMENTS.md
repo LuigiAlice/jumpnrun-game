@@ -165,6 +165,12 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-099** – Sichtbare begehbare statische Flächen besitzen in allen 90 Leveln passende, aktive Spielerkollisionen. In 8-3 schließen feste Flächen unbeabsichtigte Bodennähte und fangen verfehlte Sprünge auf. Die sichtbare Kokosnuss trägt auch während des Falls. Weitere unbeabsichtigte Übergänge in 6-6, 7-1, 8-4, 9-6 und 15-4 sind geschlossen.
 - **R-100** – Alle Figurenformen starten mit gleicher Fußhöhe und stabiler Bodenkollision in allen 90 Leveln. Ausgewählte frühe Treppen und Lücken in 1-4, 2-5, 4-4, 8-1, 8-4, 11-1 und 13-3 haben erreichbaren Auffangboden oder einen geschlossenen Übergang.
 
+- **R-101** – Alle 90 Level bieten eine sichtbare Reaktion auf eine Spieleraktion. Frühe und mittlere Szenen nutzen geprüfte Bodenkontakte, Sprünge, Pausen oder Richtungswechsel. Späte Szenen reagieren auf Landungen, Gegner, Schlüssel und besondere Fundstellen. Freiwillige Aktionen sperren den Hauptweg nicht.
+- **R-102** – Ein freigegebenes Ziel zeigt während des bestehenden Abschlusses das Motiv des nächsten Levels. Der letzte Abschluss zeigt den Rückblick auf die Wiese. Gesperrte Ziele zeigen keine Vorschau.
+- **R-103** – Millis Bilderbuch zeigt abgeschlossene Level und beobachtete Szenen. Weiter setzt beim gespeicherten offenen Level fort. Wiederholungen erhalten späteren Fortschritt, die freie Levelwahl bleibt verfügbar. Bei gesperrtem Speicher bleibt die Sitzung spielbar.
+- **R-104** – In 5-6, 6-2 und 15-2 werden obere und untere Wege nur bei bestätigtem Bodenkontakt auf einer zugehörigen Fläche festgehalten. Beide Varianten sind im Bilderbuch auswählbar, sobald sie gespielt wurden.
+- **R-105** – Freiwillige Fundfolgen reagieren auf die vorgesehenen Aktionen und zeigen eine örtliche, einmalige Belohnung. Sie bleiben ohne Einfluss auf den Zugang zum Hauptziel. Die Bossarena in 15-6 behält ihren eigenen Abschluss.
+
 ## Traceability
 
 Format: Eine Zeile pro Mapping (R-ID wird bei mehreren Tests wiederholt).
@@ -479,3 +485,17 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-100 | Start aller Figurenformen | e2e/start-terrain.test.ts | all 90 starts support small, big and fire Milli |
 | R-100 | Frühe Landungen | e2e/early-recovery.test.ts | missed first climbs land on reachable recovery ground |
 | R-100 | Startgeometrie | tests/LevelStartSafety.test.ts | places every level start immediately above a permanent, unobstructed landing surface |
+| R-101 | Frühe Hauptwegreaktionen | tests/EarlyMainMoments.test.ts | places all thirty moments on authored collision surfaces |
+| R-101 | Mittlere Hauptwegreaktionen | tests/MiddleJourney.test.ts | requires an actual jump or landing near the site |
+| R-101 | Späte Sprungspuren | tests/MotionTrace.test.ts | interpolates game-time samples |
+| R-102 | Vorschau für alle Level | tests/GoalPreview.test.ts | covers the entire campaign |
+| R-102 | Freigegebener Zielkontakt | tests/GoalFinish.test.ts | records and previews only a successful goal |
+| R-103 | Fortschritt und Wiedereinstieg | tests/CampaignProgress.test.ts | advances after a finish without losing later progress |
+| R-103 | Bilderbuch | tests/AlbumArt.test.ts | distinguishes unplayed, completed and observed scenes |
+| R-103 | Bilderbuch im Spiel | e2e/campaign-album.test.ts | album records real finishes and continues without losing progress on replay |
+| R-104 | Belegte Wege | tests/RouteMemory.test.ts | only uses probes on the authored collision surfaces |
+| R-104 | Bildwechsel | e2e/campaign-album.test.ts | album switches between observed upper and lower routes |
+| R-105 | Frühe Fundflächen | tests/SideDiscoveries0105.test.ts | places every ground interaction on a reachable authored surface |
+| R-105 | Frühe Fundbelohnung | tests/SideDiscoveries0105.test.ts | completes each illustrated find only once |
+| R-105 | Mittlere Fundwege | tests/SideDiscoveries0610.test.ts | keeps all landing stations geometrically reachable |
+| R-105 | Späte Fundbilder | tests/LateDiscoveryIllustrations.test.ts | draws a finite themed find for discovery |

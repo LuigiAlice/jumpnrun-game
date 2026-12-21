@@ -34,12 +34,14 @@ it('matches the direction and warning of actual wind pulses', () => {
 
 it('responds once to real landings on alternating canyon walls', () => {
   const { direction, body, note } = fixture(76);
+  expect(direction.hasResponded).toBe(false);
   expect(landedOnMark(body, { x: 1630, top: 710 })).toBe(false);
   direction.update(16);
   expect(note).not.toHaveBeenCalled();
   body.blocked.down = true;
   direction.update(16);
   direction.update(16);
+  expect(direction.hasResponded).toBe(true);
   expect(note.mock.calls).toEqual([[0]]);
   Object.assign(body, { left: 1359, right: 1381, bottom: 620 });
   body.center.x = 1370;

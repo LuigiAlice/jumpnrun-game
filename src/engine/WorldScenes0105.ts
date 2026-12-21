@@ -3,6 +3,8 @@ import type { LevelData, Rect } from '../data/levels';
 import { TERRACES, PIPE_BRICK, SECRET_LEDGE, SUN_MIRRORS } from '../data/levels/earlyScenes';
 import { TEMPLE_ARCS } from '../data/levels/water';
 import { windPhase } from './EarlyScenes';
+import { advanceOrchardRace, ORCHARD_TRAVEL_MS, type OrchardRace } from './OrchardApple';
+import { SideDiscoveries0105 } from './SideDiscoveries0105';
 
 type Body = Phaser.Physics.Arcade.Body;
 type Sprite = Phaser.Physics.Arcade.Sprite;
@@ -51,6 +53,8 @@ export const WORLD_SCENES_0105: Readonly<Record<number, ScenePlan>> = {
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const grounded = (body: Body) => body.blocked.down || body.touching.down;
 const MIRRORS = [SUN_MIRRORS[1], SUN_MIRRORS[0]];
+const BLOCK_ROUTE: readonly Point[] = [PIPE_BRICK, { x: 2600, y: 430 }, { x: 2950, y: 430 },
+  { x: 3300, y: 430 }, { x: 3450, y: 390 }];
 
 export function landsOnScenePoint(body: Body, point: Point): boolean {
   return !!body.enable && grounded(body) && Math.abs(body.bottom - point.y) < 4 &&
@@ -108,6 +112,7 @@ export class WorldScenes0105 {
   readonly plan: ScenePlan;
   readonly points: Point[];
   private readonly art: Phaser.GameObjects.Graphics;
+  private readonly discoveries: SideDiscoveries0105;
   private readonly groups: Sprite[][];
   private readonly pipeTops: LevelData['platforms'];
   private readonly iceSurfaces: LevelData['platforms'];
@@ -118,7 +123,25 @@ export class WorldScenes0105 {
   private elapsed = 0;
   private started = false;
   private startedAt = 0;
+  private orchardRace: OrchardRace = { elapsed: null, playerWon: null };
   private complete = false;
+
+  get hasResponded(): boolean { return this.complete || this.discoveries.hasCompleted; }
+  get sideDiscovery() { return this.discoveries.snapshot; }
+
+  /** Forward only actual bud and flower interactions from BloomTrail. */
+  bloomLanded(step: number): void {
+    if (this.destroyed || this.plan.kind !== 'bloom' || !Number.isInteger(step)) return;
+    if (step === 0 && !this.started) {
+      this.started = true;
+      this.startedAt = this.elapsed;
+    } else if (this.started && step === this.visited.size + 1 && step <= this.points.length) {
+      this.visited.add(step - 1);
+      this.pulse = this.elapsed;
+      if (step === this.points.length) this.complete = true;
+    }
+    this.discoveries.bloomLanded(step);
+  }
   private pulse = -Infinity;
   private previousX?: number;
   private lastDirection = 0;
@@ -134,6 +157,13 @@ export class WorldScenes0105 {
   private dropped = false;
   private readonly firstCrumble?: Point;
   private destroyed = false;
+  // Cache only scenes whose geometry is static between state changes and pulses.
+  private drawingCached = false;
+  private cachedMarks = 0;
+  private cachedDetails = 0;
+  private cachedVisited = 0;
+  private cachedStarted = false;
+  private cachedComplete = false;
 
   constructor(scene: Phaser.Scene, private readonly player: Sprite, private readonly level: LevelData,
     coins: Phaser.Physics.Arcade.StaticGroup, private readonly enemies: Phaser.Physics.Arcade.Group,
@@ -148,12 +178,14 @@ export class WorldScenes0105 {
     this.kiteCoins = level.id === 26 ? (coins.getChildren() as Sprite[]).filter(c =>
       c.x >= 1060 && c.x <= 1360 && c.y < 300) : [];
     this.art = scene.add.graphics().setDepth(-2);
+    this.discoveries = new SideDiscoveries0105(scene, level, note, reward);
   }
 
   /** Called alongside the normal block interaction. */
   hitBlock(x: number, y: number): void {
     if (this.destroyed || this.level.id !== 3 || Math.abs(x - PIPE_BRICK.x) > 2 || Math.abs(y - PIPE_BRICK.y) > 2) return;
     if (!this.started) { this.started = true; this.startedAt = this.elapsed; this.signal(0); }
+    this.discoveries.blockHit();
   }
 
   private signal(step: number) {
@@ -173,21 +205,27 @@ export class WorldScenes0105 {
     const body = this.player.body as Body | null;
     if (!body?.enable) return;
     this.elapsed += Math.max(0, delta);
+    this.discoveries.update(body, delta, keysCollected);
     const x = body.center.x;
     const y = body.center.y;
     switch (this.plan.kind) {
       case 'bloom':
-        this.started ||= !!this.level.bloomTrail && touches(body, this.level.bloomTrail.bud, 18);
-        if (this.started) this.landings(body);
+        // BloomTrail reports the actual bud and flower collisions through bloomLanded.
         break;
-      case 'orchard':
-        if (!this.started && Math.abs(x - 5140) < 225 && Math.abs(y - 430) < 245) {
-          this.started = true; this.startedAt = this.elapsed;
+      case 'orchard': {
+        this.orchardRace = advanceOrchardRace(this.orchardRace, x, y, delta);
+        if (this.orchardRace.elapsed !== null && !this.started) {
+          this.started = true;
+          this.signal(0);
         }
-        if (this.started && this.elapsed - this.startedAt >= 1550) this.finish();
+        if (this.orchardRace.elapsed === ORCHARD_TRAVEL_MS) this.finish();
         break;
+      }
       case 'block':
-        if (this.started && touches(body, SECRET_LEDGE, 52)) this.finish();
+        if (this.started && touches(body, SECRET_LEDGE, 52)) {
+          this.finish();
+          this.discoveries.nicheReached();
+        }
         break;
       case 'vine': {
         const vine = this.level.vines?.[0];
@@ -311,7 +349,42 @@ export class WorldScenes0105 {
       }
     }
     this.previousX = x;
+    this.drawIfChanged(body);
+  }
+
+  private drawIfChanged(body: Body): void {
+    const kind = this.plan.kind;
+    const cacheable = kind === 'bloom' || kind === 'mirror' || kind === 'slide' || kind === 'land' ||
+      kind === 'crumble' || kind === 'drop' || kind === 'rise' || kind === 'block';
+    // The moving motifs, water, wind, and player-following marks must keep
+    // drawing every frame. Pulses and the block's travelling leaves do too.
+    const animating = this.elapsed - this.pulse < 700 ||
+      (kind === 'block' && this.started && this.elapsed - this.startedAt < 3310);
+    if (!cacheable || animating || this.marks.length > 30) {
+      this.drawingCached = false;
+      this.draw(body);
+      return;
+    }
+
+    // Marks are drawn within 900px and landing details within 850px. The
+    // masks capture precisely when either set changes as the player moves.
+    const x = body.center.x;
+    let marks = 0, details = 0;
+    for (let i = 0; i < this.marks.length; i++) {
+      const distance = Math.abs(this.marks[i].x - x);
+      if (distance <= 900) marks |= 1 << i;
+      if (distance < 850) details |= 1 << i;
+    }
+    if (this.drawingCached && this.cachedMarks === marks && this.cachedDetails === details &&
+        this.cachedVisited === this.visited.size && this.cachedStarted === this.started &&
+        this.cachedComplete === this.complete) return;
     this.draw(body);
+    this.drawingCached = true;
+    this.cachedMarks = marks;
+    this.cachedDetails = details;
+    this.cachedVisited = this.visited.size;
+    this.cachedStarted = this.started;
+    this.cachedComplete = this.complete;
   }
 
   private landings(body: Body) {
@@ -381,7 +454,7 @@ export class WorldScenes0105 {
     const { color, accent, kind } = this.plan;
     const pulse = clamp((this.elapsed - this.pulse) / 700);
     // Keep only moving marks in the per-frame list.
-    const marks = kind === 'turn' || kind === 'patrol' ? [...this.marks] : this.marks;
+    const marks = this.level.id === 5 ? [] : kind === 'turn' || kind === 'patrol' ? [...this.marks] : this.marks;
     if (kind === 'turn') marks.push({ x: x + (this.lastDirection || 1) * 55, y: body.bottom - 34 });
     if (kind === 'patrol') for (const enemy of this.enemies.getChildren() as Sprite[]) {
       if (enemy.active && enemy.body?.enable && Math.abs(enemy.x - x) < 500)
@@ -423,17 +496,23 @@ export class WorldScenes0105 {
           .fillStyle(accent).fillTriangle(bx + 5, by - 2, bx + 11, by, bx + 5, by + 2);
         if (u > 0) g.lineStyle(2, 0x647792).lineBetween(bx - 3, by, bx - 12, by - 4 * Math.sin(t * 20));
       }
+      if (this.complete && this.orchardRace.playerWon) {
+        // A small leaf crown marks the win at the basket.
+        const cy = 420 + Math.sin(t * 3) * 2;
+        g.fillStyle(accent).fillTriangle(5567, cy + 6, 5570, cy - 5, 5578, cy + 3)
+          .fillTriangle(5575, cy + 4, 5580, cy - 9, 5586, cy + 4)
+          .fillTriangle(5583, cy + 4, 5591, cy - 5, 5594, cy + 6)
+          .fillRoundedRect(5567, cy + 4, 27, 4, 2);
+      }
     }
     if (kind === 'block' && this.started) {
       const age = (this.elapsed - this.startedAt) / 1000;
-      const route = [PIPE_BRICK, { x: 2600, y: 430 }, { x: 2950, y: 430 },
-        { x: 3300, y: 430 }, { x: 3450, y: 390 }];
-      for (let i = 0; i < 7; i++) {
-        const p = clamp((age - i * 0.085) / 2.8) * (route.length - 1);
-        if (p <= 0 || p >= route.length - 1) continue;
+      for (let i = 0; i < 7 && age < 3.31; i++) {
+        const p = clamp((age - i * 0.085) / 2.8) * (BLOCK_ROUTE.length - 1);
+        if (p <= 0 || p >= BLOCK_ROUTE.length - 1) continue;
         const j = Math.floor(p), f = p - j;
-        const lx = route[j].x + (route[j + 1].x - route[j].x) * f;
-        const ly = route[j].y + (route[j + 1].y - route[j].y) * f - 22 * Math.sin(f * Math.PI);
+        const lx = BLOCK_ROUTE[j].x + (BLOCK_ROUTE[j + 1].x - BLOCK_ROUTE[j].x) * f;
+        const ly = BLOCK_ROUTE[j].y + (BLOCK_ROUTE[j + 1].y - BLOCK_ROUTE[j].y) * f - 22 * Math.sin(f * Math.PI);
         if (near(lx)) g.fillStyle(i % 2 ? color : accent).fillEllipse(lx, ly, 13, 5);
       }
     }
@@ -443,8 +522,12 @@ export class WorldScenes0105 {
         g.fillStyle(0x79523c).fillEllipse(v.x + 42, top - 4, 49, 16)
           .fillStyle(accent).fillEllipse(v.x + 42, top - 10, 43, 7);
         if (this.complete) {
-          g.fillStyle(color).fillEllipse(v.x + 41, top - 17, 15, 13)
-            .fillStyle(accent).fillTriangle(v.x + 47, top - 19, v.x + 55, top - 16, v.x + 47, top - 15);
+          for (let i = 0; i < 3; i++) {
+            const bx = v.x + 29 + i * 13, by = top - 16 - 4 * Math.abs(Math.sin(t * 3 + i));
+            g.fillStyle(color).fillEllipse(bx, by, 13, 12)
+              .fillStyle(accent).fillTriangle(bx + 4, by - 2, bx + 11, by, bx + 4, by + 2)
+              .fillStyle(0x594637).fillCircle(bx + 2, by - 2, 1.5);
+          }
         }
       }
     }
@@ -521,6 +604,7 @@ export class WorldScenes0105 {
         if (!visible) continue;
         const lit = this.visited.has(i);
         const points = group;
+        if (this.level.id === 5) continue;
         if (this.level.id === 16 || this.level.id === 10) {
           g.lineStyle(2, lit ? accent : color, lit ? 0.8 : 0.23).beginPath().moveTo(points[0].x, points[0].y + 12);
           for (const p of points.slice(1)) g.lineTo(p.x, p.y + 12);
@@ -544,6 +628,18 @@ export class WorldScenes0105 {
         if (!p || !near(p.x)) continue;
         const wave = clamp((this.elapsed - this.pulse) / 700);
         g.lineStyle(2, accent, 0.75).strokeEllipse(p.x, p.y - 2, 28 + 35 * wave, 6 + 4 * wave);
+        if (this.level.id === 20) {
+          // Keep the visited snow islands visibly distinct from untouched ones.
+          g.fillStyle(0x79aacf, 0.65).fillEllipse(p.x - 6, p.y - 4, 8, 3)
+            .fillEllipse(p.x + 5, p.y - 5, 8, 3);
+        }
+      }
+      if (this.level.id === 22 && this.visited.size > 1) {
+        g.lineStyle(2, accent, 0.5).beginPath();
+        const visitedPoints = [...this.visited].map(i => this.points[i]).filter(Boolean);
+        g.moveTo(visitedPoints[0].x, visitedPoints[0].y - 10);
+        for (const p of visitedPoints.slice(1)) g.lineTo(p.x, p.y - 10);
+        g.strokePath();
       }
       const recent = clamp((this.elapsed - this.pulse) / 700);
       if (recent < 1 && this.visited.size) {
@@ -568,6 +664,7 @@ export class WorldScenes0105 {
     if (this.destroyed) return;
     this.destroyed = true;
     this.patrols.clear();
+    this.discoveries.destroy();
     this.art.destroy();
   }
 }

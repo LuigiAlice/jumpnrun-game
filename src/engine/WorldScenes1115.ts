@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import type { LevelData } from '../data/levels';
 import { CastleBloomAftermath, CastleShellBowling } from './CastleFinds';
+import { drawLateDiscovery, drawLateDiscoveryFind } from './LateDiscoveryIllustrations';
 
 type Player = Phaser.Physics.Arcade.Sprite;
 type Graphics = Phaser.GameObjects.Graphics;
@@ -14,7 +15,7 @@ export const WORLD_SCENES_1115: readonly SceneEntry[] = [
   [62, 780, 610, 'turn', 'mirror'],
   [63, 6860, 400, 'land', 'shoes'],
   [64, 6560, 640, 'jump', 'key'],
-  [65, 6480, 800, 'turn', 'mask'],
+  [65, 780, 800, 'land', 'mask'],
   [66, 7280, 900, 'time', 'vault'],
   [67, 3480, 736, 'land', 'fossil'],
   [68, 2240, 500, 'orbit', 'sun'],
@@ -29,14 +30,14 @@ export const WORLD_SCENES_1115: readonly SceneEntry[] = [
   [77, 5560, 600, 'orbit', 'wing'],
   [78, 6520, 780, 'time', 'rock'],
   [79, 5880, 540, 'jump', 'orbit'],
-  [80, 2040, 780, 'land', 'stars'],
+  [80, 3990, 680, 'land', 'stars'],
   [81, 5240, 660, 'jump', 'circuit'],
   [82, 4260, 280, 'orbit', 'dish'],
   [83, 5040, 540, 'turn', 'ufo'],
   [84, 2960, 1040, 'time', 'nova'],
   [85, 4040, 640, 'land', 'pennant'],
   [86, 1900, 1080, 'pause', 'chain'],
-  [87, 2160, 1180, 'turn', 'window'],
+  [87, 1280, 920, 'turn', 'window'],
   [88, 6140, 660, 'orbit', 'bell'],
   [89, 4560, 920, 'jump', 'banner'],
 ];
@@ -528,7 +529,24 @@ export class WorldScenes1115 {
   private progress = initialWorldSceneProgress();
   private elapsed = 0;
   private claimed = false;
+  private responded = false;
   private destroyed = false;
+
+  get hasResponded(): boolean {
+    return this.responded || Boolean(this.bowling?.hasResponded || this.bloom?.hasResponded);
+  }
+
+  /** Read-only snapshot for play probes and debugging. Coordinates are world positions. */
+  get discoveryState() {
+    if (this.bloom) return undefined;
+    const [id, x, floor, action] = this.entry;
+    return {
+      id, action, step: this.progress.step, total: worldSceneSteps(action),
+      marks: this.marks.map(mark => ({ ...mark })),
+      ledge: { x: x + 75, top: floor - 75, open: Boolean((this.ledge?.body as Phaser.Physics.Arcade.StaticBody | undefined)?.enable) },
+      claimed: this.claimed,
+    };
+  }
 
   static create(scene: Phaser.Scene, level: LevelData, player: Player,
     note: (step: number) => void = () => {}, reward: () => void = () => {},
@@ -596,7 +614,10 @@ export class WorldScenes1115 {
       vx: body.velocity.x, vy: body.velocity.y,
       grounded: body.blocked.down || body.touching.down, delta, time: this.elapsed,
     }, this.marks);
-    if (this.progress.step !== oldStep) this.note(this.progress.step % 4);
+    if (this.progress.step > oldStep) {
+      this.responded = true;
+      this.note(this.progress.step % 4);
+    }
     const complete = this.progress.step >= worldSceneSteps(action);
     const ledgeBody = this.ledge!.body as Phaser.Physics.Arcade.StaticBody;
     const unfold = complete ? Math.min(1, this.progress.age / 500) : 0;
@@ -614,8 +635,12 @@ export class WorldScenes1115 {
   private draw(x: number, floor: number, action: SceneAction, motif: string, unfold: number): void {
     const g = this.art;
     const [main, light, dark] = PALETTES[Math.floor((this.entry[0] - 61) / 6)];
-    drawWorldResponse(g, motif, x, floor, this.progress.step, this.progress.age,
-      this.progress.held, this.elapsed, main, light, dark);
+    const illustrated = drawLateDiscovery(g, this.entry[0], x, floor, this.progress.step,
+      worldSceneSteps(action), this.progress.age, this.progress.held, this.elapsed, main, light, dark);
+    if (!illustrated) {
+      drawWorldResponse(g, motif, x, floor, this.progress.step, this.progress.age,
+        this.progress.held, this.elapsed, main, light, dark);
+    }
     const marks = this.marks;
     if (action === 'jump' || action === 'orbit') {
       marks.forEach(({ x: px, y: py }, i) => {
@@ -636,16 +661,18 @@ export class WorldScenes1115 {
         g.lineStyle(3, light).lineBetween(x - 75, floor - 17, x - 75 + 150 * Math.max(0, 1 - this.progress.age / 2300), floor - 17);
       }
     }
-    drawWorldMotif(g, motif, x, floor - 45, main, light, dark, unfold);
+    if (!illustrated) drawWorldMotif(g, motif, x, floor - 45, main, light, dark, unfold);
     if (unfold > 0) {
       const py = floor - 75 * unfold;
       g.fillStyle(dark).fillRoundedRect(x + 41, py, 68, 12, 4)
         .fillStyle(main).fillRoundedRect(x + 43, py, 64, 6, 3)
         .lineStyle(2, light).lineBetween(x + 47, py + 2, x + 103, py + 2);
       if (unfold === 1 && !this.claimed) {
-        g.fillStyle(light, 0.95).fillTriangle(x + 75, py - 26, x + 65, py - 15, x + 85, py - 15)
-          .fillTriangle(x + 75, py - 4, x + 65, py - 15, x + 85, py - 15)
-          .lineStyle(2, main).strokeCircle(x + 75, py - 15, 15);
+        if (!drawLateDiscoveryFind(g, this.entry[0], x + 75, py - 19, main, light, dark)) {
+          g.fillStyle(light, 0.95).fillTriangle(x + 75, py - 26, x + 65, py - 15, x + 85, py - 15)
+            .fillTriangle(x + 75, py - 4, x + 65, py - 15, x + 85, py - 15)
+            .lineStyle(2, main).strokeCircle(x + 75, py - 15, 15);
+        }
       }
     }
   }

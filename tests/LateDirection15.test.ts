@@ -100,6 +100,7 @@ describe('Castle scene direction', () => {
 
   it('rings at actual tower landings and moves its bell through both sides', () => {
     const { direction, level, player, body, note } = fixture(88);
+    expect(direction!.hasResponded).toBe(false);
     const balconies = level.platforms.filter(p => p.type === 'platform_medium' &&
       p.x >= 14100 && p.x <= 14500 && p.w <= 220 && p.y - p.h / 2 >= 170 && p.y - p.h / 2 <= 710);
     expect(balconies.length).toBeGreaterThanOrEqual(5);
@@ -113,6 +114,7 @@ describe('Castle scene direction', () => {
     direction!.update(16);
     direction!.update(16);
     expect(note).toHaveBeenCalledOnce();
+    expect(direction!.hasResponded).toBe(true);
     expect(towerBellPose(310 * Math.PI / 2).x).toBeGreaterThan(14300);
     expect(towerBellPose(310 * Math.PI * 1.5).x).toBeLessThan(14300);
   });

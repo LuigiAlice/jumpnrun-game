@@ -10,6 +10,7 @@
     "test": "node ./scripts/check_null_bytes.cjs && tsc --noEmit && vitest run",
     "lint": "eslint . --ext .ts,.tsx,.js",
     "typecheck": "tsc --noEmit",
+    "playtest:arcade": "node scripts/playtest/arcade.mjs",
     "e2e:test": "playwright test",
     "e2e:test:headed": "playwright test --headed"
   },

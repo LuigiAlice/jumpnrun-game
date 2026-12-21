@@ -1,5 +1,43 @@
 # Kampagnenpilot
 
+## Offline-Spielprobe mit Phaser
+
+Die Offline-Probe startet die echte Spielszene und Arcade-Physik mit festen
+60-Hz-Schritten. Canvas-Ausgabe und Browserdarstellung werden ersetzt. Ein
+Netzwerkport und Chromium sind dafür nicht erforderlich.
+
+```sh
+npm run playtest:arcade -- 1-90 starts
+npm run playtest:arcade -- 1-89 discoveries
+npm run playtest:arcade -- 1,2,61 journey
+```
+
+`starts` prüft Stand, Lauf und Sprung am Levelanfang. `discoveries` beginnt
+nahe der ersten Fundstation und schützt vor unabhängigen Gegnerangriffen.
+Bei Bühnen wird der Auslöser über die Spielszene aktiviert. Anschließend
+steuert die Probe ausschließlich über Spieltasten und prüft den Abschluss
+der Fundfolge. 15-6 besitzt eine eigene Bossprüfung und wird ausgelassen.
+Diese Probe ersetzt keinen vollständigen Leveldurchlauf.
+
+`journey` ist eine experimentelle Stichprobe. Sie nähert sich der Station
+vom Levelstart ohne Schutz oder Positionswechsel. Der vorhandene Pilot kann
+an Gegnern oder schwierigen Sprüngen scheitern. Ein fehlgeschlagener Versuch
+belegt deshalb allein keinen Leveldefekt. Sichtbarkeit, Ton, Touch und die
+Motivation von Menschen müssen im Browser beziehungsweise mit Personen
+geprüft werden.
+
+Am 21.12.2026 erreichte dieser Pilot in einem Versuch 18 von 89 vollständigen
+Fundfolgen vom Start aus. 61 Versuche brachen auf dem Weg ab, sieben erreichten
+die erste Station nicht, zwei scheiterten danach und einmal fehlte ein für den
+Piloten geeigneter Bodenpunkt. Die Offline-Fundprobe prüfte separat 89 von 89
+Folgen ab vorbereiteten Stationen. Eine vollständige Kampagnenabnahme folgt
+aus diesen Ergebnissen noch nicht.
+
+Bei Problemen zeigt `PLAYTEST_TRACE=1` zusätzliche Angaben. Die Probe endet
+bei einem Fehler mit einem Exitcode ungleich null.
+
+## Browserpilot
+
 Der Pilot spielt mit den normalen Richtungstasten, Sprung, Sprint und Feuer. Die
 Chromium-Seite läuft mit einer Testuhr und festen 60-Hz-Schritten. Jeder
 Levelversuch beginnt separat mit drei Leben und null Münzen. Ein Erfolg zählt

@@ -41,6 +41,7 @@ export class EarlyScenes {
   private onLaunchCloud = false;
   private readonly warnings: { x: number; y: number; ground: number; at: number; spawn: (y?: number) => void }[] = [];
   private readonly coinSprites: Phaser.GameObjects.Sprite[];
+  private readonly terraceTotals: number[];
 
   constructor(
     scene: Phaser.Scene,
@@ -51,6 +52,7 @@ export class EarlyScenes {
   ) {
     this.art = scene.add.graphics().setDepth(8);
     this.coinSprites = level.id === 5 ? [...coins.getChildren()] as Phaser.GameObjects.Sprite[] : [];
+    this.terraceTotals = level.id === 5 ? countTerraceCoins(this.coinSprites) : [];
   }
 
   hitBlock(x: number, y: number): void {
@@ -218,13 +220,14 @@ export class EarlyScenes {
     for (const [i, item] of TERRACES.entries()) {
       if (Math.abs(this.player.x - item.x) > 760) continue;
       const open = remaining[i] === 0;
+      const growth = this.terraceTotals[i] > 0 ? 1 - remaining[i] / this.terraceTotals[i] : 0;
       const g = this.art;
       g.lineStyle(4, 0x569066).lineBetween(item.x, item.y, item.x, item.y + 27);
-      if (open) for (let petal = 0; petal < 8; petal++) {
+      for (let petal = 0; petal < Math.floor(growth * 8); petal++) {
         const angle = petal * Math.PI / 4;
         g.fillStyle(0xfff3da).fillEllipse(item.x + 11 * Math.cos(angle), item.y + 11 * Math.sin(angle), 10, 9);
       }
-      g.fillStyle(open ? 0xffca58 : 0xd69abd).fillEllipse(item.x, item.y, open ? 13 : 17, open ? 13 : 20);
+      g.fillStyle(open ? 0xffca58 : 0xd69abd).fillEllipse(item.x, item.y, 17 - growth * 4, 20 - growth * 7);
       if (!open) {
         g.fillStyle(0xffe180).fillCircle(item.x + 14, item.y - 13, 4);
       }

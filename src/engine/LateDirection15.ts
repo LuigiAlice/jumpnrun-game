@@ -42,7 +42,10 @@ export class LateDirection15 {
   private readonly balconies: Platform[];
   private lastBalcony = -1;
   private lastRing = 0;
+  private responded = false;
   private destroyed = false;
+
+  get hasResponded(): boolean { return this.responded; }
 
   static create(scene: Phaser.Scene, level: LevelData, player: Player, enemies: Enemies,
     note: (step: number) => void = () => {}, coins: () => number = () => 0) {
@@ -78,6 +81,7 @@ export class LateDirection15 {
   private once(index: number, tone: number) {
     if (this.seen.has(index)) return;
     this.seen.add(index);
+    this.responded = true;
     this.note(tone);
   }
 
@@ -141,6 +145,7 @@ export class LateDirection15 {
     if (body.blocked.down || body.touching.down) {
       const index = towerBalcony(this.balconies, body.center.x, body.bottom);
       if (index >= 0 && index !== this.lastBalcony) {
+        this.responded = true;
         this.lastBalcony = index;
         this.lastRing = 360;
         this.note(index % 4);

@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('phaser', () => ({ default: { Scene: class {} } }));
+vi.mock('../src/rendering/GoalPreviewCard', () => ({ showGoalPreview: vi.fn() }));
+vi.mock('../src/progress/campaignProgress', async importOriginal => ({ ...await importOriginal<typeof import('../src/progress/campaignProgress')>(), recordLevelCompletion: vi.fn() }));
 import { goalConditionsMet } from '../src/engine/GoalRules';
+import { recordLevelCompletion } from '../src/progress/campaignProgress';
+import { showGoalPreview } from '../src/rendering/GoalPreviewCard';
 import { GameScene } from '../src/scenes/GameScene';
 
 function fixture(unlocked = true) {
@@ -19,7 +23,7 @@ function fixture(unlocked = true) {
   const text = { y: 360, setOrigin: vi.fn().mockReturnThis(), setDepth: vi.fn().mockReturnThis() };
   const delayed: (() => void)[] = [];
   const scene = {
-    player, goal: { y: 450 }, isTransitioning: false, isDead: false, isQuitting: false,
+    levelIndex: 0, player, goal: { y: 450 }, isTransitioning: false, isDead: false, isQuitting: false,
     isPlayerBig: false, isPlayerFire: false, score: 0, lives: 3,
     timerEvent: { paused: false }, goalUnlocked: () => unlocked,
     showLockedGoalFeedback: vi.fn(), playGoalSound: vi.fn(), stopMusic: vi.fn(), showScorePopup: vi.fn(), nextLevel: vi.fn(),
@@ -31,6 +35,32 @@ function fixture(unlocked = true) {
 }
 
 describe('Safe goal finish', () => {
+  it('records and previews only a successful goal, once', () => {
+    vi.mocked(recordLevelCompletion).mockClear();
+    vi.mocked(showGoalPreview).mockClear();
+    const { finish } = fixture(false);
+    finish();
+    expect(recordLevelCompletion).not.toHaveBeenCalled();
+    const unlocked = fixture();
+    unlocked.finish();
+    unlocked.finish();
+    expect(recordLevelCompletion).toHaveBeenCalledOnce();
+    expect(recordLevelCompletion).toHaveBeenCalledWith(0, undefined);
+    expect(showGoalPreview).toHaveBeenCalledOnce();
+    expect(showGoalPreview).toHaveBeenCalledWith(unlocked.scene, 0, 90);
+  });
+
+  it('records an observed scene or the confirmed route without inventing a variant', () => {
+    const seen = fixture();
+    Object.assign(seen.scene, { worldScenes0105: { hasResponded: true } });
+    seen.finish();
+    expect(recordLevelCompletion).toHaveBeenLastCalledWith(0, 'seen');
+    const route = fixture();
+    Object.assign(route.scene, { levelIndex: 29, routeMemory: { variant: 'lower' }, worldScenes0105: { hasResponded: true } });
+    route.finish();
+    expect(recordLevelCompletion).toHaveBeenLastCalledWith(29, 'lower');
+  });
+
   it('holds the player at the reached position through the entire finish without falling or walking off', () => {
     const { scene, body, player, delayed, finish } = fixture();
     finish();

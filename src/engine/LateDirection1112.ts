@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { LevelData, Platform } from '../data/levels';
+import { MotionTrace } from './MotionTrace';
 
 type Sprite = Phaser.Physics.Arcade.Sprite;
 type Graphics = Phaser.GameObjects.Graphics;
@@ -40,6 +41,15 @@ const CRYPT_STONES = [
 const STAMP_X = 5350;
 const STAMP_FLOOR = 736;
 const STAMP_TOP = 500;
+const PYRAMID_TERRACES = [
+  { x: 7600, floor: 876 }, { x: 9500, floor: 836 }, { x: 11350, floor: 756 },
+] as const;
+
+/** The two choir positions are separated by the playable orchestra pit. */
+export function choirPosition(x: number): 'stage' | 'pit' | undefined {
+  if (x >= 2980 && x <= 3370) return 'stage';
+  if (x >= 7750 && x <= 7960) return 'pit';
+}
 
 function onTop(body: Phaser.Physics.Arcade.Body, platform: Platform) {
   return (body.blocked.down || body.touching.down) &&
@@ -59,16 +69,23 @@ export class LateDirection1112 {
   private wasGrounded = false;
   private keySeen = false;
   private keyOpened = false;
-  private readonly choirSeen = new Set<number>();
+  private readonly choirSeen = new Set<'stage' | 'pit'>();
+  private readonly choirOrigins = new WeakMap<Sprite, number>();
+  private readonly moonTrace = new MotionTrace(650, 55);
+  private moonPlayed = false;
   private readonly stonesSeen = new Set<number>();
   private readonly impactSeen = new Set<number>();
   private readonly bowls = new Map<number, number>();
   private readonly cracks = new Map<number, number>();
+  private readonly terraces = new Map<number, number>();
   private stampAge = -1;
   private stampHit = -1;
   private stampOpened = false;
   private stampRewarded = false;
+  private responded = false;
   private destroyed = false;
+
+  get hasResponded(): boolean { return this.responded; }
 
   static create(scene: Phaser.Scene, level: LevelData, player: Sprite, enemies: Phaser.Physics.Arcade.Group,
     note: (step: number) => void = () => {}, hit: () => void = () => {}, reward: () => void = () => {}) {
@@ -102,14 +119,14 @@ export class LateDirection1112 {
       case 61: this.carpet(x, grounded, body.bottom); break;
       case 62: this.mirrors(x); break;
       case 63: this.dancer(x, grounded, body.bottom); break;
-      case 64: this.keyShadow(x, keysCollected); break;
+      case 64: this.keyShadow(x, keysCollected); this.moonCourt(body, dt); break;
       case 65: this.choir(x); break;
       case 66: this.cryptDust(x); break;
       case 67: this.fossilDust(x, grounded, body.bottom); break;
       case 68: this.sunDust(x); break;
       case 70: this.sandBowls(x); break;
       case 71: this.stamp(body, dt); break;
-      case 72: this.cracksAt(body); break;
+      case 72: this.cracksAt(body); this.pyramidTerraces(body); break;
     }
     this.wasGrounded = grounded;
   }
@@ -117,7 +134,7 @@ export class LateDirection1112 {
   private carpet(x: number, grounded: boolean, feet: number) {
     if (x < 690 || x > 1650) return;
     // The existing carpet unfolds on the steps; these short marks answer footfalls.
-    if (grounded && !this.wasGrounded && feet >= 370 && feet <= 730) this.note(0);
+    if (grounded && !this.wasGrounded && feet >= 370 && feet <= 730) { this.responded = true; this.note(0); }
     for (const [px, y] of [[830, 716], [997, 716], [1050, 616], [1145, 616], [1260, 496], [1345, 496], [1468, 376]]) {
       this.art.fillStyle(0xd6a169, 0.62).fillCircle(px, y + 3, 3);
     }
@@ -130,7 +147,7 @@ export class LateDirection1112 {
       const ghost = ghosts.find(e => e.active && e.getData('type') === 'wisp' && Math.abs(e.x - mx) < 350);
       if (!ghost) continue;
       const still = (ghost.body?.velocity.x ?? 0) === 0;
-      if (still && !this.stonesSeen.has(i)) { this.stonesSeen.add(i); this.note(1); }
+      if (still && !this.stonesSeen.has(i)) { this.responded = true; this.stonesSeen.add(i); this.note(1); }
       this.art.lineStyle(3, 0xd5cced, still ? 0.72 : 0.28)
         .strokeEllipse(mx, my, 134, 96);
       if (still) for (let j = 0; j < 5; j++) {
@@ -147,7 +164,9 @@ export class LateDirection1112 {
       this.lastStep = p.step;
       if (Math.abs(x - p.x) < 550) this.note(p.step % 4);
     }
-    if (grounded && !this.wasGrounded && x > 3250 && x < 4250 && Math.abs(feet - 800) < 4) this.note(2);
+    if (grounded && !this.wasGrounded && x > 3250 && x < 4250 && Math.abs(feet - 800) < 4) {
+      this.responded = true; this.note(2);
+    }
     for (const px of DANCE_STEPS) {
       g.fillStyle(0xf2d6d5, 0.54).fillEllipse(px - 8, 796, 12, 4)
         .fillEllipse(px + 7, 796, 12, 4);
@@ -168,7 +187,7 @@ export class LateDirection1112 {
     const key = this.level.keys?.[0];
     if (!key) return;
     if (Math.abs(x - key.x) < 600 && !this.keySeen) { this.keySeen = true; this.note(0); }
-    if (keysCollected > 0 && !this.keyOpened) { this.keyOpened = true; this.note(3); }
+    if (keysCollected > 0 && !this.keyOpened) { this.responded = true; this.keyOpened = true; this.note(3); }
     if (Math.abs(x - key.x) < 760 && !this.keyOpened) {
       const g = this.art;
       g.fillStyle(0xa6c9e8, 0.17).fillTriangle(key.x - 120, key.y - 145, key.x + 10, key.y + 43, key.x + 128, key.y + 44);
@@ -184,12 +203,53 @@ export class LateDirection1112 {
     }
   }
 
+  private moonCourt(body: Phaser.Physics.Arcade.Body, delta: number) {
+    const x = body.center.x;
+    if (x < 7550 || x > 8250 || !Number.isFinite(body.center.y)) {
+      this.moonTrace.reset(); return;
+    }
+    const g = this.art;
+    const mx = 7900, my = 480, radius = 115;
+    g.fillStyle(0x756b98, 0.65).fillCircle(mx, my, radius + 5)
+      .fillStyle(0xe4d8ec, 0.88).fillCircle(mx, my, radius)
+      .fillStyle(0xb9a9d2, 0.6).fillCircle(mx - 47, my - 29, 15)
+      .fillCircle(mx + 45, my + 17, 22).fillCircle(mx + 9, my - 61, 8);
+    const grounded = body.blocked.down || body.touching.down;
+    if (grounded) this.moonTrace.reset();
+    else {
+      this.moonTrace.update(x, body.center.y, delta);
+      if (!this.moonPlayed && Math.hypot(x - mx, body.center.y - my) < radius) {
+        this.moonPlayed = this.responded = true;
+        this.note(2);
+      }
+    }
+    const points = this.moonTrace.samples();
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i];
+      g.lineStyle(3, 0x78628c, i / points.length * 0.6).lineBetween(a.x, a.y, b.x, b.y);
+    }
+  }
+
   private choir(x: number) {
     const ghosts = this.enemies.getChildren() as Sprite[];
-    for (const [i, cx, floor] of [[0, 3200, 800], [1, 7000, 800]]) {
+    // The curtains follow the real pursuers. A passing player alone cannot
+    // complete the scene, and a stationary ghost cannot open its curtain.
+    for (const ghost of ghosts) {
+      if (!ghost.active || !['wisp', 'ghost'].includes(ghost.getData('type'))) continue;
+      if (!this.choirOrigins.has(ghost)) this.choirOrigins.set(ghost, ghost.x);
+      if (Math.abs(ghost.x - this.choirOrigins.get(ghost)!) < 60) continue;
+      const position = choirPosition(ghost.x);
+      if (!position || this.choirSeen.has(position) || (position === 'pit' && !this.choirSeen.has('stage'))) continue;
+      if (position === 'stage' ? Math.abs(x - 3200) > 500 : Math.abs(x - 7800) > 500) continue;
+      if (Math.abs(ghost.y - (position === 'stage' ? 800 : 940)) > 180) continue;
+      this.choirSeen.add(position);
+      this.responded = true;
+      this.note(position === 'stage' ? 1 : 3);
+      if (position === 'pit') this.reward();
+    }
+    for (const [i, cx, floor] of [[0, 3200, 800], [1, 7800, 940]]) {
       if (Math.abs(x - cx) > 850) continue;
-      const open = clamp((x - cx + 500) / 350);
-      if (open > 0 && !this.choirSeen.has(i)) { this.choirSeen.add(i); this.note(i + 1); }
+      const open = this.choirSeen.has(i === 0 ? 'stage' : 'pit') ? 1 : 0;
       const g = this.art;
       for (const side of [-1, 1]) for (let fold = 0; fold < 5; fold++) {
         const px = cx + side * (28 + fold * 21 + 100 * open);
@@ -200,6 +260,12 @@ export class LateDirection1112 {
         if (!ghost.active || !['wisp', 'ghost'].includes(ghost.getData('type')) || Math.abs(ghost.x - cx) > 700) continue;
         const gx = ghost.x, gy = ghost.y;
         g.lineStyle(2, i ? 0xd09bcf : 0xa9a2d9, 0.45).strokeEllipse(gx, gy + 18, 35, 7);
+        if (choirPosition(gx)) {
+          // A short beam connects the real singer to the stage or pit.
+          g.fillStyle(i ? 0xd09bcf : 0xa9a2d9, 0.12)
+            .fillTriangle(gx - 6, gy - 19, gx - 30, floor - 3, gx + 30, floor - 3);
+          g.lineStyle(3, 0xffdfa8, 0.8).strokeEllipse(gx, floor - 3, 56, 9);
+        }
       }
     }
   }
@@ -224,14 +290,14 @@ export class LateDirection1112 {
         }
       }
       const impact = falling && (falling_stump.body?.blocked.down || falling_stump.y > stone.floor - 60);
-      if (impact && !this.impactSeen.has(i)) { this.impactSeen.add(i); this.note(3); }
+      if (impact && !this.impactSeen.has(i)) { this.responded = true; this.impactSeen.add(i); this.note(3); }
       if (!falling) this.impactSeen.delete(i);
     }
   }
 
   private fossilDust(x: number, grounded: boolean, feet: number) {
     if (x < 950 || x > 1700) return;
-    if (grounded && !this.wasGrounded && feet > 840) this.note(1);
+    if (grounded && !this.wasGrounded && feet > 840) { this.responded = true; this.note(1); }
     // Sand fans away from the head as the existing fossil is uncovered.
     for (let i = 0; i < 6; i++) {
       const t = (this.elapsed / 1700 + i / 6) % 1;
@@ -242,6 +308,9 @@ export class LateDirection1112 {
   private sunDust(x: number) {
     for (const [cx, floor] of [[730, 980], [1400, 965], [2860, 982], [3510, 983]]) {
       if (Math.abs(x - cx) > 500) continue;
+      const body = this.player.body as Phaser.Physics.Arcade.Body;
+      if ((body.blocked.down || body.touching.down) && Math.abs(x - cx) < 45 && Math.abs(body.bottom - floor) < 12)
+        this.responded = true;
       for (let i = 0; i < 7; i++) {
         const t = (this.elapsed / 2400 + i / 7) % 1;
         this.art.fillStyle(0xffe6ad, 0.45 * (1 - t)).fillCircle(cx - 45 + t * 110, floor - 120 + t * 110, 2);
@@ -251,7 +320,10 @@ export class LateDirection1112 {
 
   private sandBowls(x: number) {
     for (const [i, bowl] of SAND_BOWLS.entries()) {
-      if (Math.abs(x - bowl.x) < 125 && !this.bowls.has(i)) {
+      const body = this.player.body as Phaser.Physics.Arcade.Body;
+      if (Math.abs(x - bowl.x) < 125 && (body.blocked.down || body.touching.down) &&
+          Math.abs(body.bottom - bowl.floor) < 8 && !this.bowls.has(i)) {
+        this.responded = true;
         this.bowls.set(i, this.elapsed);
         this.note(i % 4);
       }
@@ -275,6 +347,7 @@ export class LateDirection1112 {
   private stamp(body: Phaser.Physics.Arcade.Body, dt: number) {
     const x = body.center.x;
     if (this.stampAge < 0 && Math.abs(x - STAMP_X) < 150 && body.bottom > STAMP_TOP + 50 && body.bottom < STAMP_FLOOR + 30) {
+      this.responded = true;
       this.stampAge = 0;
       this.note(0);
     } else if (this.stampAge >= 0) this.stampAge += dt;
@@ -314,7 +387,9 @@ export class LateDirection1112 {
 
   private cracksAt(body: Phaser.Physics.Arcade.Body) {
     this.crumbles.forEach(({ platform: p, sprite }, i) => {
-      if (onTop(body, p) && !this.cracks.has(i)) { this.cracks.set(i, this.elapsed); this.note(i % 4); }
+      if (onTop(body, p) && !this.cracks.has(i)) {
+        this.responded = true; this.cracks.set(i, this.elapsed); this.note(i % 4);
+      }
       if (!onTop(body, p)) this.cracks.delete(i);
       const start = this.cracks.get(i);
       if (Math.abs(body.center.x - p.x) > 550) return;
@@ -330,6 +405,32 @@ export class LateDirection1112 {
         if (stress > 0 && stress < 1) g.fillStyle(0xd7b27c, stress).fillCircle(x + 10 * stress, y + 4 + 16 * stress, 2);
       }
     });
+  }
+
+  /** Sand falls away from each real terrace when the player lands there. */
+  private pyramidTerraces(body: Phaser.Physics.Arcade.Body) {
+    for (const [i, terrace] of PYRAMID_TERRACES.entries()) {
+      if (Math.abs(body.center.x - terrace.x) < 105 && Math.abs(body.bottom - terrace.floor) < 5 &&
+          (body.blocked.down || body.touching.down) && !this.terraces.has(i)) {
+        this.terraces.set(i, this.elapsed);
+        this.responded = true;
+        this.note(i);
+        if (this.terraces.size === PYRAMID_TERRACES.length) this.reward();
+      }
+      if (Math.abs(body.center.x - terrace.x) > 650) continue;
+      const g = this.art;
+      const seen = this.terraces.has(i);
+      g.lineStyle(2, seen ? 0xf6d391 : 0x99745c, 0.75)
+        .strokeEllipse(terrace.x, terrace.floor - 3, 92, 7);
+      if (!seen) continue;
+      const age = Math.min(1, (this.elapsed - this.terraces.get(i)!) / 900);
+      for (let rib = -2; rib <= 2; rib++) {
+        const x = terrace.x + rib * 13;
+        g.lineStyle(2, 0xffdf9f, 0.85).lineBetween(x - 4, terrace.floor - 4, x + 3, terrace.floor - 9);
+        if (age < 1) g.fillStyle(0xdcb57b, 1 - age)
+          .fillCircle(x + rib * age * 10, terrace.floor - 10 - Math.sin(age * Math.PI) * 28, 2);
+      }
+    }
   }
 
   destroy() {

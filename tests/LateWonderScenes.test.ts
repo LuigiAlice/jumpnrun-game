@@ -67,6 +67,7 @@ it('marks all five orbit islands only when the feet reach their surfaces', () =>
   const { moments, level, art, player } = fixture(80);
   const islands = level.platforms.filter(platform => platform.w >= 500);
   const g = art[0];
+  expect(moments.hasResponded).toBe(false);
   for (const [index, island] of islands.entries()) {
     player.body.center.x = island.x;
     player.body.bottom = island.y - island.h / 2 - 20;
@@ -76,6 +77,7 @@ it('marks all five orbit islands only when the feet reach their surfaces', () =>
     player.body.bottom += 20;
     moments.update(16);
     expect(g.clear).toHaveBeenCalledTimes(index + 1);
+    expect(moments.hasResponded).toBe(index >= 1);
   }
   expect(g.lineTo).toHaveBeenCalled();
 });

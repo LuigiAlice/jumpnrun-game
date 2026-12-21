@@ -7,6 +7,8 @@ import Phaser from 'phaser';
 import { standsOnMovingPlatform } from '../engine/MoverSupport';
 import { constrainCameraX } from '../engine/CameraRules';
 import { BloomTrail } from '../engine/BloomTrail';
+import { RouteMemory } from '../engine/RouteMemory';
+import { EarlyMainMoments } from '../engine/EarlyMainMoments';
 import { playGoalFanfare } from '../audio/goalFanfare';
 import { playBloomNote, playImpact } from '../audio/bloomChime';
 import { ClassicElements } from '../engine/ClassicElements';
@@ -41,6 +43,8 @@ import { BellGarden } from '../rendering/BellGarden';
 import { MAX_TERRAIN_TEXTURE_SIZE, terrainCornerRadii, TerrainTextures, type TerrainCorners } from '../rendering/terrain';
 import { isRoundedTerrain, terrainCorners } from '../rendering/terrainCorners';
 import { drawHudCards, drawLevelCard, hudTextX, timerColor } from '../rendering/hud';
+import { showGoalPreview } from '../rendering/GoalPreviewCard';
+import { recordLevelCompletion } from '../progress/campaignProgress';
 import { goalConditionsMet, goalRequirementHint, nextCampaignLevel } from '../engine/GoalRules';
 import { loadLevel, getLevelName, getLevelCount } from '../generator/LevelLoader';
 import type { LevelData, Biome, Rect } from '../data/levels/index';
@@ -85,6 +89,9 @@ const STAGE_SURFACES: Record<string, string> = {
 
 export class GameScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
+  private readonly routeMemory = new RouteMemory();
+  private earlyMainMoments?: EarlyMainMoments;
+  private earlyMainRewarded = false;
   private bellGarden?: BellGarden;
   private terrainTextures!: TerrainTextures;
   private terrainMasks: { mask: Phaser.Display.Masks.GeometryMask; graphics: Phaser.GameObjects.Graphics }[] = [];
@@ -232,6 +239,8 @@ export class GameScene extends Phaser.Scene {
   init(data: any) {
     this.classicElements = undefined;
     this.levelIndex = data.levelIndex || 0;
+    this.routeMemory.reset(this.levelIndex + 1);
+    this.earlyMainRewarded = false;
     this.score = data.score || 0;
     this.lives = data.lives !== undefined ? data.lives : 3;
     this.coinCount = data.coinCount || 0;
@@ -317,6 +326,7 @@ export class GameScene extends Phaser.Scene {
       this.showScorePopup('+500', this.player.x, this.player.y - 40);
     };
     if (level.id >= 1 && level.id <= 30) {
+      this.earlyMainMoments = new EarlyMainMoments(this, this.player, level);
       this.worldScenes0105 = new WorldScenes0105(this, this.player, level, this.coins, this.enemies, playSceneNote, sceneReward);
     }
     this.worldScenes0610 = WorldScenes0610.create(this, this.player, level, playSceneNote, sceneReward);
@@ -400,6 +410,7 @@ export class GameScene extends Phaser.Scene {
         this.score += 500;
         this.showScorePopup('+500', this.player.x, this.player.y - 40);
       }, step => {
+        this.worldScenes0105?.bloomLanded(step);
         if (this.audioContext && this.audioMaster) playBloomNote(this.audioContext, this.audioMaster, step);
       });
     }
@@ -1741,7 +1752,8 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.scrollX = constrainCameraX(
       this.cameras.main.scrollX, this.lastCameraX, this.currentLevelData?.cameraMode, this.currentLevelData?.coinGoal,
       !!(this.currentLevelData?.stageEvents?.length || this.currentLevelData?.keys?.length ||
-        this.bloomTrail || this.middleWorldScenes || this.orchardApple),
+        this.bloomTrail || this.middleWorldScenes || this.orchardApple ||
+        this.worldScenes0105 || this.worldScenes0610 || this.worldScenes1115),
     );
     this.lastCameraX = this.cameras.main.scrollX;
 
@@ -2160,6 +2172,17 @@ export class GameScene extends Phaser.Scene {
     this.bloomTrail?.update(delta);
     this.seaDirection?.update(delta, this.keysCollected);
     this.classicElements?.update(delta);
+    this.earlyMainMoments?.update(delta);
+    if (this.earlyMainMoments?.hasResponded && !this.earlyMainRewarded) {
+      this.earlyMainRewarded = true;
+      this.score += 500;
+      this.showScorePopup('+500', this.player.x, this.player.y - 40);
+    }
+    const routeBody = this.player.body as Phaser.Physics.Arcade.Body | null;
+    if (routeBody?.enable) this.routeMemory.observe({
+      x: routeBody.center.x, feet: routeBody.bottom,
+      grounded: routeBody.blocked.down || routeBody.touching.down,
+    });
 
     // Safety Threshold for death - player dies when falling out of level bounds
     const levelHeight = this.currentLevelData?.height || GAME_HEIGHT;
@@ -2198,6 +2221,8 @@ export class GameScene extends Phaser.Scene {
     this.terrainMasks = [];
     this.bellGarden?.destroy();
     this.bellGarden = undefined;
+    this.earlyMainMoments?.destroy();
+    this.earlyMainMoments = undefined;
     this.bloomTrail?.destroy();
     this.bloomTrail = undefined;
     this.classicElements?.destroy();
@@ -2304,6 +2329,12 @@ export class GameScene extends Phaser.Scene {
         return;
       }
       this.isTransitioning = true;
+      const variant = this.routeMemory?.variant;
+      const responded = this.worldScenes0105?.hasResponded || this.worldScenes0610?.hasResponded ||
+        this.worldScenes1115?.hasResponded || this.lateDirection1112?.hasResponded ||
+        this.lateDirection1314?.hasResponded || this.lateDirection15?.hasResponded ||
+        this.lateWonderScenes?.hasResponded || this.earlyMainMoments?.hasResponded;
+      recordLevelCompletion(this.levelIndex, variant ?? (responded ? 'seen' : undefined));
       this.timerEvent.paused = true;
       this.playGoalSound();
       this.isMusicPlaying = false;
@@ -2338,6 +2369,7 @@ export class GameScene extends Phaser.Scene {
       }).setOrigin(0.5).setDepth(1001);
       this.tweens.add({ targets: clearText, y: clearText.y - 30, alpha: 0, duration: 1500, delay: 500 });
 
+      showGoalPreview(this, this.levelIndex, getLevelCount());
       this.time.delayedCall(2000, () => this.nextLevel());
   }
 

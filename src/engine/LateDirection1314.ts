@@ -45,7 +45,10 @@ export class LateDirection1314 {
   private readonly impacts: { x: number; y: number; age: number }[] = [];
   private readonly floorBins = new Map<number, Platform[]>();
   private readonly crumbles: Platform[];
+  private responded = false;
   private destroyed = false;
+
+  get hasResponded(): boolean { return this.responded; }
 
   constructor(scene: Phaser.Scene, private readonly player: Player, private readonly level: LevelData,
     private readonly enemies: Phaser.Physics.Arcade.Group, private readonly note: (step: number) => void = () => {}) {
@@ -86,6 +89,7 @@ export class LateDirection1314 {
   private flake(playerX: number, g: Graphics) {
     // The lip swings aside as the player approaches the key chamber.
     this.opened = Math.max(this.opened, clamp((playerX - 3970) / 300));
+    if (this.opened >= 1 && playerX <= 4550) this.responded = true;
     const a = this.opened * Math.PI * 0.39;
     const hingeX = 4330, hingeY = 782;
     const tipX = hingeX + 140 * Math.cos(a), tipY = hingeY - 140 * Math.sin(a);
@@ -101,6 +105,9 @@ export class LateDirection1314 {
     for (const zone of this.level.windZones ?? []) {
       if (Math.abs(this.player.x - zone.x - zone.w / 2) > zone.w / 2 + 680) continue;
       const { direction, pulse, warning } = windCue(time, zone, states?.get(zone));
+      const body = this.player.body as Phaser.Physics.Arcade.Body;
+      if (pulse > 0 && body.center.x >= zone.x && body.center.x <= zone.x + zone.w &&
+          body.center.y >= zone.y && body.center.y <= zone.y + zone.h) this.responded = true;
       const strength = Math.max(pulse, warning * 0.55);
       for (let i = 0; i < 10; i++) {
         const cycle = (this.elapsed / 2200 + i / 10) % 1;
@@ -116,6 +123,7 @@ export class LateDirection1314 {
   private climb(body: Phaser.Physics.Arcade.Body, delta: number, g: Graphics) {
     const index = CLIMB.findIndex(mark => landedOnMark(body, mark));
     if (index >= 0 && !this.visited.has(index)) {
+      this.responded = true;
       this.visited.add(index);
       this.chipAge = 0;
       this.chipTarget = Math.min(index + 1, CLIMB.length - 1);
@@ -136,6 +144,7 @@ export class LateDirection1314 {
       if (!enemy.active || enemy.getData('type') !== 'owl' || Math.abs(enemy.x - this.player.x) > 760) continue;
       const since = Math.max(0, time - (enemy.getData('lastEggTime') || 0));
       const warning = clamp((since - 2300) / 700);
+      if (warning > 0 && Math.abs(enemy.x - this.player.x) < 160) this.responded = true;
       const floor = this.floorBelow(enemy.x, enemy.y);
       if (floor === undefined) continue;
       g.fillStyle(0x633f44, 0.17 + warning * 0.24).fillEllipse(enemy.x, floor - 2, 34 + warning * 14, 8);
@@ -164,7 +173,7 @@ export class LateDirection1314 {
       if (returning && !this.returning.get(enemy)) {
         const floor = this.floorBelow(enemy.x, enemy.y - 36) ?? enemy.y + 24;
         this.impacts.push({ x: enemy.x, y: floor, age: 0 });
-        if (Math.abs(enemy.x - this.player.x) < 700) this.note(0);
+        if (Math.abs(enemy.x - this.player.x) < 700) { this.responded = true; this.note(0); }
       }
       this.returning.set(enemy, returning);
     }
@@ -190,6 +199,7 @@ export class LateDirection1314 {
       { x: door.x - 100, y: door.y - 85 }, { x: door.x, y: door.y },
     ];
     const power = keysCollected > 0 ? 1 : 0;
+    if (power) this.responded = true;
     g.lineStyle(5, 0x536879).beginPath().moveTo(points[0].x, points[0].y);
     for (const p of points.slice(1)) g.lineTo(p.x, p.y);
     g.strokePath();
@@ -202,6 +212,7 @@ export class LateDirection1314 {
     for (const [i, a] of ANTENNAS.entries()) {
       if (Math.abs(body.center.x - a.x) > 620) continue;
       if (!this.visited.has(i) && landedOnMark(body, a, i === 0 ? 160 : i === 1 ? 400 : 600)) {
+        this.responded = true;
         this.visited.add(i);
         this.note(i + 1);
       }
@@ -220,6 +231,9 @@ export class LateDirection1314 {
       if (!enemy.active || enemy.getData('type') !== 'ufo' || Math.abs(enemy.x - this.player.x) > 780) continue;
       const floor = this.floorBelow(enemy.x, enemy.y);
       if (floor === undefined) continue;
+      const body = this.player.body as Phaser.Physics.Arcade.Body;
+      if (Math.abs(body.center.x - enemy.x) < 42 && body.bottom >= enemy.y && body.top <= floor)
+        this.responded = true;
       g.fillStyle(0x6ce1dc, 0.09).fillTriangle(enemy.x - 10, enemy.y + 8, enemy.x - 42, floor - 3, enemy.x + 42, floor - 3);
       g.lineStyle(2, 0x9cf3e7, 0.47).strokeEllipse(enemy.x, floor - 3, 85, 10);
     }
@@ -234,6 +248,8 @@ export class LateDirection1314 {
       if (Math.abs(p.x - this.player.x) > 800) continue;
       const top = p.y - p.h / 2;
       const light = clamp(1 - Math.abs(Math.abs(p.x - core.x) - r) / 180);
+      const body = this.player.body as Phaser.Physics.Arcade.Body;
+      if (light > 0 && landedOnMark(body, { x: p.x, top }, p.w)) this.responded = true;
       g.lineStyle(3, 0xcbb4f2, 0.48 + light * 0.45).beginPath().moveTo(p.x - 15, top + 2)
         .lineTo(p.x - 5, top + 8).lineTo(p.x + 3, top + 4).lineTo(p.x + 12, top + 12).strokePath();
     }

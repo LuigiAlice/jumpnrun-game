@@ -8,6 +8,7 @@ import { LAGOON_BUOYS, buoyTop } from '../src/engine/RisingBuoys';
 import { PISTON_STAMP, PISTONS } from '../src/engine/PistonHall';
 import { PARCEL_STACK } from '../src/engine/ParcelRoute';
 import { middleLandmarkPoses } from '../src/engine/MiddleMovingLandmarks';
+import { journeySite } from '../src/engine/MiddleJourney';
 
 function bodyAt(step: SceneStep0610): any {
   const y = step.action === 'near' ? step.y : step.y - 16;
@@ -35,6 +36,24 @@ function fixture(id: number) {
 }
 
 describe('World scenes 06–10', () => {
+  it('records a real main-path response once for the album', () => {
+    const { runtime, body, reward } = fixture(31);
+    const site = journeySite(ALL_LEVELS[30])!;
+    expect(site.action).toBe('jump');
+    expect(runtime.hasResponded).toBe(false);
+    Object.assign(body, {
+      center: { x: site.x, y: site.y - 36 },
+      bottom: site.y - 20, top: site.y - 52,
+      left: site.x - 11, right: site.x + 11,
+      blocked: { down: false }, touching: { down: false },
+      velocity: { x: 0, y: -300 },
+    });
+    runtime.update(16);
+    expect(runtime.hasResponded).toBe(true);
+    runtime.update(500);
+    expect(reward).toHaveBeenCalledOnce();
+    runtime.destroy();
+  });
   it('places each landing and pause on actual terrain or its authored dynamic support', () => {
     type Support = { x: number; y: number; width: number };
     for (const level of ALL_LEVELS.slice(30, 60)) {
@@ -164,6 +183,7 @@ describe('World scenes 06–10', () => {
         runtime.update(step.action === 'hold' ? 450 : 16);
       }
       expect(runtime.progress, `L${id}`).toBe(steps.length);
+      expect(runtime.hasResponded, `L${id} completed`).toBe(true);
       expect(reward, `L${id}`).toHaveBeenCalledOnce();
       runtime.destroy();
     }

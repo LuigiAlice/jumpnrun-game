@@ -1,11 +1,13 @@
 import type Phaser from 'phaser';
 import type { LevelData, Platform } from '../data/levels';
+import { MotionTrace, type TracePoint } from './MotionTrace';
 
 type Player = Phaser.Physics.Arcade.Sprite;
 type Enemies = Phaser.Physics.Arcade.Group;
 type Graphics = Phaser.GameObjects.Graphics;
 
 interface Moment {
+  readonly hasResponded?: boolean;
   update(delta: number): void;
   destroy(): void;
 }
@@ -21,6 +23,8 @@ export function orbitLanding(platforms: readonly Platform[], x: number, feet: nu
 
 export class LateWonderScenes {
   private constructor(private readonly moment: Moment) {}
+
+  get hasResponded(): boolean { return this.moment.hasResponded ?? false; }
 
   static create(scene: Phaser.Scene, level: LevelData, player: Player, enemies: Enemies): LateWonderScenes | undefined {
     const moment = this.createMoment(scene, level, player, enemies);
@@ -59,6 +63,7 @@ function galleryCarpet(scene: Phaser.Scene, player: Player): Moment {
     value + Math.hypot(point.x - path[index].x, point.y - path[index].y), 0);
   let distance = 0;
   return {
+    get hasResponded() { return distance > 0; },
     update(delta) {
       if (distance >= length || (distance === 0 && (player.x < 735 || player.x > 920 || player.y < 570))) return;
       distance = Math.min(length, distance + delta * 0.62);
@@ -102,6 +107,7 @@ function rollingColumn(scene: Phaser.Scene, player: Player): Moment {
   const collider = scene.physics.add.collider(player, landing);
   let elapsed = 0;
   return {
+    get hasResponded() { return elapsed > 0; },
     update(delta) {
       if (body.enable || (elapsed === 0 && (player.x < 2450 || player.x > startX + 120 || player.y < 515))) return;
       elapsed = Math.min(duration, elapsed + delta);
@@ -136,7 +142,9 @@ function mirrorGallery(scene: Phaser.Scene, player: Player, enemies: Enemies): M
     glass.lineStyle(2, 0xcad9ec, 0.53).lineBetween(x - 53, y + 8, x - 19, y - 32);
     glass.lineStyle(2, 0xcad9ec, 0.36).lineBetween(x - 44, y + 10, x - 26, y - 11);
   }
+  let responded = false;
   return {
+    get hasResponded() { return responded; },
     update() {
       const ghosts = enemies.getChildren() as Player[];
       for (const [index, mirror] of mirrors.entries()) {
@@ -153,6 +161,7 @@ function mirrorGallery(scene: Phaser.Scene, player: Player, enemies: Enemies): M
         const x = mirror.x + (ghost.x - mirror.x) * 0.12;
         const y = mirror.y + (ghost.y - mirror.y) * 0.11;
         const shy = wispFacesPlayer(player.x, player.flipX, ghost.x);
+        if (shy) responded = true;
         g.setVisible(true).clear();
         g.fillStyle(0xe7defa, 0.93).fillCircle(x, y, 17);
         g.fillStyle(0xd4c2eb, 0.9).fillEllipse(x - 9, y + 7, 18, 9);
@@ -192,6 +201,7 @@ function drawbridge(scene: Phaser.Scene, player: Player): Moment {
   };
   draw(0);
   return {
+    get hasResponded() { return elapsed > 0; },
     update(delta) {
       if (elapsed >= 490 || (elapsed === 0 && (player.x < 535 || player.x > 795 || player.y > 550))) return;
       elapsed = Math.min(490, elapsed + delta);
@@ -206,16 +216,28 @@ function dungeonCourts(scene: Phaser.Scene, player: Player): Moment {
   const windows = [
     { left: 1750, right: 1970, top: 846, floor: 1050, color: 0xffdc96, style: 0 },
     { left: 2030, right: 2560, top: 950, floor: 1180, color: 0xffbc89, style: 1 },
-    { left: 2720, right: 3160, top: 695, floor: 927, color: 0xc9e0a8, style: 2 },
-    { left: 2920, right: 3435, top: 470, floor: 800, color: 0xffe799, style: 3 },
+    { left: 2620, right: 2840, top: 845, floor: 1060, color: 0xc9e0a8, style: 2 },
+    { left: 3160, right: 3500, top: 600, floor: 820, color: 0xffe799, style: 3 },
+    { left: 3200, right: 3700, top: 240, floor: 450, color: 0xffe799, style: 4 },
   ];
   let last = '';
   let elapsed = 0;
+  let responded = false;
+  const footprints = new Map<number, { x: number; y: number; window: number }>();
   return {
+    get hasResponded() { return responded; },
     update(delta) {
       elapsed += delta;
       const visible = windows.filter(w => player.x >= w.left - 660 && player.x <= w.right + 660 && Math.abs(player.y - w.floor) < 590);
-      const lit = windows.findIndex(w => player.x >= w.left && player.x <= w.right && Math.abs(player.y - w.floor) < 100);
+      const body = player.body;
+      const lit = windows.findIndex(w => player.x >= w.left && player.x <= w.right &&
+        !!body?.enable && (body.blocked.down || body.touching.down) && Math.abs(body.bottom - w.floor) < 5);
+      if (lit >= 0 && body) {
+        responded = true;
+        // Keep the visited cells visible when the player returns along the gallery.
+        const key = Math.floor(body.center.x / 25) + lit * 10000;
+        footprints.set(key, { x: body.center.x, y: body.bottom, window: lit });
+      }
       const signature = lit + ':' + visible.map(w => w.style).join(',');
       if (signature === last && elapsed < 75) return;
       last = signature;
@@ -237,6 +259,11 @@ function dungeonCourts(scene: Phaser.Scene, player: Player): Moment {
           g.lineBetween(x - 28, y, x + 28, y);
         }
       }
+      for (const foot of footprints.values()) {
+        if (!visible.includes(windows[foot.window])) continue;
+        g.fillStyle(windows[foot.window].color, 0.6).fillEllipse(foot.x, foot.y - 3, 10, 4)
+          .fillCircle(foot.x + 7, foot.y - 4, 2);
+      }
     },
     destroy() { g.destroy(); },
   };
@@ -249,6 +276,7 @@ function bossCrest(scene: Phaser.Scene, level: LevelData, enemies: Enemies): Mom
   const openings = [0, 0, 0];
   let previousHp = -1;
   return {
+    get hasResponded() { return previousHp < 3 && previousHp >= 0; },
     update(delta) {
       const boss = (enemies.getChildren() as Player[]).find(enemy => enemy.getData('type') === 'boss');
       const hp = boss && !boss.getData('defeated') ? (boss.getData('hp') ?? 3) as number : 0;
@@ -301,6 +329,7 @@ function excavationFossil(scene: Phaser.Scene, player: Player): Moment {
   art.fillStyle(0xc9ae80, 0.7).fillEllipse(1218, 876, 68, 8);
   let uncovered = false;
   return {
+    get hasResponded() { return uncovered; },
     update() {
       const body = player.body;
       if (uncovered || !body?.enable || !(body.blocked.down || body.touching.down) ||
@@ -340,7 +369,9 @@ function sunCourts(scene: Phaser.Scene, player: Player): Moment {
     { x: 2860, top: 982, nextX: 3250, nextY: 700 },
     { x: 3510, top: 983, nextX: 3725, nextY: 860 },
   ];
+  let responded = false;
   return {
+    get hasResponded() { return responded; },
     update() {
       g.clear();
       for (const arch of arches) {
@@ -349,6 +380,9 @@ function sunCourts(scene: Phaser.Scene, player: Player): Moment {
         const step = Math.max(0, Math.min(1, (distance + 260) / 420));
         const x = arch.x + (arch.nextX - arch.x) * step;
         const y = arch.top + (arch.nextY - arch.top) * step;
+        const body = player.body;
+        if (body?.enable && (body.blocked.down || body.touching.down) &&
+            Math.abs(body.center.x - x) < 55 && Math.abs(body.bottom - y) < 10) responded = true;
         g.fillStyle(0xffe7a1, 0.17).fillTriangle(arch.x - 75, y - 190, x - 56, y, x + 58, y);
         g.fillStyle(0xffd87d, 0.36).fillEllipse(x, y - 6, 118, 22);
         g.fillStyle(0xffef9d, 0.56).fillEllipse(x, y - 9, 74, 10);
@@ -360,28 +394,44 @@ function sunCourts(scene: Phaser.Scene, player: Player): Moment {
 
 function canyonEcho(scene: Phaser.Scene, player: Player): Moment {
   const g = scene.add.graphics().setDepth(-12);
-  let origin = { x: 0, y: 0 };
-  let age = 901;
+  const trace = new MotionTrace(1100, 40);
+  let elapsed = 0;
+  let jumpStart = -Infinity;
+  let jumpEnd = -Infinity;
   let wasGrounded = false;
+  let responded = false;
   return {
+    get hasResponded() { return responded; },
     update(delta) {
       const body = player.body;
+      g.clear();
+      if (!body?.enable || !Number.isFinite(body.center?.x) || !Number.isFinite(body.center?.y) ||
+          body.center.x < 610 || body.center.x > 3000) {
+        trace.reset(); jumpStart = jumpEnd = -Infinity; wasGrounded = false; return;
+      }
+      elapsed += Math.max(0, delta);
+      trace.update(body.center.x, body.center.y, delta);
       const grounded = Boolean(body?.blocked.down || body?.touching.down);
       if (wasGrounded && !grounded && body && body.velocity.y < -100 && player.x >= 610 && player.x <= 3000) {
-        origin = { x: player.x, y: player.y };
-        age = 0;
+        jumpStart = elapsed;
+        jumpEnd = Infinity;
+        responded = true;
       }
+      if (grounded && !wasGrounded && jumpEnd === Infinity) jumpEnd = elapsed;
       wasGrounded = grounded;
-      if (age > 900) return;
-      age += delta;
-      g.clear();
-      if (age > 900) return;
-      g.lineStyle(4, 0xffce90, 0.65 * (1 - age / 900)).strokeCircle(origin.x + 40, origin.y, 18 + age * 0.35);
-      for (const [i, y] of [390, 565].entries()) {
-        const response = age - (175 + 215 * i);
-        if (response < 0 || response > 360) continue;
-        const x = origin.x + 160 + response * 0.38;
-        g.lineStyle(7, i ? 0xe3b6af : 0xffdfa1, 0.75 * (1 - response / 360)).lineBetween(x - 46, y, x + 46, y);
+      // Each wall answers with the actual jump arc, at a different delay.
+      for (const [i, delay] of [175, 390].entries()) {
+        const color = i ? 0xe3b6af : 0xffdfa1;
+        let last: TracePoint | undefined;
+        for (let tail = 5; tail >= 0; tail--) {
+          const age = delay + tail * 36;
+          const stamp = elapsed - age;
+          const point = stamp >= jumpStart && stamp <= jumpEnd ? trace.atAge(age) : undefined;
+          if (point && last) g.lineStyle(4, color, 0.15 + (5 - tail) * 0.075)
+            .lineBetween(last.x, last.y, point.x, point.y);
+          if (point && tail === 0) g.lineStyle(2, color, 0.7).strokeCircle(point.x, point.y, 9);
+          last = point;
+        }
       }
     },
     destroy() { g.destroy(); },
@@ -394,24 +444,41 @@ function orbitTrail(scene: Phaser.Scene, player: Player): Moment {
   ring.lineStyle(4, 0xffdf9a, 0.84).strokeCircle(610, 670, 28);
   ring.lineStyle(2, 0xfff2cf, 0.8).strokeCircle(610, 670, 22);
   ring.fillStyle(0xffe29b, 0.6).fillEllipse(610, 816, 85, 9);
-  const stars: { x: number; y: number; life: number }[] = [];
-  let sinceStar = 0;
+  const trace = new MotionTrace(650, 55);
+  let wasGrounded = true;
+  let ringGlow = 0;
+  let responded = false;
   return {
+    get hasResponded() { return responded; },
     update(delta) {
       const body = player.body;
-      sinceStar += delta;
-      if (body?.enable && !body.blocked.down && !body.touching.down && Math.abs(body.velocity.y) > 60 && sinceStar >= 66) {
-        sinceStar = 0;
-        stars.push({ x: player.x - 9, y: body.top + 7, life: 550 });
-      }
-      if (!stars.length) return;
       g.clear();
-      for (let i = stars.length - 1; i >= 0; i--) {
-        const star = stars[i];
-        star.life -= delta;
-        if (star.life <= 0) { stars.splice(i, 1); continue; }
-        const ratio = star.life / 550;
-        g.fillStyle(0xffedaa, ratio * 0.72).fillCircle(star.x, star.y, ratio * 2.4);
+      if (!body?.enable || !Number.isFinite(body.center?.x) || !Number.isFinite(body.center?.y)) {
+        trace.reset(); return;
+      }
+      const grounded = body.blocked.down || body.touching.down;
+      if (grounded) trace.reset();
+      else {
+        if (wasGrounded) trace.reset();
+        trace.update(body.center.x, body.center.y, delta);
+      }
+      wasGrounded = grounded;
+      ringGlow = Math.max(0, ringGlow - Math.max(0, delta));
+      const points = trace.samples();
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1], b = points[i];
+        const alpha = i / points.length;
+        g.lineStyle(2, 0xffdd94, alpha * 0.6).lineBetween(a.x, a.y, b.x, b.y)
+          .fillStyle(0xffedaa, alpha * 0.85).fillCircle(b.x, b.y, 1 + alpha * 2);
+      }
+      const p = points[points.length - 1];
+      if (!grounded && p && Math.abs(Math.hypot(p.x - 610, p.y - 670) - 28) < 15) {
+        ringGlow = 550;
+        responded = true;
+      }
+      if (ringGlow > 0) {
+        const alpha = ringGlow / 550;
+        g.lineStyle(3, 0xfff0b5, alpha).strokeCircle(610, 670, 28 + (1 - alpha) * 18);
       }
     },
     destroy() { g.destroy(); ring.destroy(); },
@@ -421,26 +488,37 @@ function orbitTrail(scene: Phaser.Scene, player: Player): Moment {
 function orbitConstellation(scene: Phaser.Scene, level: LevelData, player: Player): Moment {
   const islands = level.platforms.filter(platform => platform.w >= 500).sort((a, b) => a.x - b.x);
   const seen = new Set<number>();
+  const landings: { x: number; y: number }[] = [];
+  const paths: { x: number; y: number }[][] = [];
+  const trace = new MotionTrace(1600, 70);
+  let lastLandingTime = -Infinity;
   const g = scene.add.graphics().setDepth(-13);
   return {
-    update() {
+    get hasResponded() { return seen.size >= 2; },
+    update(delta) {
       const body = player.body;
+      if (body?.enable && Number.isFinite(body.center?.x) && Number.isFinite(body.bottom))
+        trace.update(body.center.x, body.bottom - 16, delta);
       if (!body?.enable || !(body.blocked.down || body.touching.down)) return;
       const island = orbitLanding(islands, body.center.x, body.bottom);
       if (island < 0 || seen.has(island)) return;
       seen.add(island);
-      g.clear();
-      for (const index of seen) {
-        const here = islands[index], next = islands[index + 1];
-        const x = here.x + here.w / 2 - 85, y = here.y - here.h / 2 - 54;
-        g.fillStyle(0xffec9e, 0.85).fillCircle(x, y, 5);
-        if (!next) continue;
-        const endX = next.x - next.w / 2 + 67, endY = next.y - next.h / 2 - 57;
-        const apex = Math.min(y, endY) - (index === 2 ? 115 : 54);
-        g.lineStyle(2, 0xc5d7f2, 0.59).beginPath().moveTo(x, y)
-          .lineTo((x + endX) / 2, apex).lineTo(endX, endY).strokePath();
-        g.fillStyle(0xc5d7f2, 0.9).fillCircle((x + endX) / 2, apex, 5).fillCircle(endX, endY, 4);
+      const landing = { x: body.center.x, y: body.bottom - 16 };
+      if (landings.length) {
+        const previous = landings[landings.length - 1];
+        const points = trace.samples().filter(p => p.time > lastLandingTime).map(({ x, y }) => ({ x, y }));
+        paths.push([previous, ...points, landing]);
       }
+      landings.push(landing);
+      const points = trace.samples();
+      lastLandingTime = points[points.length - 1]?.time ?? -Infinity;
+      g.clear();
+      for (const path of paths) {
+        g.lineStyle(2, 0xc5d7f2, 0.7).beginPath().moveTo(path[0].x, path[0].y);
+        for (const p of path.slice(1)) g.lineTo(p.x, p.y);
+        g.strokePath();
+      }
+      for (const p of landings) g.fillStyle(0xffec9e, 0.85).fillCircle(p.x, p.y, 5);
     },
     destroy() { g.destroy(); },
   };

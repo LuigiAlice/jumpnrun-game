@@ -79,6 +79,21 @@ describe('Early world scenes', () => {
     expect(engine.hintAtFlag()).toContain('Letzter Aufstieg');
   });
 
+  it('opens terrace petals as their actual mushrooms are collected', () => {
+    const coins = ALL_LEVELS[4].coins.map(coin => ({ ...coin, active: true }));
+    const first = coins.filter(c => c.x < 900 && c.y >= 535 && c.y <= 640);
+    expect(first.length).toBeGreaterThan(1);
+    const { engine, graphics, player } = fixture(5, coins);
+    player.x = 480;
+    engine.update(16);
+    const petals = () => graphics.fillEllipse.mock.calls.filter(call => call[2] === 10 && call[3] === 9).length;
+    expect(petals()).toBe(0);
+    first.forEach(c => { c.active = false; });
+    graphics.fillEllipse.mockClear();
+    engine.update(16);
+    expect(petals()).toBe(8);
+  });
+
   it('shows an opposite gust in each field before the movement begins', () => {
     expect(windPhase(2500, 3000, 0)).toEqual({ direction: 1, warning: true, blowing: false });
     expect(windPhase(2800, 3000, 0)).toEqual({ direction: 1, warning: true, blowing: true });

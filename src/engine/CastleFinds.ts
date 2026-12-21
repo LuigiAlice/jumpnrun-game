@@ -42,6 +42,7 @@ export class CastleShellBowling {
   private lastX = CASTLE_BOWLING.shellStart as number;
   private elapsed = 0;
   private finished = false;
+  private kicked = false;
   private visible = false;
   private destroyed = false;
 
@@ -64,10 +65,13 @@ export class CastleShellBowling {
       const side = Math.sign(this.player.x - this.shell.x);
       if (Math.abs(vx) < 30 || side === 0 || Math.sign(vx) !== -side) return;
       this.lastX = this.shell.x;
+      this.kicked = true;
       this.shell.setVelocityX(-side * 400);
       this.note(0);
     });
   }
+
+  get hasResponded(): boolean { return this.kicked; }
 
   update(delta: number): void {
     if (this.destroyed || !this.shell.body?.enable) return;
@@ -151,6 +155,8 @@ export class CastleBloomAftermath {
 
   constructor(private readonly art: Graphics, private readonly player: Player,
     private readonly bossDefeated: () => boolean, private readonly note: (step: number) => void) {}
+
+  get hasResponded(): boolean { return this.state.playing || this.state.notes > 0; }
 
   update(delta: number): void {
     if (this.destroyed) return;

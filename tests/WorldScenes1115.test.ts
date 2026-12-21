@@ -96,6 +96,20 @@ describe('WorldScenes1115', () => {
     expect(state.step).toBe(worldSceneSteps('land'));
   });
 
+  it('plays all three drums in the orchestra pit through landings', () => {
+    const entry = WORLD_SCENES_1115.find(([id]) => id === 65)!;
+    const [, x, floor, action] = entry;
+    expect(action).toBe('land');
+    let state = initialWorldSceneProgress();
+    for (const mark of [x - 85, x, x + 85]) {
+      state = advanceWorldScene(entry, state, sample(mark, floor, {
+        grounded: false, vy: -200, bottom: floor - 25,
+      }));
+      state = advanceWorldScene(entry, state, sample(mark, floor));
+    }
+    expect(state.step).toBe(worldSceneSteps('land'));
+  });
+
   it('requires returning to the first mark for a mirror turn', () => {
     const entry = WORLD_SCENES_1115.find(([id]) => id === 62)!;
     const [, x, floor] = entry;
@@ -181,8 +195,12 @@ describe('WorldScenes1115', () => {
       velocity: { x: 0, y: 0 }, blocked: { down: true }, touching: { down: false } };
     const reward = vi.fn();
     const encounter = WorldScenes1115.create(scene as never, ALL_LEVELS[69], { body } as never, vi.fn(), reward)!;
+    expect(encounter.hasResponded).toBe(false);
+    expect(encounter.discoveryState).toMatchObject({ id: 70, action: 'pause', step: 0,
+      total: 2, ledge: { x: x + 75, top: floor - 75, open: false }, claimed: false });
     expect(zone.body.checkCollision).toEqual({ left: false, right: false, down: false });
     encounter.update(600);
+    expect(encounter.hasResponded).toBe(true);
     body.center.x = x + 75;
     encounter.update(16);
     expect(zone.body.enable).toBe(false);
@@ -193,6 +211,7 @@ describe('WorldScenes1115', () => {
     encounter.update(16);
     encounter.update(16);
     expect(reward).toHaveBeenCalledTimes(1);
+    expect(encounter.discoveryState).toMatchObject({ step: 2, ledge: { open: true }, claimed: true });
     encounter.destroy();
     encounter.destroy();
     expect(collider.destroy).toHaveBeenCalledTimes(1);

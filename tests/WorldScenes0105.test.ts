@@ -10,13 +10,19 @@ import { landsOnScenePoint, WORLD_SCENES_0105, WorldScenes0105 } from '../src/en
 
 function fixture(id: number) {
   const level = ALL_LEVELS[id - 1];
-  const note = vi.fn(), reward = vi.fn(), destroy = vi.fn(), draw = vi.fn();
-  const graphics = new Proxy({}, {
-    get: (_, key) => {
-      if (key === 'destroy') return destroy;
-      return (...args: unknown[]) => { if (key === 'fillEllipse') draw(...args); return graphics; };
-    },
-  });
+  const note = vi.fn(), reward = vi.fn(), destroy = vi.fn(), draw = vi.fn(), worldClear = vi.fn();
+  let graphicsCount = 0;
+  function makeGraphics() {
+    const world = graphicsCount++ === 0;
+    const graphics = new Proxy({}, {
+      get: (_, key) => {
+        if (key === 'destroy') return destroy;
+        if (key === 'clear') return () => { if (world) worldClear(); return graphics; };
+        return (...args: unknown[]) => { if (key === 'fillEllipse') draw(...args); return graphics; };
+      },
+    });
+    return graphics;
+  }
   const body = {
     enable: true, center: { x: 0, y: 0 }, left: 0, right: 0, top: 0, bottom: 0,
     blocked: { down: false }, touching: { down: false }, velocity: { x: 0, y: 0 },
@@ -29,13 +35,40 @@ function fixture(id: number) {
   }
   const coins = level.coins.map(c => ({ ...c, active: true }));
   const enemies: any[] = [];
-  const scene = { add: { graphics: () => graphics } };
+  const scene = { add: { graphics: makeGraphics } };
   const engine = new WorldScenes0105(scene as never, { body } as never, level,
     { getChildren: () => coins } as never, { getChildren: () => enemies } as never, note, reward);
-  return { level, engine, body, position, coins, enemies, note, reward, destroy, draw };
+  return { level, engine, body, position, coins, enemies, note, reward, destroy, draw, worldClear };
 }
 
 describe('World scenes 1–5', () => {
+  it('reuses unchanged static drawings and refreshes on visibility or activity changes', () => {
+    const f = fixture(20), point = f.engine.points[0];
+    f.position(point.x - 2000, point.y, true);
+    f.engine.update(16);
+    f.engine.update(16);
+    expect(f.worldClear).toHaveBeenCalledTimes(1);
+
+    f.position(point.x, point.y, true);
+    f.engine.update(16);
+    f.engine.update(16);
+    expect(f.worldClear).toHaveBeenCalledTimes(3); // The landing pulse is animated.
+    f.engine.update(1000);
+    f.engine.update(16);
+    expect(f.worldClear).toHaveBeenCalledTimes(4); // One final draw after the pulse.
+    f.position(point.x - 2000, point.y, true);
+    f.engine.update(16);
+    expect(f.worldClear).toHaveBeenCalledTimes(5);
+  });
+
+  it('continues redrawing moving scenery even when the player is stationary', () => {
+    const f = fixture(7);
+    f.position(3760, 600, true);
+    f.engine.update(16);
+    f.engine.update(16);
+    expect(f.worldClear).toHaveBeenCalledTimes(2);
+  });
+
   it('has a distinct authored activity for every level and live targets for every landing route', () => {
     expect(Object.keys(WORLD_SCENES_0105).map(Number)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
     expect(new Set(Object.values(WORLD_SCENES_0105).map(p => p.motif)).size).toBe(30);
@@ -49,7 +82,8 @@ describe('World scenes 1–5', () => {
       expect(() => f.engine.update(16)).not.toThrow();
       f.engine.destroy();
       f.engine.destroy();
-      expect(f.destroy).toHaveBeenCalledOnce();
+      // The scene and its independent side discovery each own a Graphics object.
+      expect(f.destroy).toHaveBeenCalledTimes(2);
     }
   });
 
@@ -75,12 +109,40 @@ describe('World scenes 1–5', () => {
     f.engine.hitBlock(PIPE_BRICK.x + 100, PIPE_BRICK.y);
     f.engine.update(16);
     expect(f.reward).not.toHaveBeenCalled();
+    expect(f.engine.sideDiscovery.index).toBe(0);
+    f.position(PIPE_BRICK.x, PIPE_BRICK.y + 32);
     f.engine.hitBlock(PIPE_BRICK.x, PIPE_BRICK.y);
     f.engine.update(16);
+    expect(f.engine.sideDiscovery.index).toBe(1);
+    expect(f.reward).not.toHaveBeenCalled();
+    f.position(3450, 405);
+    f.engine.update(16);
+    expect(f.engine.sideDiscovery.complete).toBe(true);
     expect(f.reward).toHaveBeenCalledOnce();
     f.engine.hitBlock(PIPE_BRICK.x, PIPE_BRICK.y);
     f.engine.update(16);
     expect(f.reward).toHaveBeenCalledOnce();
+  });
+
+  it('uses the real bloom callbacks instead of overlapping the flower coordinates', () => {
+    const f = fixture(1);
+    f.position(4520, 503);
+    f.engine.update(16);
+    for (const p of f.engine.points) {
+      f.position(p.x, p.y, true);
+      f.engine.update(16);
+    }
+    expect(f.engine.sideDiscovery.index).toBe(0);
+    expect(f.engine.hasResponded).toBe(false);
+    f.engine.bloomLanded(3);
+    f.engine.bloomLanded(0);
+    f.engine.bloomLanded(1);
+    f.engine.bloomLanded(2);
+    expect(f.engine.hasResponded).toBe(false);
+    f.engine.bloomLanded(3);
+    expect(f.engine.sideDiscovery.complete).toBe(true);
+    expect(f.engine.hasResponded).toBe(true);
+    expect(f.reward).not.toHaveBeenCalled();
   });
 
   it('follows the actual vine height before opening the nest', () => {
