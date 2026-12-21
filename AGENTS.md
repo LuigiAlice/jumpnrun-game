@@ -210,3 +210,17 @@ Vor Änderungen an Levelhöhepunkten und Übergängen den [Motivationsplan](docs
 `SideDiscoveries0105` und `SideDiscoveries0610` steuern die frühen und mittleren Fundfolgen. `LateDiscoveryIllustrations` ergänzt die späten Fundstellen. Die [Fundübersicht](docs/SIDE_DISCOVERIES.md) nennt die eingebauten Aktionen. Belohnungen nur einmal pro Versuch vergeben und optionale Wege vom Hauptziel unabhängig halten.
 
 `node scripts/playtest/arcade.mjs 1-90 starts` prüft die Starts mit Phaser. `node scripts/playtest/arcade.mjs 1-89 discoveries` prüft die Fundfolgen ab vorbereiteten Stationen. Die [Spielproben](scripts/playtest/README.md) erklären die Grenzen und den Browserpilot. Sichtprüfung und Spielproben mit Personen bleiben erforderlich.
+
+## Motivation über alle 90 Level
+
+Vor Änderungen an Levelhöhepunkten und Übergängen den [Motivationsplan](docs/MOTIVATION.md) lesen. Die Besonderheit jedes Levels soll auf dem Hauptweg erlebbar sein. Bilderbuch und Zielvorschau sind eingebaut.
+
+## Motivation und Bilderbuch (R-101 bis R-105)
+
+`EarlyMainMoments`, `MiddleJourney` und die späten Regieszenen reagieren auf echte Spielaktionen. Bei Änderungen die geometrischen Prüfungen und die Szenenreaktionen erhalten. `RouteMemory` erfasst bestätigte Landungen auf getrennten Wegen. `campaignProgress` speichert Abschlüsse und beobachtete Varianten lokal. `GoalPreviewCard` verwendet dieselben Illustrationen wie das Bilderbuch. Nach gesperrtem Zielkontakt und beim Levelüberspringen keinen Abschluss speichern. Die Spielproben im [Motivationsplan](docs/MOTIVATION.md) bleiben Teil der Gestaltung.
+
+## Freiwillige Fundfolgen
+
+`SideDiscoveries0105` und `SideDiscoveries0610` steuern die frühen und mittleren Fundfolgen. `LateDiscoveryIllustrations` ergänzt die späten Fundstellen. Die [Fundübersicht](docs/SIDE_DISCOVERIES.md) nennt die eingebauten Aktionen. Belohnungen nur einmal pro Versuch vergeben und optionale Wege vom Hauptziel unabhängig halten.
+
+`node scripts/playtest/arcade.mjs 1-90 starts` prüft die Starts mit Phaser. `node scripts/playtest/arcade.mjs 1-89 discoveries` prüft die Fundfolgen ab vorbereiteten Stationen. Die [Spielproben](scripts/playtest/README.md) erklären die Grenzen und den Browserpilot. Sichtprüfung und Spielproben mit Personen bleiben erforderlich.

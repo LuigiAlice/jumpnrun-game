@@ -517,3 +517,13 @@ Ein freigegebenes Ziel zeigt für die Dauer des normalen Abschlusses eine illust
 Die drei getrennten Routen in 5-6, 6-2 und 15-2 können als obere oder untere Variante gesammelt werden. Ohne belegte Landung bleibt die Route unmarkiert. Die einzelnen Zielbilder und offenen Spielproben stehen im [Motivationsplan](MOTIVATION.md).
 
 Freiwillige Fundfolgen geben den Wegen ein zweites Ziel. Ihre Markierungen reagieren auf die jeweilige Bewegung und zeigen am Ende eine lokale Illustration. Der Hauptweg bleibt frei. Die [Fundübersicht](SIDE_DISCOVERIES.md) führt die Aktionen pro Level auf.
+
+## Motivation und Bilderbuch
+
+Jedes Level erhält eine sichtbare Reaktion auf Bewegung oder eine vorhandene Spielaktion. In den Welten 1–5 liegen die markierten Reaktionen auf geprüften Flächen. In den Welten 6–10 folgen die Szenen tatsächlichen Sprüngen, Landungen, Wendungen oder Pausen. Die späten Welten nutzen unter anderem Gegner, Schlüssel, Sprungspuren und Landungen. Die Reaktionen ändern die feste Kollisionsgeometrie nicht.
+
+Ein freigegebenes Ziel zeigt für die Dauer des normalen Abschlusses eine illustrierte Vorschau. Die Bilderbuchübersicht in der Levelwahl zeigt abgeschlossene Level und beobachtete Szenen. Ein vollständiges Weltbild erscheint nach sechs Abschlüssen. „Weiter“ startet das gespeicherte offene Level. Die freie Levelwahl bleibt erhalten. Der Fortschritt wird lokal gespeichert. Ohne verfügbaren Speicher bleibt er für die Sitzung erhalten.
+
+Die drei getrennten Routen in 5-6, 6-2 und 15-2 können als obere oder untere Variante gesammelt werden. Ohne belegte Landung bleibt die Route unmarkiert. Die einzelnen Zielbilder und offenen Spielproben stehen im [Motivationsplan](MOTIVATION.md).
+
+Freiwillige Fundfolgen geben den Wegen ein zweites Ziel. Ihre Markierungen reagieren auf die jeweilige Bewegung und zeigen am Ende eine lokale Illustration. Der Hauptweg bleibt frei. Die [Fundübersicht](SIDE_DISCOVERIES.md) führt die Aktionen pro Level auf.

@@ -362,3 +362,11 @@ Der [Motivationsplan](MOTIVATION.md) beschreibt für jedes Level die besondere S
 Die Zielvorschau und Millis Bilderbuch sind umgesetzt. Die Reaktionen und Routenbeobachtung stehen in den jeweiligen Szenen und in `RouteMemory`. Für die Bewertung der Motivation sind die Spielproben im [Motivationsplan](MOTIVATION.md) vorgesehen.
 
 Die freiwilligen Fundwege sind für 1-1 bis 15-5 inszeniert. In 15-6 bleibt der Bossabschluss bestehen. Die [Fundübersicht](SIDE_DISCOVERIES.md) nennt die Aktionen. Mit der Offline-Spielprobe lassen sich die Fundfolgen in Phaser ab vorbereiteten Stationen prüfen. Die Browser- und Sichtprüfung bleibt Teil der weiteren Spielproben.
+
+## Motivation über alle 90 Level
+
+Der [Motivationsplan](MOTIVATION.md) beschreibt für jedes Level die besondere Spieleraktion, ihre sichtbare Wirkung und den Übergang ins nächste Abenteuer. Er enthält die Reihenfolge der Spielproben.
+
+Die Zielvorschau und Millis Bilderbuch sind umgesetzt. Die Reaktionen und Routenbeobachtung stehen in den jeweiligen Szenen und in `RouteMemory`. Für die Bewertung der Motivation sind die Spielproben im [Motivationsplan](MOTIVATION.md) vorgesehen.
+
+Die freiwilligen Fundwege sind für 1-1 bis 15-5 inszeniert. In 15-6 bleibt der Bossabschluss bestehen. Die [Fundübersicht](SIDE_DISCOVERIES.md) nennt die Aktionen. Mit der Offline-Spielprobe lassen sich die Fundfolgen in Phaser ab vorbereiteten Stationen prüfen. Die Browser- und Sichtprüfung bleibt Teil der weiteren Spielproben.
