@@ -10,7 +10,19 @@ Netzwerkport und Chromium sind dafür nicht erforderlich.
 npm run playtest:arcade -- 1-90 starts
 npm run playtest:arcade -- 1-89 discoveries
 npm run playtest:arcade -- 1,2,61 journey
+npm run playtest:arcade -- 1-90 moments
+npm run playtest:arcade -- 28,32,33,43,64,74,82,89 forms
+npm run playtest:arcade -- 15,20,29 setpieces
 ```
+
+`moments` prüft die freiwilligen Markierungen mit Spieltasten und echter
+Arcade-Physik. Der Pilot startet jeweils in der Nähe der Markierung. `forms`
+prüft Eintritt, Formenaktion, Belohnung und Rückkehr. `setpieces` prüft Fisch,
+Scholle und Gewitter. Die weiteren Räume haben eigene Zustands- und Bewegungstests
+unter `tests/GardenMiddleSetpieces.test.ts`, `tests/GardenLateSetpieces.test.ts`
+und `tests/GardenEncounters.test.ts`. Die Proben ersetzen keine vollständigen
+Durchläufe, Sichtprüfung oder Touchprüfung. Die Browserfälle für den Garten
+liegen in `e2e/magic-garden.test.ts`. Sie benötigen einen startfähigen Chromium.
 
 `starts` prüft Stand, Lauf und Sprung am Levelanfang. `discoveries` beginnt
 nahe der ersten Fundstation und schützt vor unabhängigen Gegnerangriffen.

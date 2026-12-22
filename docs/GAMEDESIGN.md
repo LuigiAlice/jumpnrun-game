@@ -518,3 +518,11 @@ Ein freigegebenes Ziel zeigt für die Dauer des normalen Abschlusses eine illust
 Die drei getrennten Routen in 5-6, 6-2 und 15-2 können als obere oder untere Variante gesammelt werden. Ohne belegte Landung bleibt die Route unmarkiert. Die einzelnen Zielbilder und offenen Spielproben stehen im [Motivationsplan](MOTIVATION.md).
 
 Freiwillige Fundfolgen geben den Wegen ein zweites Ziel. Ihre Markierungen reagieren auf die jeweilige Bewegung und zeigen am Ende eine lokale Illustration. Der Hauptweg bleibt frei. Die [Fundübersicht](SIDE_DISCOVERIES.md) führt die Aktionen pro Level auf.
+
+## Zaubergarten und freiwillige Räume
+
+Im Bilderbuch öffnet das Gartentor eine Übersicht der 15 Welten. Reguläre Abschlüsse füllen die 90 Plätze. Sechs Stücke einer Welt ermöglichen ihre wiederholbare Szene. Nach fünf, zehn und fünfzehn vollständigen Welten erscheinen Teich, Wasserfall und Laternenfest. Die Auswahl bietet Hinweise und startet auf Wunsch das zugehörige Level.
+
+Markierungen im Level reagieren auf Landungen, Bewegung, Pausen oder andere Aktionen. An gesonderten Eingängen öffnet ↓ einen freiwilligen Raum. Auf Touchgeräten erscheint dafür eine Kontexttaste. Zeitweilige Formen, bewegliche Träger und die kurzen Bonusräume lassen sich verlassen, ohne den Hauptweg zu verändern. Die Perlenkammer und die Räume mit veränderter Schwerkraft verwenden eigene Spielzeit und setzen danach am Eingang fort.
+
+Kristalle, Begegnungen, Rettung, Geheimausgang und Medaillen werden beim regulären Ziel gespeichert. Die Federkappe ist im Garten an- und ablegbar. Der [Motivationsplan](MOTIVATION.md) enthält die Levelideen und den Umsetzungsstand.

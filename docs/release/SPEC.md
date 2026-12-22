@@ -6,6 +6,8 @@ Das 2D-Jump-and-Run läuft im Browser. Milli sammelt Pilze, entdeckt Nebenwege u
 
 Die Weltwahl stellt die jeweilige Pilzsorte vor. Die [Fundwege](../SIDE_DISCOVERIES.md) beschreiben die freiwillige Aufgabe jedes Levels. Für die Hauptwege und ihre Abnahmekriterien gilt der [Levelplan](../LEVEL_PLAN.md).
 
+Der Zaubergarten im Bilderbuch sammelt für jeden regulären Abschluss ein Stück. Vollständige Welten öffnen wiederholbare Szenen. Freiwillige Begegnungen, Formen, Räume und Medaillen ergänzen die Kampagne. Der [Motivationsplan](../MOTIVATION.md) erläutert Umfang und Prüfstand.
+
 ## Welten
 
 | Welt | Biom im Code | Level-IDs |

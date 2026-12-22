@@ -2,10 +2,14 @@
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 import { probeDiscovery } from './arcade-probes.mjs';
+import { probeForms } from './arcade-forms.mjs';
+import { probeMoment } from './arcade-moments.mjs';
+import { probeSetpiece } from './arcade-setpieces.mjs';
 import { parseLevelSelection } from './selection.mjs';
 
 const mode = process.argv[3] ?? 'starts';
-const ids = parseLevelSelection(process.argv[2] ?? '1-90', mode);
+const defaults = mode === 'forms' ? '28,32,33,43,64,74,82,89' : mode === 'setpieces' ? '15,20,29' : '1-90';
+const ids = parseLevelSelection(process.argv[2] ?? defaults, mode);
 
 const dom = new JSDOM('<!doctype html><html><body><div id="game-container"></div></body></html>', {
   url: 'http://localhost/', pretendToBeVisual: true,
@@ -105,6 +109,24 @@ try {
   const results = [];
   for (const id of ids) {
     const scene = startLevel(id);
+    if (mode === 'moments') {
+      const result = probeMoment(scene, id, step);
+      results.push(result);
+      if (!result.ok) console.error(JSON.stringify(result));
+      continue;
+    }
+    if (mode === 'setpieces') {
+      const result = probeSetpiece(scene, id, step);
+      results.push(result);
+      console.log(JSON.stringify(result));
+      continue;
+    }
+    if (mode === 'forms') {
+      const result = probeForms(scene, id, step);
+      results.push(result);
+      console.log(JSON.stringify(result));
+      continue;
+    }
     if (mode !== 'starts') {
       const result = probeDiscovery(scene, id, step, dt, mode === 'journey');
       results.push(result);

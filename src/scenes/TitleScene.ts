@@ -1,3 +1,4 @@
+import { GardenView } from '../progress/GardenView';
 import { FUNGI } from '../art/forestFinds';
 import Phaser from 'phaser';
 import { MusicPlayer } from '../audio/musicPlayer';
@@ -7,7 +8,7 @@ import { type Biome } from '../data/levels/index';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config';
 import { startGameFromTitle } from '../sceneNav';
 import {
-    CAMPAIGN_WORLDS, LEVELS_PER_WORLD, levelNumber, readCampaignProgress,
+    CAMPAIGN_LEVELS, CAMPAIGN_WORLDS, LEVELS_PER_WORLD, levelNumber, readCampaignProgress,
     type AlbumVariant, type CampaignProgress,
 } from '../progress/campaignProgress';
 import { albumCaption, albumVariants, drawAlbumArt, drawWorldPanorama } from '../progress/albumArt';
@@ -41,6 +42,7 @@ export class TitleScene extends Phaser.Scene {
     private levelGrid!: Phaser.GameObjects.Container;
     private backgroundImage!: Phaser.GameObjects.Image;
     private backgroundLayers: Phaser.GameObjects.Image[] = [];
+    private garden?: GardenView;
     private progress!: CampaignProgress;
     private albumHeading?: Phaser.GameObjects.Text;
     private albumBanner?: Phaser.GameObjects.Graphics;
@@ -78,6 +80,7 @@ export class TitleScene extends Phaser.Scene {
 
     create() {
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.stopMusic, this);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.closeGarden());
         const centerX = GAME_WIDTH / 2;
 
         // Reset arrays — bei Scene-Restart (z.B. ESC→Titel) sind sonst alte,
@@ -152,6 +155,12 @@ export class TitleScene extends Phaser.Scene {
         this.createVariantButton();
         this.createContinueButton();
         this.createLastCompletedButton();
+        this.add.text(242, 657, `Zaubergarten [G] · ${this.progress.completed.length}/${CAMPAIGN_LEVELS}`, {
+            fontFamily: 'Fredoka, Trebuchet MS, sans-serif', fontSize: '19px', color: '#ffffff',
+            backgroundColor: '#216956', padding: { x: 15, y: 12 },
+        }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.openGarden());
+        this.input.keyboard?.on('keydown-G', this.openGarden, this);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown-G', this.openGarden, this));
 
         // Control help
         this.add.text(centerX, 735, '← → Laufen  |  Shift Sprint  |  ↑ / Z Sprung · ↑/↓ Ranken  |  X / Space Zauber', {
@@ -165,6 +174,20 @@ export class TitleScene extends Phaser.Scene {
         this.selectLevel(initialLevel);
     }
     
+    private openGarden() {
+        if (this.garden) return;
+        this.stopMusic();
+        this.input.enabled = false;
+        this.garden = new GardenView(this.progress, this.BIOME_LABELS, this.BIOME_NAMES,
+            () => this.closeGarden(), index => this.launchLevel(index));
+    }
+
+    private closeGarden() {
+        this.garden?.destroy();
+        this.garden = undefined;
+        this.input.enabled = true;
+    }
+
     private createTouchMenu() {
         const menu = document.createElement('section');
         menu.id = 'touch-menu';
@@ -175,6 +198,7 @@ export class TitleScene extends Phaser.Scene {
           <div class="selection">
             <div class="album-title">
               <span class="album-heading"></span>
+              <button id="garden-gate">Zaubergarten</button>
               <button id="last-completed" hidden><img alt=""><span></span></button>
             </div>
             <div class="album-panorama" hidden><img alt="Vollständiges Weltbild"></div>
@@ -190,6 +214,7 @@ export class TitleScene extends Phaser.Scene {
             <button id="continue-level" hidden></button>
             <div class="find-hint"></div>
           </div>`;
+        menu.querySelector<HTMLButtonElement>('#garden-gate')!.onclick = () => this.openGarden();
         const select = menu.querySelector('select')!;
         this.BIOME_LABELS.forEach((name, i) => select.add(new Option(`Welt ${i + 1} · ${name}`, String(i))));
         const start = menu.querySelector<HTMLButtonElement>('#start-level')!;

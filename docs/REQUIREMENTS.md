@@ -172,6 +172,12 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-105** – Freiwillige Fundfolgen reagieren auf die vorgesehenen Aktionen und zeigen eine örtliche, einmalige Belohnung. Sie bleiben ohne Einfluss auf den Zugang zum Hauptziel. Die Bossarena in 15-6 behält ihren eigenen Abschluss.
 - **R-106** – Die Projektdokumentation bleibt mit dem Spielstand konsistent: Markdown-Links zeigen nur auf Dateien, die nach einem Checkout vorhanden sind; Spieltitel und Figuren entsprechen dem Browserstand; Standardphysik, Welt- und Levelzuordnung, Fundfolge in Kampagnenreihenfolge und die Landungsanzahl in 11-1 sind dokumentiert.
 
+- **R-107** – Reguläre Abschlüsse ergänzen genau ein Gartenstück je Level. Vollständige Welten öffnen wiederholbare Szenen. Nach fünf, zehn und fünfzehn vollständigen Welten erscheinen Teich, Wasserfall und Fest. Die freie Levelwahl bleibt erhalten.
+- **R-108** – Alle 90 Level haben eine erreichbare feste Fläche für einen freiwilligen Spielmoment. Blüten und Apfelrennen reagieren auf tatsächliche Landungen. Die Hauptwege bleiben zugänglich.
+- **R-109** – Acht zeitweilige Formen sind über markierte Räume erreichbar. Eingabe, Ausgang, Tod und Neustart stellen die reguläre Figur mit sicherer Fußposition wieder her.
+- **R-110** – Freiwillige Begegnungen, drei Blattkristalle, Gänserettung, Perlenkammer und Medaillen vergeben ihre Zusatzbelohnungen ohne Duplikate. Die Federkappe ist im Garten an- und ablegbar.
+- **R-111** – Neun gesonderte Bonusräume bieten Fisch, Scholle, Gewitter, Zug, Basaltbrücke, Zeitbogen, Kleinplanet, Zeitspur und Drehzimmer. Ihre Aktionen verwenden Spielzeit und lassen den Hauptweg offen.
+
 ## Traceability
 
 Format: Eine Zeile pro Mapping (R-ID wird bei mehreren Tests wiederholt).
@@ -511,3 +517,17 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-106 | Welt-Level-Zuordnung | tests/Documentation.test.ts | richtigen Level-IDs zu |
 | R-106 | Fundfolge in Kampagnenreihenfolge | tests/Documentation.test.ts | genau einmal in Kampagnenreihenfolge |
 | R-106 | Landungen in 11-1 | tests/Documentation.test.ts | erforderliche Anzahl an Landungen |
+| R-107 | Gartenstücke und Ensembles | tests/GardenView.test.ts | uses exactly the 90 numbered illustrations |
+| R-107 | Garten und Federkappe | tests/GardenView.test.ts | replays each complete ensemble |
+| R-108 | Erreichbare Spielmomente | tests/GardenMomentRules.test.ts | findet für alle Level eine erreichbare feste Spielfläche |
+| R-108 | Blüten und Apfelrennen | tests/GardenMomentRules.test.ts | setzt das Apfelrennen zurück |
+| R-109 | Acht Formenräume | tests/TemporaryForms.test.ts | places each of the eight optional rooms |
+| R-109 | Formenbewegung | tests/TemporaryForms.test.ts | provides glide, frog jumps |
+| R-110 | Begegnungen | tests/GardenEncounters.test.ts | erkennt Schneemann, Krabbe, Roboter und Geist |
+| R-110 | Belohnungen | tests/GardenEncounters.test.ts | bewahrt Belohnungen ohne Duplikate |
+| R-110 | Perlenkammer | tests/GardenEncounters.test.ts | erlaubt einen vollständigen Sprungweg |
+| R-110 | Ebbe und Flut | tests/GardenEncounters.test.ts | öffnet bei Ebbe und erlaubt Schwimmen zur Decke |
+| R-111 | Frühe Bonusräume | tests/GardenEarlySetpieces.test.ts | setzt Fisch, Scholle und Gewitter |
+| R-111 | Basaltbrücke | tests/GardenMiddleSetpieces.test.ts | starts cooling on a grounded valve press |
+| R-111 | Zeitspur | tests/GardenLateSetpieces.test.ts | spielt die aufgezeichnete Strecke |
+| R-111 | Drehzimmer | tests/GardenLateSetpieces.test.ts | dreht die Schwerkraft über alle vier |

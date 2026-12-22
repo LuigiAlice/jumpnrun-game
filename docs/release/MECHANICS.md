@@ -16,6 +16,10 @@
 
 Auf Touchgeräten liegen die Bewegungstasten links und Sprung und Feuer rechts. Ein Tipp auf Sprint schaltet das höhere Tempo um. Die Tasten für Stämme und Ranken erscheinen bei Bedarf.
 
+An markierten Bonuszugängen öffnet ↓ den Raum. Mit ↓ am Ausgang kehrt Milli zurück. Auf Touchgeräten erscheint eine Kontexttaste. In der Perlenkammer und in Räumen mit eigener Schwerkraft schließt Esc den Raum. Der reguläre Hauptweg bleibt frei.
+
+Das Gartentor im Bilderbuch zeigt die 15 Welten. Ein regulärer Abschluss ergänzt ein Gartenstück. Tippen oder Auswählen zeigt die Aktion und bietet den Start des Levels an. Eine verdiente Federkappe lässt sich dort an- und ablegen.
+
 ## Pilze und Schatztruhen
 
 Ein Pilz bringt 100 Punkte. Das Körbchen zeigt fünf Füllstufen und beginnt nach 25 Funden von vorn. Ein Goldpilz gibt zusätzlich ein Leben. Nach einem Neustart oder Tod liegt an seiner Stelle ein normaler Pilz.

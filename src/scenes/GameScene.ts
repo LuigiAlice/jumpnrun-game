@@ -38,6 +38,15 @@ import { CanopyFork } from '../engine/CanopyFork';
 import { PistonHall } from '../engine/PistonHall';
 import { OrchardApple } from '../engine/OrchardApple';
 import { StageEvents } from '../engine/StageEvents';
+import { TemporaryForms } from '../engine/TemporaryForms';
+import { GardenMoments } from '../engine/GardenMoments';
+import { GardenEncounters } from '../engine/GardenEncounters';
+import { GardenMiddleSetpieces } from '../engine/GardenMiddleSetpieces';
+import { GardenEarlySetpieces, EARLY_SETPIECES } from '../engine/GardenEarlySetpieces';
+import { GardenLateSetpieces } from '../engine/GardenLateSetpieces';
+import { GardenCostume } from '../rendering/GardenCostume';
+import { gardenPiece } from '../progress/garden';
+import { readCampaignProgress } from '../progress/campaignProgress';
 import { advanceBombFuse, BOMB_FUSE_MS, BOMB_BLAST_RADIUS, fireHitEffect, isInBombBlast, wingedSnailOffset } from '../engine/ClassicEnemyRules';
 import { BellGarden } from '../rendering/BellGarden';
 import { MAX_TERRAIN_TEXTURE_SIZE, terrainCornerRadii, TerrainTextures, type TerrainCorners } from '../rendering/terrain';
@@ -163,6 +172,13 @@ export class GameScene extends Phaser.Scene {
   private isDead: boolean = false;
   private isTransitioning: boolean = false;
   private isQuitting: boolean = false;
+  private forms?: TemporaryForms;
+  private gardenMoments?: GardenMoments;
+  private gardenEncounters?: GardenEncounters;
+  private gardenCostume?: GardenCostume;
+  private earlySetpieces?: GardenEarlySetpieces;
+  private middleSetpieces?: GardenMiddleSetpieces;
+  private lateSetpieces?: GardenLateSetpieces;
   private waterExit = new WaterExit();
   private jumpState = createJumpState();
   private externalLaunchPending = false;
@@ -318,10 +334,27 @@ export class GameScene extends Phaser.Scene {
     this.spawnEntities(level);
     this.bellGarden = new BellGarden(this, level);
     this.setupPlayer(level);
+    this.gardenCostume = GardenCostume.create(this, this.player);
+    this.gardenEncounters = GardenEncounters.create(this, this.player, level,
+      text => this.showScorePopup(text, this.player.x, this.player.y - 52));
+    if ([28, 32, 33, 43, 64, 74, 82, 89].includes(level.id)) {
+      this.forms = new TemporaryForms(this, this.player, level,
+        () => this.isPlayerBig || this.isPlayerFire, (x, y) => {
+          this.grantSceneBonus();
+          this.playPowerUpSound();
+        });
+    }
     if (level.id === 2) this.orchardApple = new OrchardApple(this, this.player);
     const playSceneNote = (step: number) => {
       if (this.audioContext && this.audioMaster) playBloomNote(this.audioContext, this.audioMaster, step);
     };
+    this.gardenMoments = new GardenMoments(this, this.player, level, playSceneNote);
+    if (EARLY_SETPIECES[level.id]) this.earlySetpieces = new GardenEarlySetpieces(this, this.player, level,
+      () => this.grantSceneBonus());
+    this.middleSetpieces = GardenMiddleSetpieces.create(this, this.player, level, playSceneNote,
+      () => this.grantSceneBonus());
+    this.lateSetpieces = GardenLateSetpieces.create(this, this.player, level,
+      text => this.showScorePopup(text, this.player.x, this.player.y - 52));
     const sceneReward = () => this.grantSceneBonus();
     const discoveryReward = () => this.awardDiscovery();
     const sceneCallbacks = { note: playSceneNote, reward: sceneReward, discoveryReward };
@@ -1151,7 +1184,7 @@ export class GameScene extends Phaser.Scene {
         p.setVelocityY(-400);
         this.externalLaunchPending = true;
         this.score += contact === 'stop-shell' ? 100 : 500;
-    });
+    }, () => !this.forms?.inForm && !this.earlySetpieces?.inRoom && !this.middleSetpieces?.inRoom && !this.lateSetpieces?.inRoom);
     
     this.physics.add.overlap(this.player, this.powerUps, (_p, pu) => this.collectPowerUp(pu as any));
     this.physics.add.overlap(this.player, this.goal, () => this.reachGoal()); // Use the goal variable
@@ -1371,7 +1404,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   private playerHit() {
-    if (this.isInvincible || this.isDead || this.isTransitioning) return;
+    if (this.isInvincible || this.isDead || this.isTransitioning || this.forms?.inForm ||
+        this.earlySetpieces?.inRoom || this.middleSetpieces?.inRoom || this.lateSetpieces?.inRoom) return;
+    this.gardenEncounters?.markHit();
+    this.forms?.leave(true);
     this.playHitSound();
     if (this.storedItemType) {
       const restoreType = this.storedItemType;
@@ -1390,6 +1426,10 @@ export class GameScene extends Phaser.Scene {
 
   private die() {
     if (this.isDead || this.isTransitioning) return;
+    this.gardenEncounters?.markHit();
+    this.earlySetpieces?.leave(false);
+    this.middleSetpieces?.leave();
+    this.forms?.leave(false);
     this.isDead = true;
     this.isMusicPlaying = false;
     this.stopMusic();
@@ -1698,7 +1738,28 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
-    if (Phaser.Input.Keyboard.JustDown(this.escapeKey)) {
+    const pad = this.touchPad;
+    // Read each short touch tap once and share it with every controller in this frame.
+    const formTap = !!pad?.read('form');
+    const jumpTap = !!pad?.read('jump');
+    const down = this.cursors.down.isDown || formTap;
+    const jumpInput = this.cursors.up.isDown || this.jumpKey.isDown || jumpTap;
+    const cancel = Phaser.Input.Keyboard.JustDown(this.escapeKey);
+    const roomInput = {
+      left: this.cursors.left.isDown || !!pad?.down('left'),
+      right: this.cursors.right.isDown || !!pad?.down('right'),
+      jump: jumpInput,
+      cancel,
+    };
+    if (this.lateSetpieces?.inRoom) {
+      if (!this.lateSetpieces.interact(down)) this.lateSetpieces.update(delta, roomInput);
+      return;
+    }
+    if (this.gardenEncounters?.inChamber) {
+      this.gardenEncounters.update(delta, roomInput);
+      return;
+    }
+    if (cancel) {
       this.quitToTitle();
       return;
     }
@@ -1717,10 +1778,17 @@ export class GameScene extends Phaser.Scene {
       this.lastBeltX = 0;
     }
 
-    const pad = this.touchPad;
+    if (this.gardenEncounters?.update(delta, {
+      ...roomInput,
+    })) return;
+    this.lateSetpieces?.update(delta, roomInput);
+    if (this.lateSetpieces?.interact(down)) return;
+    this.middleSetpieces?.update(delta, down);
+    if (this.earlySetpieces?.interact(down)) return;
+    if (this.forms?.interact(down)) return;
     const up = this.cursors.up.isDown || !!pad?.down('climbUp');
-    const down = this.cursors.down.isDown || !!pad?.down('climbDown');
-    const jumpKey = this.jumpKey.isDown || !!pad?.read('jump');
+    const climbDown = this.cursors.down.isDown || !!pad?.down('climbDown');
+    const jumpKey = this.jumpKey.isDown || jumpTap;
     const direction = this.cursors.left.isDown || pad?.down('left') ? -1
       : this.cursors.right.isDown || pad?.down('right') ? 1 : 0;
     if (direction !== 0) this.player.setFlipX(direction < 0);
@@ -1730,15 +1798,17 @@ export class GameScene extends Phaser.Scene {
     ));
 
     const surfaceY = swimSurface(this.currentBiome === 'water', this.currentLevelData?.waterZones,
-      body.center.x, body.center.y, body.halfHeight);
+      body.center.x, body.center.y, body.halfHeight) ??
+      this.forms?.waterSurface(body.center.x, body.center.y, body.halfHeight);
     const swimming = surfaceY !== undefined;
     const climb = this.classicElements?.handleClimbing({
-      up, down,
+      up, down: climbDown,
       jumpDown: jumpKey, horizontal: direction,
     }, swimming) ?? { climbing: false, launched: false };
     if (climb.launched) this.externalLaunchPending = true;
     const jumpDown = this.cursors.up.isDown || jumpKey;
-    pad?.setContext(grounded && !!this.findEntryPipe(), !swimming && !!this.classicElements?.canUseVine());
+    pad?.setContext(grounded && !!this.findEntryPipe(), !swimming && !!this.classicElements?.canUseVine(),
+      !!(this.forms?.canInteract() || this.middleSetpieces?.canInteract() || this.earlySetpieces?.canInteract() || this.lateSetpieces?.canInteract()));
     // Pipe intent takes precedence over buffered jumping.
     const enteringPipe = grounded && (this.cursors.down.isDown || !!pad?.read('enter')) && !climb.climbing;
     if (enteringPipe) {
@@ -1802,6 +1872,8 @@ export class GameScene extends Phaser.Scene {
     } else {
       body.setGravityY(0);
     }
+    this.forms?.motion(delta, jumpDown, grounded, jump.jumped, swimming);
+    this.earlySetpieces?.update(delta, jumpDown, jump.jumped);
     if ((this.shootKey.isDown || this.spaceShoot.isDown || pad?.read('fire')) && this.isPlayerFire && time > this.lastFired) { this.shootFireball(); this.lastFired = time + 250; }
     
     // Keep every layer covering the viewport, even deep into the longest levels.
@@ -1899,6 +1971,8 @@ export class GameScene extends Phaser.Scene {
     this.moveAccum += delta;
     const mt = this.moveAccum;
     this.bellGarden?.update(this.player.x, this.player.y, mt, delta);
+    this.gardenMoments?.update(delta, this.fireballs.getChildren());
+    this.gardenCostume?.update(this.isPlayerBig || this.isPlayerFire, !!this.forms?.inForm);
     const frame = Math.floor(mt / 160) % 4;
     if (frame !== this.findFrame) {
       this.findFrame = frame;
@@ -2210,12 +2284,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   private onRestartKey = (): void => {
-    if (this.isDead || this.isTransitioning || this.isQuitting) return;
+    if (this.gardenEncounters?.inChamber || this.lateSetpieces?.inRoom || this.isDead || this.isTransitioning || this.isQuitting) return;
     this.restartLevel();
   };
 
   private onNextKey = (): void => {
-    if (this.isDead || this.isTransitioning || this.isQuitting) return;
+    if (this.gardenEncounters?.inChamber || this.lateSetpieces?.inRoom || this.isDead || this.isTransitioning || this.isQuitting) return;
     this.nextLevel();
   };
 
@@ -2227,6 +2301,20 @@ export class GameScene extends Phaser.Scene {
     this.touchPad = undefined;
     for (const { mask, graphics } of this.terrainMasks) { mask.destroy(); graphics.destroy(); }
     this.terrainMasks = [];
+    this.forms?.destroy();
+    this.forms = undefined;
+    this.gardenMoments?.destroy();
+    this.gardenMoments = undefined;
+    this.gardenEncounters?.destroy();
+    this.gardenEncounters = undefined;
+    this.gardenCostume?.destroy();
+    this.gardenCostume = undefined;
+    this.earlySetpieces?.destroy();
+    this.earlySetpieces = undefined;
+    this.middleSetpieces?.destroy();
+    this.middleSetpieces = undefined;
+    this.lateSetpieces?.destroy();
+    this.lateSetpieces = undefined;
     this.bellGarden?.destroy();
     this.bellGarden = undefined;
     this.earlyMainMoments?.destroy();
@@ -2341,8 +2429,17 @@ export class GameScene extends Phaser.Scene {
       const responded = this.worldScenes0105?.hasResponded || this.worldScenes0610?.hasResponded ||
         this.worldScenes1115?.hasResponded || this.lateDirection1112?.hasResponded ||
         this.lateDirection1314?.hasResponded || this.lateDirection15?.hasResponded ||
-        this.lateWonderScenes?.hasResponded || this.earlyMainMoments?.hasResponded;
-      recordLevelCompletion(this.levelIndex, variant ?? (responded ? 'seen' : undefined));
+        this.lateWonderScenes?.hasResponded || this.earlyMainMoments?.hasResponded ||
+        this.middleSetpieces?.hasResponded;
+      const firstGardenPiece = !readCampaignProgress().completed.includes(this.levelIndex);
+      const gardenRewards = this.gardenEncounters?.finish() ?? [];
+      recordLevelCompletion(this.levelIndex, variant ?? (responded || this.gardenMoments?.hasResponded ? 'seen' : undefined));
+      if (firstGardenPiece) {
+        this.showScorePopup('Garten · ' + gardenPiece(this.levelIndex).name, this.player.x, this.player.y - 72);
+      }
+      if (gardenRewards.length) {
+        this.showScorePopup(gardenRewards.join(' · '), this.player.x, this.player.y - 100);
+      }
       this.timerEvent.paused = true;
       this.playGoalSound();
       this.isMusicPlaying = false;

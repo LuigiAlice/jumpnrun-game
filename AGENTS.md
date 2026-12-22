@@ -33,6 +33,8 @@ Teile deine Arbeit auf mehrere Subagenten auf.
 - **Traceability**: `docs/REQUIREMENTS.md` listet alle Anforderungen mit IDs (R-001 ff.); `tests/RequirementsCoverage.test.ts` prüft, dass jedes Mapping auf eine existierende Test-Datei + Testnamen-Teilstring zeigt (Gaps `—` max. 8)
 
 ## Architecture
+- **Zaubergarten**: `src/progress/garden.ts` leitet die 90 Stücke aus dem Kampagnenstand ab. `GardenView.ts` und `gardenArt.ts` zeigen die 15 Gartenbereiche. Freiwillige Zusatzbelohnungen liegen getrennt in `gardenRewards.ts` und werden beim regulären Ziel gespeichert.
+- **Spielmomente und Räume**: `GardenMomentData.ts`, `GardenMomentRules.ts` und `GardenMoments.ts` verwalten die lokalen Aktionen. `TemporaryForms.ts`, `Garden*Setpieces.ts` und `GardenEncounters.ts` ergänzen Formen und Bonusräume. Hauptwege bleiben zugänglich. Die [Spielproben](scripts/playtest/README.md) und R-107 bis R-111 prüfen die Erweiterungen.
 - **Entry**: `src/main.ts` initializes Phaser.Game
 - **Scenes**: `src/scenes/` contains BootScene, TitleScene, GameScene, GameOverScene
 - **Physics**: Arcade physics, biome-abhängige Gravity (s. `BIOME_GRAVITY`), `JUMP_VELOCITY: -900`, `PLAYER_SPEED: 300`

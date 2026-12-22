@@ -2,10 +2,10 @@ export function isTouchDevice(): boolean {
   return navigator.maxTouchPoints > 0 || window.matchMedia?.('(pointer: coarse)').matches === true;
 }
 
-type Key = 'left' | 'right' | 'jump' | 'fire' | 'enter' | 'climbUp' | 'climbDown';
+type Key = 'left' | 'right' | 'jump' | 'fire' | 'enter' | 'climbUp' | 'climbDown' | 'form';
 type Handlers = { audio(): void; pause(paused: boolean): void; restart(): void; menu(): void };
 const directions: Key[] = ['left', 'right'];
-const contextKeys: Key[] = ['enter', 'climbUp', 'climbDown'];
+const contextKeys: Key[] = ['enter', 'climbUp', 'climbDown', 'form'];
 
 export class TouchControls {
   private root = document.createElement('div');
@@ -13,7 +13,7 @@ export class TouchControls {
   private held = new Map<number, Key>();
   private taps = new Set<Key>();
   private buttons = new Map<Key, HTMLButtonElement>();
-  private context = { pipe: false, vine: false };
+  private context = { pipe: false, vine: false, form: false };
   sprint = false;
 
   private refresh() {
@@ -41,7 +41,7 @@ export class TouchControls {
     };
     const labels: Record<Key, string> = {
       left: 'Links', right: 'Rechts', jump: 'Sprung', fire: 'Zauber',
-      enter: 'Hinein', climbUp: 'Hochklettern', climbDown: 'Absteigen'
+      enter: 'Hinein', climbUp: 'Hochklettern', climbDown: 'Absteigen', form: 'Verwandeln'
     };
     const arrows: Partial<Record<Key, string>> = { left: '←', right: '→', climbUp: '↑', climbDown: '↓' };
     for (const key of Object.keys(labels) as Key[]) {
@@ -57,7 +57,7 @@ export class TouchControls {
         e.preventDefault();
         button.setPointerCapture(e.pointerId);
         this.held.set(e.pointerId, key);
-        if (key === 'jump' || key === 'fire' || key === 'enter') this.taps.add(key);
+        if (key === 'jump' || key === 'fire' || key === 'enter' || key === 'form') this.taps.add(key);
         refresh();
         handlers.audio();
       };
@@ -103,13 +103,14 @@ export class TouchControls {
     sync();
   }
 
-  setContext(pipe: boolean, vine: boolean) {
-    if (this.context.pipe === pipe && this.context.vine === vine) return;
-    this.context = { pipe, vine };
-    this.root.querySelector<HTMLElement>('.context-actions')!.hidden = !pipe && !vine;
+  setContext(pipe: boolean, vine: boolean, form = false) {
+    if (this.context.pipe === pipe && this.context.vine === vine && this.context.form === form) return;
+    this.context = { pipe, vine, form };
+    this.root.querySelector<HTMLElement>('.context-actions')!.hidden = !pipe && !vine && !form;
     for (const key of contextKeys) {
-      const visible = key === 'enter' ? pipe : vine;
+      const visible = key === 'enter' ? pipe : key === 'form' ? form : vine;
       this.buttons.get(key)!.hidden = !visible;
+      if (key === 'form') this.buttons.get(key)!.textContent = 'Tür';
       if (!visible) {
         this.taps.delete(key);
         for (const [pointer, held] of this.held) if (held === key) this.held.delete(pointer);
