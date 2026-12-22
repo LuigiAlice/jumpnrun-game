@@ -17,6 +17,19 @@ describe('Player movement feel', () => {
     }
   });
 
+  it('switches between walking and sprinting while moving in either direction', () => {
+    for (const direction of [-1, 1] as const) {
+      for (const grounded of [true, false]) {
+        const walk = stepHorizontalVelocity(0, direction, false, grounded, 'normal', 16);
+        const sprint = stepHorizontalVelocity(walk, direction, true, grounded, 'normal', 16);
+        const released = stepHorizontalVelocity(sprint, direction, false, grounded, 'normal', 16);
+        expect(walk).toBe(direction * 300);
+        expect(sprint).toBe(direction * 400);
+        expect(released).toBe(direction * 300);
+      }
+    }
+  });
+
   it('stops and reverses immediately on normal terrain, snow and in the air', () => {
     for (const grounded of [true, false]) {
       for (const surface of ['normal', 'snow', 'ice'] as const) {

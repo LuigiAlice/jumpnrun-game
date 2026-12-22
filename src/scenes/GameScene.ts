@@ -3,6 +3,8 @@ import { basketTexture, goldenFind } from '../art/forestFinds';
 import { EXIT_VELOCITY, swimSurface, WaterExit } from '../engine/WaterExit';
 import { mobileHeight } from '../input/fullscreen';
 import { isTouchDevice, TouchControls } from '../input/touchControls';
+import { SprintKeyboard } from '../input/SprintKeyboard';
+import { SprintTrail } from '../rendering/SprintTrail';
 import Phaser from 'phaser';
 import { standsOnMovingPlatform } from '../engine/MoverSupport';
 import { constrainCameraX } from '../engine/CameraRules';
@@ -151,6 +153,8 @@ export class GameScene extends Phaser.Scene {
   private spaceShoot!: Phaser.Input.Keyboard.Key;
   private jumpKey!: Phaser.Input.Keyboard.Key;
   private runKey!: Phaser.Input.Keyboard.Key;
+  private sprintKeyboard?: SprintKeyboard;
+  private sprintTrail?: SprintTrail;
   private escapeKey!: Phaser.Input.Keyboard.Key;
   private restartKey!: Phaser.Input.Keyboard.Key;
   private nextKey!: Phaser.Input.Keyboard.Key;
@@ -451,6 +455,8 @@ export class GameScene extends Phaser.Scene {
     this.spaceShoot = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
     this.jumpKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.Z);
     this.runKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
+    this.sprintKeyboard = new SprintKeyboard(this.game.canvas);
+    this.sprintTrail = new SprintTrail(this, this.player);
     this.escapeKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
     this.restartKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.R);
     this.nextKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.N);
@@ -1738,6 +1744,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number) {
+    this.sprintTrail?.hide();
     const pad = this.touchPad;
     // Read each short touch tap once and share it with every controller in this frame.
     const formTap = !!pad?.read('form');
@@ -1793,9 +1800,11 @@ export class GameScene extends Phaser.Scene {
       : this.cursors.right.isDown || pad?.down('right') ? 1 : 0;
     if (direction !== 0) this.player.setFlipX(direction < 0);
     const surface = groundType === 'ice' ? 'ice' : 'normal';
+    const sprinting = (this.sprintKeyboard?.isDown ?? this.runKey.isDown) || !!pad?.sprint;
     body.setVelocityX(stepHorizontalVelocity(
-      body.velocity.x, direction, this.runKey.isDown || !!pad?.sprint, grounded, surface, delta,
+      body.velocity.x, direction, sprinting, grounded, surface, delta,
     ));
+    this.sprintTrail?.update(this.player, body.velocity.x, sprinting && direction !== 0, time);
 
     const surfaceY = swimSurface(this.currentBiome === 'water', this.currentLevelData?.waterZones,
       body.center.x, body.center.y, body.halfHeight) ??
@@ -2294,6 +2303,10 @@ export class GameScene extends Phaser.Scene {
   };
 
   shutdown(): void {
+    this.sprintKeyboard?.destroy();
+    this.sprintKeyboard = undefined;
+    this.sprintTrail?.destroy();
+    this.sprintTrail = undefined;
     window.removeEventListener('resize', this.fitPhone);
     document.removeEventListener('fullscreenchange', this.fitPhone);
     if (this.touchPad && this.scale.height !== GAME_HEIGHT) this.scale.setGameSize(GAME_WIDTH, GAME_HEIGHT);

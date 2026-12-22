@@ -44,7 +44,7 @@ PLAYER_MOVE_SPEED:   300
 
 ### Klassisches Plattformspiel-Gefühl
 - Direkte horizontale Steuerung: sofortige Lauf-/Sprintgeschwindigkeit, sofortiger Stopp beim Loslassen und sofortiger Richtungswechsel; gilt auch in der Luft.
-- Laufen 300 px/s, Sprint mit Shift 400 px/s; Solver und Level bleiben auf 300 px/s ausgelegt.
+- Laufen 300 px/s, Sprint mit Shift 400 px/s; Solver und Level bleiben auf 300 px/s ausgelegt. Die Steuerung erkennt auch bereits vor dem Levelstart gehaltenes Shift. Beim Sprinten zeigen kurze goldene Spuren das höhere Tempo an.
 - Sprung nur auf neuen Tastendruck (kein automatisches Dauerspringen), 90 ms Kulanz nach einer Kante und 120 ms Eingabepuffer vor Landung.
 - Loslassen begrenzt eigene Aufwärtsgeschwindigkeit einmalig auf −360 px/s; Federn und Stomp-Bounces behalten ihren Impuls.
 - Trägheit und Beschleunigung nur bei Bodenkontakt auf einer echten `ice`-Plattform; alle anderen Flächen einschließlich Schnee steuern direkt.

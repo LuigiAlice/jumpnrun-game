@@ -103,7 +103,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 
 ---
 
-- **R-062** – Präzises Bewegungsgefühl: sofortige horizontale Geschwindigkeit, sofortiges Stoppen und Umkehren auch in der Luft; Beschleunigung/Rutschen ausschließlich auf Eis bei Bodenkontakt. Optionaler Shift-Sprint (400), variable Sprunghöhe mit ↑/Z, 90 ms Coyote-Zeit, 120 ms Sprungpuffer, kein Auto-Bounce; externe Feder-/Stomp-Impulse bleiben erhalten.
+- **R-062** – Präzises Bewegungsgefühl: sofortige horizontale Geschwindigkeit, sofortiges Stoppen und Umkehren auch in der Luft; Beschleunigung/Rutschen ausschließlich auf Eis bei Bodenkontakt. Optionaler Shift-Sprint (400) erkennt auch vor dem Levelstart gehaltenes Shift und zeigt goldene Spuren während der Bewegung. Variable Sprunghöhe mit ↑/Z, 90 ms Coyote-Zeit, 120 ms Sprungpuffer, kein Auto-Bounce; externe Feder-/Stomp-Impulse bleiben erhalten.
 
 - **R-063** – Klassischer L1-Einstieg: sicherer Bodenlauf unter optionaler Hügelroute, erreichbare Brick–Frageblock–Brick-Gruppen und massive Zieltreppe mit frei liegendem Pilzbogen.
 
@@ -302,6 +302,8 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-062 | Variable Sprunghöhe | tests/PlayerMovement.test.ts | shortens only player-owned jumps |
 | R-062 | Eingabepuffer und Kulanz | tests/PlayerMovement.test.ts | buffers a press just before landing |
 | R-062 | Runtime-Sprint | e2e/player-feel.test.ts | Shift sprint reaches 400 |
+| R-062 | Shift vor Szenenstart | tests/SprintKeyboard.test.ts | recognizes Shift already held |
+| R-062 | Touch-Sprint | e2e/mobile-controls.test.ts | touch sprint changes actual movement speed |
 | R-062 | Runtime-Sprunghöhe | e2e/player-feel.test.ts | holding jump rises higher |
 | R-063 | Klassischer Leveleinstieg | tests/ClassicIntro.test.ts | provides a continuous safe running lane |
 | R-063 | Blockgruppen | tests/ClassicIntro.test.ts | introduces reachable power-up |

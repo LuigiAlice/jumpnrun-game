@@ -5,7 +5,7 @@
 | Eingabe | Aktion |
 |---|---|
 | ← / → | Laufen |
-| Shift | Sprinten |
+| Shift | Während der Bewegung sprinten |
 | ↑ / Z | Springen oder schwimmen. Kurzes Drücken verkürzt den Sprung. |
 | ↑ / ↓ an der Ranke | Aufsteigen oder absteigen. Mit Z abspringen. |
 | ↓ auf einem offenen Stamm | Hineinsteigen |
@@ -44,6 +44,6 @@ Im letzten Level braucht der Dachs drei Treffer mit Sternenstaub. Verliert Milli
 
 ## Bewegung und Wege
 
-Milli läuft mit 300 px/s und sprintet mit 400 px/s. Die Standardschwerkraft beträgt 2000 px/s². Die [Physikkonfiguration](../../src/config.ts) legt abweichende Werte für einzelne Biome fest. Die Wegprüfung geht vom normalen Lauftempo aus.
+Milli läuft mit 300 px/s und sprintet mit 400 px/s. Shift wirkt auch, wenn die Taste bereits vor dem Levelstart gehalten wurde. Goldene Spuren zeigen den Sprint während der Bewegung an. Die Standardschwerkraft beträgt 2000 px/s². Die [Physikkonfiguration](../../src/config.ts) legt abweichende Werte für einzelne Biome fest. Die Wegprüfung geht vom normalen Lauftempo aus.
 
 Die [Release-Übersicht](SPEC.md) ordnet die Level den Welten zu. Das [Game Design](../GAMEDESIGN.md) enthält die Detailregeln für Gegner, Sprünge, Hindernisse und Punkte.

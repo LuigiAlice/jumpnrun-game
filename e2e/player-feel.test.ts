@@ -1,13 +1,21 @@
 import { test, expect, type Page } from '@playwright/test';
 
-async function startLevel(page: Page) {
+async function openTitle(page: Page) {
   await page.goto('http://localhost:5173');
   await page.waitForFunction(() => (window as any).__game?.scene.isActive('Title'));
+}
+
+async function startGame(page: Page) {
   await page.evaluate(() => { (window as any).__game.scene.start('Game', { levelIndex: 0 }); });
   await page.waitForFunction(() => {
     const s = (window as any).__game.scene.getScene('Game');
     return s.scene.isActive() && s.player?.body.blocked.down;
   });
+}
+
+async function startLevel(page: Page) {
+  await openTitle(page);
+  await startGame(page);
 }
 
 test('Shift sprint reaches 400 and settles back to walking speed', async ({ page }) => {
@@ -28,6 +36,41 @@ test('Shift sprint reaches 400 and settles back to walking speed', async ({ page
   });
   await page.keyboard.up('ArrowRight');
   await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player.body.velocity.x === 0);
+});
+
+test('Shift held before entering the game sprints and releases while moving', async ({ page }) => {
+  await openTitle(page);
+  await page.keyboard.down('ShiftLeft');
+  // Let the title scene process the keydown before Game creates its controls.
+  await page.evaluate(() => new Promise<void>(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  }));
+  await startGame(page);
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player.body.velocity.x >= 399);
+  await page.keyboard.up('ShiftLeft');
+  await page.waitForFunction(() => {
+    const v = (window as any).__game.scene.getScene('Game').player.body.velocity.x;
+    return v >= 299 && v <= 301;
+  });
+  await page.keyboard.up('ArrowRight');
+});
+
+test('pressing Shift during movement starts sprinting immediately', async ({ page }) => {
+  await startLevel(page);
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(() => {
+    const v = (window as any).__game.scene.getScene('Game').player.body.velocity.x;
+    return v >= 299 && v <= 301;
+  });
+  await page.keyboard.down('ShiftRight');
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player.body.velocity.x >= 399);
+  await page.keyboard.up('ShiftRight');
+  await page.waitForFunction(() => {
+    const v = (window as any).__game.scene.getScene('Game').player.body.velocity.x;
+    return v >= 299 && v <= 301;
+  });
+  await page.keyboard.up('ArrowRight');
 });
 
 test('holding jump rises higher than a tap and does not auto-bounce', async ({ page }) => {

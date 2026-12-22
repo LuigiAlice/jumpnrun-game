@@ -250,6 +250,19 @@ test('touch menu starts the selected level, toggles sprint and returns from paus
   await expect(page.locator('#touch-controls')).toHaveCount(0);
 });
 
+test('touch sprint changes actual movement speed', async ({ page }) => {
+  await startLevel(page);
+  await page.locator('.sprint').tap();
+  await holdTouch(page, 'right', async () => {
+    await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player.body.velocity.x >= 399);
+  });
+  await page.locator('.sprint').tap();
+  await expect(page.locator('.sprint')).toHaveAttribute('aria-pressed', 'false');
+  await holdTouch(page, 'right', async () => {
+    await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').player.body.velocity.x === 300);
+  });
+});
+
 test('touch retry returns to the failed level with a single set of controls', async ({page}) => {
   await startLevel(page);
   await page.evaluate(() => {
