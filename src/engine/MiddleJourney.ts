@@ -50,6 +50,9 @@ export interface JourneyState {
 
 export const initialJourney = (): JourneyState => ({ airborne: false, direction: 0, held: 0, age: null });
 
+/** A landing counts only on the marked surface itself, not on terrain above it. */
+export const JOURNEY_LAND_TOLERANCE_PX = 4;
+
 /** A response is earned from the real player body. Age and holds use game time. */
 export function advanceJourney(
   site: JourneySite, state: JourneyState, body: Phaser.Physics.Arcade.Body, delta: number,
@@ -59,12 +62,14 @@ export function advanceJourney(
   if (state.age !== null) return { state: { ...state, age: state.age + dt }, earned: false };
   const x = body.center.x;
   const near = Math.abs(x - site.x) <= 135 && Math.abs(body.bottom - site.y) < 220;
-  if (!near) return { state: initialJourney(), earned: false };
+  // Falling toward the band counts as airborne, so a landing on the first
+  // near frame still earns. Any grounded frame clears it again.
+  if (!near) return { state: { ...initialJourney(), airborne: !body.blocked.down && !body.touching.down }, earned: false };
   const grounded = body.blocked.down || body.touching.down;
   const direction = Math.abs(body.velocity.x) > 20 ? Math.sign(body.velocity.x) : 0;
   const held = grounded && Math.abs(body.velocity.x) < 15 ? state.held + dt : 0;
   const earned = site.action === 'jump' ? !grounded && body.velocity.y < -100
-    : site.action === 'land' ? state.airborne && grounded && Math.abs(body.bottom - site.y) < 4
+    : site.action === 'land' ? state.airborne && grounded && Math.abs(body.bottom - site.y) < JOURNEY_LAND_TOLERANCE_PX
     : site.action === 'pause' ? held >= 500
     : site.action === 'turn' ? direction !== 0 && state.direction !== 0 && direction !== state.direction
     : x >= site.x;

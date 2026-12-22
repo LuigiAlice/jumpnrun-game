@@ -127,24 +127,23 @@ function floorBelow(scene, point) {
 
 /** Probe a station fixture, or approach it from the real level start. */
 export function probeDiscovery(scene, id, step, dt, natural = false) {
-  // Measure only this find. Coins, enemies and main-path bonuses also change the score.
-  const award = scene.awardDiscovery;
+  // Measure only this find via the scene's explicit payout hook. Coins,
+  // enemies and main-path bonuses also change the score but never notify it.
+  const previousListener = scene.discoveryAwardListener;
   const payouts = [];
-  scene.awardDiscovery = function () {
-    const before = this.score;
-    award.call(this);
-    payouts.push(this.score - before);
-  };
+  scene.discoveryAwardListener = amount => { payouts.push(amount); };
   try {
     const result = runDiscovery(scene, id, step, dt, natural);
-    if (!result.ok) return result;
+    if (!result.ok) return { ...result, payouts };
     // Keep contact for a few updates to catch repeated awards.
     for (let i = 0; i < 5 && !scene.isDead && scene.scene.isActive(); i++) step();
+    if (scene.isDead)
+      return { ...result, ok: false, reason: 'died after discovery completion', payouts };
     if (payouts.length !== 1 || payouts[0] !== 500)
       return { ...result, ok: false, reason: 'expected one 500-point discovery reward', payouts };
     return { ...result, reward: payouts[0] };
   } finally {
-    scene.awardDiscovery = award;
+    scene.discoveryAwardListener = previousListener;
   }
 }
 

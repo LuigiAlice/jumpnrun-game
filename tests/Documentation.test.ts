@@ -1,27 +1,46 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { ALL_LEVELS } from '../src/data/levels';
 import { CLOCK_CORNICE } from '../src/engine/ClockCornice';
 import { PHYSICS } from '../src/config';
 
 const read = (file: string) => readFileSync(file, 'utf8');
-const spec = read('docs/release/SPEC.md');
-const mechanics = read('docs/release/MECHANICS.md');
-const discoveries = read('docs/SIDE_DISCOVERIES.md');
+let spec = '', mechanics = '', discoveries = '';
 const biomes = [...new Set(ALL_LEVELS.map(level => level.biome))];
 
+/** Markdown pages present on disk, tracked or not, so new pages cannot slip past unchecked. */
+function diskPages(): string[] {
+  const found = new Set<string>();
+  for (const file of readdirSync('.')) if (file.endsWith('.md')) found.add(file);
+  for (const file of readdirSync('docs', { recursive: true })) {
+    const page = join('docs', file.toString());
+    if (page.endsWith('.md')) found.add(page.replaceAll('\\', '/'));
+  }
+  for (const file of readdirSync('scripts/playtest', { recursive: true })) {
+    const page = join('scripts/playtest', file.toString());
+    if (page.endsWith('.md')) found.add(page.replaceAll('\\', '/'));
+  }
+  return [...found];
+}
+
 describe('Projektdokumentation', () => {
+  beforeAll(() => {
+    spec = read('docs/release/SPEC.md');
+    mechanics = read('docs/release/MECHANICS.md');
+    discoveries = read('docs/SIDE_DISCOVERIES.md');
+  });
+
   it('verlinkt nur Dateien, die auch nach einem Checkout vorhanden sind', () => {
     // In einem Quellarchiv ohne Git lassen sich nur vorhandene Dateien prüfen.
-    const tracked = existsSync('.git')
-      ? new Set(execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 8e6 }).split('\0'))
-      : undefined;
-    const pages = tracked ? [...tracked].filter(file => file.endsWith('.md')) : [
-      'AGENTS.md', 'scripts/playtest/README.md',
-      ...readdirSync('docs', { recursive: true }).filter(file => file.endsWith('.md')).map(file => join('docs', file)),
-    ];
+    // Tracked and on-disk pages are unioned; link targets must exist and,
+    // when Git answers, also be tracked (a fresh checkout must not miss them).
+    let tracked: Set<string> | undefined;
+    try {
+      tracked = new Set(execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 8e6 }).split('\0'));
+    } catch { tracked = undefined; }
+    const pages = [...new Set([...(tracked ? [...tracked].filter(file => file.endsWith('.md')) : []), ...diskPages()])];
     const missing: string[] = [];
     for (const page of pages) {
       for (const [, href] of read(page).matchAll(/\]\(([^)#\s]+)/g)) {

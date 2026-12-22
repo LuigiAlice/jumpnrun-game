@@ -193,8 +193,8 @@ describe('WorldScenes1115', () => {
     const [, x, floor] = entry;
     const body = { enable: true, center: { x: x - 55 }, top: floor - 32, bottom: floor,
       velocity: { x: 0, y: 0 }, blocked: { down: true }, touching: { down: false } };
-    const reward = vi.fn();
-    const encounter = WorldScenes1115.create(scene as never, ALL_LEVELS[69], { body } as never, vi.fn(), reward)!;
+    const reward = vi.fn(), discoveryReward = vi.fn();
+    const encounter = WorldScenes1115.create(scene as never, ALL_LEVELS[69], { body } as never, { note: vi.fn(), reward, discoveryReward })!;
     expect(encounter.hasResponded).toBe(false);
     expect(encounter.discoveryState).toMatchObject({ id: 70, action: 'pause', step: 0,
       total: 2, ledge: { x: x + 75, top: floor - 75, open: false }, claimed: false });
@@ -210,7 +210,8 @@ describe('WorldScenes1115', () => {
     body.bottom = floor - 75;
     encounter.update(16);
     encounter.update(16);
-    expect(reward).toHaveBeenCalledTimes(1);
+    expect(discoveryReward).toHaveBeenCalledTimes(1);
+    expect(reward).not.toHaveBeenCalled();
     expect(encounter.discoveryState).toMatchObject({ step: 2, ledge: { open: true }, claimed: true });
     encounter.destroy();
     encounter.destroy();

@@ -45,6 +45,12 @@ export const ROUTE_PROBES: Readonly<Record<number, readonly RouteProbe[]>> = {
   ],
 };
 
+/** Snapshot of the confirmed route, carried across a checkpoint restart. */
+export interface RouteCheckpoint {
+  levelId: number;
+  variant?: RouteVariant;
+}
+
 /** Records only actual grounded contact, leaving unobserved routes unknown. */
 export class RouteMemory {
   private levelId = 0;
@@ -54,11 +60,11 @@ export class RouteMemory {
     this.reset(levelId);
   }
 
-  checkpoint() {
+  checkpoint(): RouteCheckpoint {
     return { levelId: this.levelId, variant: this.lastVariant };
   }
 
-  reset(levelId: number, checkpoint?: { levelId: number; variant?: RouteVariant }): void {
+  reset(levelId: number, checkpoint?: RouteCheckpoint): void {
     this.levelId = levelId;
     this.lastVariant = checkpoint?.levelId === levelId ? checkpoint.variant : undefined;
   }

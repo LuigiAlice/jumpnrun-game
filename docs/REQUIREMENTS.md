@@ -170,6 +170,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-103** – Millis Bilderbuch zeigt abgeschlossene Level und beobachtete Szenen. Weiter setzt beim gespeicherten offenen Level fort. Wiederholungen erhalten späteren Fortschritt, die freie Levelwahl bleibt verfügbar. Bei gesperrtem Speicher bleibt die Sitzung spielbar.
 - **R-104** – In 5-6, 6-2 und 15-2 werden obere und untere Wege nur bei bestätigtem Bodenkontakt auf einer zugehörigen Fläche festgehalten. Beide Varianten sind im Bilderbuch auswählbar, sobald sie gespielt wurden. Beim Wiedereinstieg am Kontrollpunkt bleibt der dort bestätigte Weg erhalten.
 - **R-105** – Freiwillige Fundfolgen reagieren auf die vorgesehenen Aktionen und zeigen eine örtliche, einmalige Belohnung. Sie bleiben ohne Einfluss auf den Zugang zum Hauptziel. Die Bossarena in 15-6 behält ihren eigenen Abschluss.
+- **R-106** – Die Projektdokumentation bleibt mit dem Spielstand konsistent: Markdown-Links zeigen nur auf Dateien, die nach einem Checkout vorhanden sind; Spieltitel und Figuren entsprechen dem Browserstand; Standardphysik, Welt- und Levelzuordnung, Fundfolge in Kampagnenreihenfolge und die Landungsanzahl in 11-1 sind dokumentiert.
 
 ## Traceability
 
@@ -499,8 +500,14 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-104 | Bildwechsel | e2e/campaign-album.test.ts | album switches between observed upper and lower routes |
 | R-105 | Schneeinseln in 4-2 | tests/WorldScenes0105.test.ts | shares one snow island reward |
 | R-105 | Punkte je Fund | tests/ArcadeProbes.test.ts | independently of other points |
-| R-105 | Gültige Spielproben | tests/ArcadeProbes.test.ts | rejects malformed or empty discovery selections |
+| R-105 | Gültige Spielproben | tests/ArcadeProbes.test.ts | rejects malformed discovery selection |
 | R-105 | Frühe Fundflächen | tests/SideDiscoveries0105.test.ts | places every ground interaction on a reachable authored surface |
 | R-105 | Frühe Fundbelohnung | tests/SideDiscoveries0105.test.ts | completes each illustrated find only once |
 | R-105 | Mittlere Fundwege | tests/SideDiscoveries0610.test.ts | keeps all landing stations geometrically reachable |
 | R-105 | Späte Fundbilder | tests/LateDiscoveryIllustrations.test.ts | draws a finite themed find for discovery |
+| R-106 | Doku-Links nach Checkout | tests/Documentation.test.ts | verlinkt nur Dateien |
+| R-106 | Spieltitel und Figuren | tests/Documentation.test.ts | verwendet den Spieltitel |
+| R-106 | Dokumentierte Standardphysik | tests/Documentation.test.ts | dokumentiert die Standardphysik |
+| R-106 | Welt-Level-Zuordnung | tests/Documentation.test.ts | richtigen Level-IDs zu |
+| R-106 | Fundfolge in Kampagnenreihenfolge | tests/Documentation.test.ts | genau einmal in Kampagnenreihenfolge |
+| R-106 | Landungen in 11-1 | tests/Documentation.test.ts | erforderliche Anzahl an Landungen |

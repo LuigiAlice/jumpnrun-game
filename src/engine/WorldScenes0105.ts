@@ -5,6 +5,7 @@ import { TEMPLE_ARCS } from '../data/levels/water';
 import { windPhase } from './EarlyScenes';
 import { advanceOrchardRace, ORCHARD_TRAVEL_MS, type OrchardRace } from './OrchardApple';
 import { SideDiscoveries0105 } from './SideDiscoveries0105';
+import { resolveSceneRewards, type SceneRewardCallbacks } from './SceneRewards';
 
 type Body = Phaser.Physics.Arcade.Body;
 type Sprite = Phaser.Physics.Arcade.Sprite;
@@ -13,14 +14,18 @@ type SceneKind = 'bloom' | 'orchard' | 'block' | 'vine' | 'coins' | 'wind' |
   'cave' | 'land' | 'mirror' | 'patrol' | 'water' | 'key' | 'rise' |
   'slide' | 'turn' | 'crumble' | 'drop';
 
-type ScenePlan = { kind: SceneKind; motif: string; color: number; accent: number; bonus?: boolean };
+type ScenePlan = { kind: SceneKind; motif: string; color: number; accent: number; bonus?: boolean;
+  /** The scene finish is the discovery payout, not a separate scene bonus. */
+  finishPaysDiscovery?: boolean;
+  /** The snow-island landings are the discovery steps: completion routes through `finish()` once. */
+  sharedDiscovery?: boolean };
 
 /** Every chapter has its own activity. Points for the landing activities are the
  * actual stage-route surfaces, rather than a second, invisible set of platforms. */
 export const WORLD_SCENES_0105: Readonly<Record<number, ScenePlan>> = {
   1:  { kind: 'bloom',   motif: 'Blütenkrone', color: 0xee87a2, accent: 0xffe6a3 },
   2:  { kind: 'orchard', motif: 'Obstkorb', color: 0xd78a50, accent: 0xffd69a },
-  3:  { kind: 'block',   motif: 'Blattkranz', color: 0x70ac65, accent: 0xffe79a, bonus: true },
+  3:  { kind: 'block',   motif: 'Blattkranz', color: 0x70ac65, accent: 0xffe79a, bonus: true, finishPaysDiscovery: true },
   4:  { kind: 'vine',    motif: 'Vogelnest', color: 0x83a953, accent: 0xffdf83, bonus: true },
   5:  { kind: 'coins',   motif: 'Margeriten', color: 0xf6eac0, accent: 0xf6bd50 },
   6:  { kind: 'wind',    motif: 'Pusteblumen', color: 0x9aca83, accent: 0xffedb5, bonus: true },
@@ -37,7 +42,7 @@ export const WORLD_SCENES_0105: Readonly<Record<number, ScenePlan>> = {
   17: { kind: 'patrol',  motif: 'Leuchtfische', color: 0xf6bd6d, accent: 0xffffb1, bonus: true },
   18: { kind: 'rise',    motif: 'Muschelhorn', color: 0x69bbcc, accent: 0xffe2aa, bonus: true },
   19: { kind: 'slide',   motif: 'Schleifspur', color: 0x79aacf, accent: 0xff956b, bonus: true },
-  20: { kind: 'land',    motif: 'Schneeinseln', color: 0xb7d8ed, accent: 0xf3ffff, bonus: true },
+  20: { kind: 'land',    motif: 'Schneeinseln', color: 0xb7d8ed, accent: 0xf3ffff, bonus: true, finishPaysDiscovery: true, sharedDiscovery: true },
   21: { kind: 'key',     motif: 'Eisfenster', color: 0x83bcd9, accent: 0xe4ffff, bonus: true },
   22: { kind: 'land',    motif: 'Eisriss', color: 0x80bce2, accent: 0xf3ffff, bonus: true },
   23: { kind: 'coins',   motif: 'Polarlicht', color: 0x61d7b1, accent: 0xe5fcb0 },
@@ -165,10 +170,17 @@ export class WorldScenes0105 {
   private cachedStarted = false;
   private cachedComplete = false;
 
+  private readonly note: (step: number) => void;
+  private readonly reward: () => void;
+  private readonly discoveryReward: () => void;
+
   constructor(scene: Phaser.Scene, private readonly player: Sprite, private readonly level: LevelData,
     coins: Phaser.Physics.Arcade.StaticGroup, private readonly enemies: Phaser.Physics.Arcade.Group,
-    private readonly note: (step: number) => void, private readonly reward: () => void = () => {},
-    private readonly discoveryReward: () => void = reward) {
+    callbacks: SceneRewardCallbacks = {}) {
+    const resolved = resolveSceneRewards(callbacks);
+    this.note = resolved.note;
+    this.reward = resolved.reward;
+    this.discoveryReward = resolved.discoveryReward;
     this.plan = WORLD_SCENES_0105[level.id];
     this.points = platformPoints(level);
     this.firstCrumble = this.points[0];
@@ -180,9 +192,9 @@ export class WorldScenes0105 {
       c.x >= 1060 && c.x <= 1360 && c.y < 300) : [];
     this.art = scene.add.graphics().setDepth(-2);
     // The snow islands share their contacts, notes and prize with the landing scene.
-    this.discoveries = level.id === 20
+    this.discoveries = this.plan.sharedDiscovery
       ? new SideDiscoveries0105(scene, level, () => {}, () => this.finish())
-      : new SideDiscoveries0105(scene, level, note, discoveryReward);
+      : new SideDiscoveries0105(scene, level, this.note, this.discoveryReward);
   }
 
   /** Called alongside the normal block interaction. */
@@ -201,7 +213,7 @@ export class WorldScenes0105 {
     if (this.complete) return;
     this.complete = true;
     this.signal(3);
-    if (this.level.id === 3 || this.level.id === 20) this.discoveryReward();
+    if (this.plan.finishPaysDiscovery) this.discoveryReward();
     else if (this.plan.bonus) this.reward();
   }
 

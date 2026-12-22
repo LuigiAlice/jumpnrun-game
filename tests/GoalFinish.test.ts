@@ -56,6 +56,47 @@ describe('Safe goal finish', () => {
     expect(game.routeMemory.variant).toBeUndefined();
   });
 
+  it('restores the checkpoint snapshot, not a route confirmed afterwards', () => {
+    const game = new GameScene() as any;
+    game.init({ levelIndex: 29 });
+    game.routeMemory.observe({ x: 1750, feet: 408, grounded: true });
+    game.respawnPoint = { x: 4600, y: 400, route: game.routeMemory.checkpoint() };
+    // The player commits to the other branch before dying at the checkpoint.
+    game.routeMemory.observe({ x: 1840, feet: 590, grounded: true });
+    expect(game.routeMemory.variant).toBe('lower');
+    game.scene = { restart: (data: unknown) => game.init(data) };
+    game.restartLevel();
+    expect(game.routeMemory.variant).toBe('upper');
+  });
+
+  it('restores the checkpoint route in level index 85 (15-2)', () => {
+    const game = new GameScene() as any;
+    game.init({ levelIndex: 85 });
+    game.routeMemory.observe({ x: 1400, feet: 420, grounded: true });
+    game.respawnPoint = { x: 4600, y: 400, route: game.routeMemory.checkpoint() };
+    game.scene = { restart: (data: unknown) => game.init(data) };
+    game.restartLevel();
+    expect(game.routeMemory.variant).toBe('upper');
+  });
+
+  it('pays a discovery bonus once and notifies the probe listener', () => {
+    const game = new GameScene() as any;
+    game.isDead = false;
+    game.isTransitioning = false;
+    game.score = 1000;
+    game.player = { x: 500, y: 400 };
+    game.showScorePopup = vi.fn();
+    const payouts: number[] = [];
+    game.discoveryAwardListener = (amount: number) => payouts.push(amount);
+    game.awardDiscovery();
+    expect(game.score).toBe(1500);
+    expect(payouts).toEqual([500]);
+    game.isDead = true;
+    game.awardDiscovery();
+    expect(game.score).toBe(1500);
+    expect(payouts).toEqual([500]);
+  });
+
   it('records and previews only a successful goal, once', () => {
     vi.mocked(recordLevelCompletion).mockClear();
     vi.mocked(showGoalPreview).mockClear();

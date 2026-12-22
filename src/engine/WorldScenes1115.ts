@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import type { LevelData } from '../data/levels';
 import { CastleBloomAftermath, CastleShellBowling } from './CastleFinds';
+import { resolveSceneRewards, type SceneRewardCallbacks } from './SceneRewards';
 import { drawLateDiscovery, drawLateDiscoveryFind } from './LateDiscoveryIllustrations';
 
 type Player = Phaser.Physics.Arcade.Sprite;
@@ -549,30 +550,38 @@ export class WorldScenes1115 {
   }
 
   static create(scene: Phaser.Scene, level: LevelData, player: Player,
-    note: (step: number) => void = () => {}, reward: () => void = () => {},
+    callbacks: SceneRewardCallbacks = {},
     enemies?: Phaser.Physics.Arcade.Group): WorldScenes1115 | undefined {
     if (level.id === 90) {
       const boss = (enemies?.getChildren() as Player[] | undefined)?.find(e => e.getData('type') === 'boss');
-      if (boss) return new WorldScenes1115(scene, player, [90, 6000, 800, 'pause', 'bloom'], note, reward, boss);
+      if (boss) return new WorldScenes1115(scene, player, [90, 6000, 800, 'pause', 'bloom'], callbacks, boss);
       return;
     }
     const entry = WORLD_SCENES_1115.find(([id]) => id === level.id);
-    if (entry) return new WorldScenes1115(scene, player, entry, note, reward);
+    if (entry) return new WorldScenes1115(scene, player, entry, callbacks);
   }
+
+  private readonly note: (step: number) => void;
+  private readonly reward: () => void;
+  private readonly discoveryReward: () => void;
 
   private constructor(
     scene: Phaser.Scene, private readonly player: Player, private readonly entry: SceneEntry,
-    private readonly note: (step: number) => void, private readonly reward: () => void, boss?: Player,
+    callbacks: SceneRewardCallbacks = {}, boss?: Player,
   ) {
+    const resolved = resolveSceneRewards(callbacks);
+    this.note = resolved.note;
+    this.reward = resolved.reward;
+    this.discoveryReward = resolved.discoveryReward;
     const [, x, floor] = entry;
     this.art = scene.add.graphics().setDepth(-1);
     this.marks = worldSceneMarks(entry);
     if (boss) {
       this.bloom = new CastleBloomAftermath(this.art, player,
-        () => !boss.active || Boolean(boss.getData('defeated')), note);
+        () => !boss.active || Boolean(boss.getData('defeated')), this.note);
       return;
     }
-    if (entry[0] === 89) this.bowling = new CastleShellBowling(scene, player, note, reward);
+    if (entry[0] === 89) this.bowling = new CastleShellBowling(scene, player, this.note, this.reward);
     this.ledge = scene.add.zone(x + 75, floor - 75 + 6, 68, 12);
     scene.physics.add.existing(this.ledge, true);
     const body = this.ledge.body as Phaser.Physics.Arcade.StaticBody;
@@ -627,7 +636,7 @@ export class WorldScenes1115 {
         (body.blocked.down || body.touching.down)) {
       this.claimed = true;
       this.note(3);
-      this.reward();
+      this.discoveryReward();
     }
     this.draw(x, floor, action, motif, unfold);
   }

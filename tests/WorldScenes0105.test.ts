@@ -10,7 +10,7 @@ import { landsOnScenePoint, WORLD_SCENES_0105, WorldScenes0105 } from '../src/en
 
 function fixture(id: number) {
   const level = ALL_LEVELS[id - 1];
-  const note = vi.fn(), reward = vi.fn(), destroy = vi.fn(), draw = vi.fn(), worldClear = vi.fn();
+  const note = vi.fn(), reward = vi.fn(), discoveryReward = vi.fn(), destroy = vi.fn(), draw = vi.fn(), worldClear = vi.fn();
   let graphicsCount = 0;
   function makeGraphics() {
     const world = graphicsCount++ === 0;
@@ -37,8 +37,9 @@ function fixture(id: number) {
   const enemies: any[] = [];
   const scene = { add: { graphics: makeGraphics } };
   const engine = new WorldScenes0105(scene as never, { body } as never, level,
-    { getChildren: () => coins } as never, { getChildren: () => enemies } as never, note, reward);
-  return { level, engine, body, position, coins, enemies, note, reward, destroy, draw, worldClear };
+    { getChildren: () => coins } as never, { getChildren: () => enemies } as never,
+    { note, reward, discoveryReward });
+  return { level, engine, body, position, coins, enemies, note, reward, discoveryReward, destroy, draw, worldClear };
 }
 
 describe('World scenes 1–5', () => {
@@ -50,7 +51,8 @@ describe('World scenes 1–5', () => {
       f.engine.update(16);
     }
     expect(f.engine.sideDiscovery.complete).toBe(true);
-    expect(f.reward).toHaveBeenCalledOnce();
+    expect(f.discoveryReward).toHaveBeenCalledOnce();
+    expect(f.reward).not.toHaveBeenCalled();
     expect(f.note.mock.calls.map(([n]) => n)).toEqual([0, 1, 2, 3]);
   });
 
@@ -130,10 +132,11 @@ describe('World scenes 1–5', () => {
     f.position(3450, 405);
     f.engine.update(16);
     expect(f.engine.sideDiscovery.complete).toBe(true);
-    expect(f.reward).toHaveBeenCalledOnce();
+    expect(f.discoveryReward).toHaveBeenCalledOnce();
+    expect(f.reward).not.toHaveBeenCalled();
     f.engine.hitBlock(PIPE_BRICK.x, PIPE_BRICK.y);
     f.engine.update(16);
-    expect(f.reward).toHaveBeenCalledOnce();
+    expect(f.discoveryReward).toHaveBeenCalledOnce();
   });
 
   it('uses the real bloom callbacks instead of overlapping the flower coordinates', () => {

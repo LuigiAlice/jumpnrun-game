@@ -31,7 +31,7 @@ function fixture(id: number) {
   const body = bodyAt(scenePlan0610(ALL_LEVELS[id - 1])!.steps[0]);
   const note = vi.fn(), reward = vi.fn();
   const scene: any = { add: { graphics: () => art } };
-  const runtime = WorldScenes0610.create(scene, { body } as any, ALL_LEVELS[id - 1], note, reward)!;
+  const runtime = WorldScenes0610.create(scene, { body } as any, ALL_LEVELS[id - 1], { note, reward })!;
   return { runtime, body, art, note, reward };
 }
 

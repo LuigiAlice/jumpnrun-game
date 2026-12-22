@@ -7,7 +7,7 @@ import Phaser from 'phaser';
 import { standsOnMovingPlatform } from '../engine/MoverSupport';
 import { constrainCameraX } from '../engine/CameraRules';
 import { BloomTrail } from '../engine/BloomTrail';
-import { RouteMemory } from '../engine/RouteMemory';
+import { RouteMemory, type RouteCheckpoint } from '../engine/RouteMemory';
 import { EarlyMainMoments } from '../engine/EarlyMainMoments';
 import { playGoalFanfare } from '../audio/goalFanfare';
 import { playBloomNote, playImpact } from '../audio/bloomChime';
@@ -226,7 +226,9 @@ export class GameScene extends Phaser.Scene {
   private keyGroup!: Phaser.Physics.Arcade.StaticGroup;
   private doorSprites: Phaser.GameObjects.Sprite[] = [];
   private extraGoals: Phaser.Physics.Arcade.Sprite[] = [];
-  private respawnPoint?: { x: number; y: number; route: ReturnType<RouteMemory['checkpoint']> };
+  private respawnPoint?: { x: number; y: number; route: RouteCheckpoint };
+  /** Play-probe hook: notified with the amount of every discovery payout. */
+  discoveryAwardListener?: (amount: number) => void;
   private keysCollected: number = 0;
   private totalKeys: number = 0;
   private totalTime: number = 300;
@@ -320,18 +322,15 @@ export class GameScene extends Phaser.Scene {
     const playSceneNote = (step: number) => {
       if (this.audioContext && this.audioMaster) playBloomNote(this.audioContext, this.audioMaster, step);
     };
-    const sceneReward = () => {
-      if (this.isDead || this.isTransitioning) return;
-      this.score += 500;
-      this.showScorePopup('+500', this.player.x, this.player.y - 40);
-    };
+    const sceneReward = () => this.grantSceneBonus();
     const discoveryReward = () => this.awardDiscovery();
+    const sceneCallbacks = { note: playSceneNote, reward: sceneReward, discoveryReward };
     if (level.id >= 1 && level.id <= 30) {
       this.earlyMainMoments = new EarlyMainMoments(this, this.player, level);
-      this.worldScenes0105 = new WorldScenes0105(this, this.player, level, this.coins, this.enemies, playSceneNote, sceneReward, discoveryReward);
+      this.worldScenes0105 = new WorldScenes0105(this, this.player, level, this.coins, this.enemies, sceneCallbacks);
     }
-    this.worldScenes0610 = WorldScenes0610.create(this, this.player, level, playSceneNote, sceneReward, discoveryReward);
-    this.worldScenes1115 = WorldScenes1115.create(this, level, this.player, playSceneNote, discoveryReward, this.enemies);
+    this.worldScenes0610 = WorldScenes0610.create(this, this.player, level, sceneCallbacks);
+    this.worldScenes1115 = WorldScenes1115.create(this, level, this.player, sceneCallbacks, this.enemies);
     this.mirrorBasin = MirrorBasin.create(this, this.player, level.id, playSceneNote, sceneReward);
     this.clockCornice = ClockCornice.create(this, this.player, level.id, playSceneNote, sceneReward);
     this.antennaSweep = AntennaSweep.create(this, this.player, level, playSceneNote, sceneReward);
@@ -1426,10 +1425,16 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  private awardDiscovery() {
+  /** Single payout body for scene bonuses and discovery finds (+500 each). */
+  private grantSceneBonus(countAsDiscovery = false) {
     if (this.isDead || this.isTransitioning) return;
     this.score += 500;
     this.showScorePopup('+500', this.player.x, this.player.y - 40);
+    if (countAsDiscovery) this.discoveryAwardListener?.(500);
+  }
+
+  private awardDiscovery() {
+    this.grantSceneBonus(true);
   }
 
   private setupTimer() { if (this.timerEvent) this.timerEvent.destroy(); this.timerEvent = this.time.addEvent({ delay: 1000, callback: () => { if (this.isDead) return; this.timeLeft--; if (this.timeLeft <= 0) this.die(); }, loop: true }); }

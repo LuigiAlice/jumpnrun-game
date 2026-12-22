@@ -26,6 +26,18 @@ describe('Middle journey on permanent terrain', () => {
     expect(advanceJourney(stone, falling.state, body(stone.x, stone.y), 16).earned).toBe(true);
   });
 
+  it('earns a landing on the first near frame after falling in from outside the band', () => {
+    const stone = journeySite(ALL_LEVELS[37])!;
+    const outside = advanceJourney(stone, initialJourney(), body(stone.x - 400, stone.y - 120, false, 0, 600), 16);
+    expect(outside.earned).toBe(false);
+    expect(advanceJourney(stone, outside.state, body(stone.x, stone.y), 16).earned).toBe(true);
+    // Walking in grounded never earns, even from inside the band.
+    const onGround = advanceJourney(stone, initialJourney(), body(stone.x - 400, stone.y, true), 16);
+    const walking = advanceJourney(stone, onGround.state, body(stone.x - 100, stone.y, true), 16);
+    expect(walking.earned).toBe(false);
+    expect(advanceJourney(stone, walking.state, body(stone.x, stone.y), 16).earned).toBe(false);
+  });
+
   it('anchors all thirty sites to permanent terrain', () => {
     const sites = ALL_LEVELS.slice(30, 60).map(journeySite);
     expect(sites.every(Boolean)).toBe(true);

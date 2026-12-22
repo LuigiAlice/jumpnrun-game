@@ -1,5 +1,9 @@
 /node_modules/**
 .agents/skills/
 /dist/*
+# The tracked build entry must stay playable from a fresh checkout:
+# its referenced assets are tracked alongside dist/index.html.
+!/dist/assets/
+!/dist/assets/**
 /test-results/
 .playwright-mcp/
