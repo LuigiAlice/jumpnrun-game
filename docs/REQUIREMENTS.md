@@ -167,7 +167,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 
 - **R-101** – Alle 90 Level bieten eine sichtbare Reaktion auf eine Spieleraktion. Frühe und mittlere Szenen nutzen geprüfte Bodenkontakte, Sprünge, Pausen oder Richtungswechsel. Späte Szenen reagieren auf Landungen, Gegner, Schlüssel und besondere Fundstellen. Freiwillige Aktionen sperren den Hauptweg nicht.
 - **R-102** – Ein freigegebenes Ziel zeigt während des bestehenden Abschlusses das Motiv des nächsten Levels. Der letzte Abschluss zeigt den Rückblick auf die Wiese. Beim ersten Abschluss steht daneben das neue Gartenstück mit Bild und Namen. Gesperrte Ziele zeigen keine Vorschau.
-- **R-103** – Millis Bilderbuch zeigt abgeschlossene Level und beobachtete Szenen. Weiter setzt beim gespeicherten offenen Level fort. Wiederholungen erhalten späteren Fortschritt, die freie Levelwahl bleibt verfügbar. Bei gesperrtem Speicher bleibt die Sitzung spielbar.
+- **R-103** – Millis Bilderbuch zeigt abgeschlossene Level und beobachtete Szenen. Im Hauptmenü öffnet die hervorgehobene Schaltfläche „Tagebuch öffnen“ per Klick oder Tipp die gewählte Welt. Am Desktop funktioniert auch T. Das Tagebuch zeigt sechs Einträge je Welt und erlaubt das Blättern zwischen den Welten. Ein Eintrag wählt das Level aus, ohne es zu starten. Beim Schließen über die Schaltfläche oder Esc bleibt die bisherige Auswahl erhalten. „Weiter“ setzt beim gespeicherten offenen Level fort. Wiederholungen erhalten späteren Fortschritt, die freie Levelwahl bleibt verfügbar. Bei gesperrtem Speicher bleibt die Sitzung spielbar.
 - **R-104** – In 5-6, 6-2 und 15-2 werden obere und untere Wege nur bei bestätigtem Bodenkontakt auf einer zugehörigen Fläche festgehalten. Beide Varianten sind im Bilderbuch auswählbar, sobald sie gespielt wurden. Beim Wiedereinstieg am Kontrollpunkt bleibt der dort bestätigte Weg erhalten.
 - **R-105** – Freiwillige Fundfolgen reagieren auf die vorgesehenen Aktionen und zeigen eine örtliche, einmalige Belohnung. Sie bleiben ohne Einfluss auf den Zugang zum Hauptziel. Die Bossarena in 15-6 behält ihren eigenen Abschluss.
 - **R-106** – Die Projektdokumentation bleibt mit dem Spielstand konsistent: Markdown-Links zeigen nur auf Dateien, die nach einem Checkout vorhanden sind; Spieltitel und Figuren entsprechen dem Browserstand; Standardphysik, Welt- und Levelzuordnung, Fundfolge in Kampagnenreihenfolge und die Landungsanzahl in 11-1 sind dokumentiert.
@@ -510,6 +510,8 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-103 | Fortschritt und Wiedereinstieg | tests/CampaignProgress.test.ts | advances after a finish without losing later progress |
 | R-103 | Bilderbuch | tests/AlbumArt.test.ts | distinguishes unplayed, completed and observed scenes |
 | R-103 | Bilderbuch im Spiel | e2e/campaign-album.test.ts | album records real finishes and continues without losing progress on replay |
+| R-103 | Tagebuch per Klick und Tastatur | e2e/diary.test.ts | desktop diary opens by click and T |
+| R-103 | Tagebuch im Querformat | e2e/diary.test.ts | touch diary stays readable |
 | R-101 | Landung auf dem markierten Stein | tests/MiddleJourney.test.ts | rejects landing on the wooden platform |
 | R-104 | Route am Kontrollpunkt | tests/GoalFinish.test.ts | restores a checkpoint route |
 | R-104 | Belegte Wege | tests/RouteMemory.test.ts | only uses probes on the authored collision surfaces |

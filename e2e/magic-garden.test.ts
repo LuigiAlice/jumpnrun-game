@@ -58,7 +58,7 @@ test('garden can be closed and the feather cap can be removed', async ({ page })
   await page.waitForFunction(() => (window as any).__game?.scene.isActive('Title'));
   await page.locator('#garden-gate').tap();
   await page.getByRole('button', { name: 'Federkappe ablegen' }).tap();
-  await page.getByRole('button', { name: '‹ Bilderbuch' }).tap();
+  await page.getByRole('button', { name: '‹ Hauptmenü' }).tap();
   await expect(page.locator('#magic-garden')).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('milli.garden.rewards.v1')!).featherEquipped)).toBe(false);
 });

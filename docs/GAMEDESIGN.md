@@ -73,7 +73,8 @@ PLAYER_MOVE_SPEED:   300
 | R | Level neu starten. Nach einer Niederlage dasselbe Level mit drei Leben und null Punkten wiederholen. |
 | N | Ohne Abschluss, Bonus oder Fortschritt überspringen. In 15-6 zurück zur Auswahl. |
 | Esc | Außerhalb des Vollbilds zuerst Bonusraum oder Verwandlung verlassen, sonst zum Titelmenü. |
-| Pfeile im Titelmenü | ← → wählen das Level, ↑ ↓ die Welt. Eingabe startet die Auswahl. G öffnet am Desktop den Garten. |
+| Pfeile im Titelmenü | ← → wählen das Level, ↑ ↓ die Welt. Eingabe startet die Auswahl. |
+| T und G im Titelmenü | Am Desktop öffnet T das Tagebuch und G den Zaubergarten. |
 
 In Bonusräumen bietet die Touchsteuerung „Zurück“ an. Ein einzelnes Esc schließt nur den Raum. Erst nach dem Loslassen führt ein erneutes Esc zur Auswahl. Nach einer Niederlage führen Esc und Leertaste zur Auswahl.
 
@@ -524,13 +525,15 @@ Jedes Level erhält eine sichtbare Reaktion auf Bewegung oder eine vorhandene Sp
 
 Ein freigegebenes Ziel zeigt für die Dauer des normalen Abschlusses eine illustrierte Vorschau. Die Bilderbuchübersicht in der Levelwahl zeigt abgeschlossene Level und beobachtete Szenen. Ein vollständiges Weltbild erscheint nach sechs Abschlüssen. „Weiter“ startet das gespeicherte offene Level. Die freie Levelwahl bleibt erhalten. Der Fortschritt wird lokal gespeichert. Ohne verfügbaren Speicher bleibt er für die Sitzung erhalten.
 
+Ein Klick oder Tipp auf „Tagebuch öffnen“ schlägt Millis Bilderbuch bei der gewählten Welt auf. Jede Seite zeigt sechs Einträge. Beim Blättern bleibt die Levelwahl im Hintergrund unverändert. Ein Klick auf einen Eintrag wählt das Level aus, ohne es zu starten. Wer das Tagebuch schließt oder Esc drückt, kehrt zur bisherigen Auswahl zurück.
+
 Die drei getrennten Routen in 5-6, 6-2 und 15-2 können als obere oder untere Variante gesammelt werden. Ohne belegte Landung bleibt die Route unmarkiert. Die einzelnen Zielbilder und offenen Spielproben stehen im [Motivationsplan](MOTIVATION.md).
 
 Freiwillige Fundfolgen geben den Wegen ein zweites Ziel. Ihre Markierungen reagieren auf die jeweilige Bewegung und zeigen am Ende eine lokale Illustration. Der Hauptweg bleibt frei. Die [Fundübersicht](SIDE_DISCOVERIES.md) führt die Aktionen pro Level auf.
 
 ## Zaubergarten und freiwillige Räume
 
-Im Bilderbuch öffnet das Gartentor eine Übersicht der 15 Welten. Reguläre Abschlüsse füllen die 90 Plätze. Sechs Stücke einer Welt ermöglichen ihre wiederholbare Szene. Nach fünf, zehn und fünfzehn vollständigen Welten erscheinen Teich, Wasserfall und Laternenfest. Die Auswahl bietet Hinweise und startet auf Wunsch das zugehörige Level.
+Im Hauptmenü öffnet das Gartentor eine Übersicht der 15 Welten. Reguläre Abschlüsse füllen die 90 Plätze. Sechs Stücke einer Welt ermöglichen ihre wiederholbare Szene. Nach fünf, zehn und fünfzehn vollständigen Welten erscheinen Teich, Wasserfall und Laternenfest. Die Auswahl bietet Hinweise und startet auf Wunsch das zugehörige Level.
 
 Markierungen im Level reagieren auf Landungen, Bewegung, Pausen oder andere Aktionen. An gesonderten Eingängen öffnet ↓ einen freiwilligen Raum. Auf Touchgeräten erscheint dafür eine Kontexttaste. Zeitweilige Formen, bewegliche Träger und die kurzen Bonusräume lassen sich verlassen, ohne den Hauptweg zu verändern. Die Perlenkammer und die Räume mit veränderter Schwerkraft verwenden eigene Spielzeit und setzen danach am Eingang fort.
 

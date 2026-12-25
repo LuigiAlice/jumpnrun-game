@@ -361,7 +361,7 @@ Die ersten Aufstiege in 1-4, 4-4 und 8-4 haben einen festen unteren Rückweg. In
 
 Der [Motivationsplan](MOTIVATION.md) beschreibt für jedes Level die besondere Spieleraktion, ihre sichtbare Wirkung und den Übergang ins nächste Abenteuer. Er enthält die Reihenfolge der Spielproben.
 
-Die Zielvorschau und Millis Bilderbuch sind umgesetzt. Die Reaktionen und Routenbeobachtung stehen in den jeweiligen Szenen und in `RouteMemory`. Für die Bewertung der Motivation sind die Spielproben im [Motivationsplan](MOTIVATION.md) vorgesehen.
+Die Zielvorschau und Millis Bilderbuch sind umgesetzt. Über „Tagebuch öffnen“ im Hauptmenü lassen sich die 15 Welten durchblättern und einzelne Level vorwählen. Die Reaktionen und Routenbeobachtung stehen in den jeweiligen Szenen und in `RouteMemory`. Für die Bewertung der Motivation sind die Spielproben im [Motivationsplan](MOTIVATION.md) vorgesehen.
 
 Die freiwilligen Fundwege sind für 1-1 bis 15-5 inszeniert. In 15-6 bleibt der Bossabschluss bestehen. Die [Fundübersicht](SIDE_DISCOVERIES.md) nennt die Aktionen. Mit der Offline-Spielprobe lassen sich die Fundfolgen in Phaser ab vorbereiteten Stationen prüfen. Die Browser- und Sichtprüfung bleibt Teil der weiteren Spielproben.
 

@@ -20,7 +20,9 @@ Auf Touchgeräten liegen die Bewegungstasten links und Sprung und Feuer rechts. 
 
 An markierten Bonuszugängen öffnet ↓ den Raum. Mit ↓ am Ausgang kehrt Milli zurück. Auf Touchgeräten erscheint eine Kontexttaste. „Zurück“ schließt den aktiven Raum. Der reguläre Hauptweg bleibt frei.
 
-Das Gartentor im Bilderbuch zeigt die 15 Welten. Der erste Abschluss zeigt das neue Gartenstück neben der Zielvorschau. Am Gartentor erscheint das zuletzt erspielte Motiv. Tippen oder Auswählen zeigt die Aktion und bietet den Start des Levels an. Eine verdiente Federkappe lässt sich dort an- und ablegen.
+Ein Klick oder Tipp auf „Tagebuch öffnen“ zeigt die gewählte Welt. Am Desktop geht das auch mit T. Wer einen Eintrag auswählt, kann das Level anschließend im Menü starten. Beim Schließen mit der Schaltfläche oder Esc bleibt die bisherige Auswahl erhalten.
+
+Das Gartentor im Hauptmenü zeigt die 15 Welten. Der erste Abschluss zeigt das neue Gartenstück neben der Zielvorschau. Am Gartentor erscheint das zuletzt erspielte Motiv. Tippen oder Auswählen zeigt die Aktion und bietet den Start des Levels an. Eine verdiente Federkappe lässt sich dort an- und ablegen.
 
 ## Pilze und Schatztruhen
 

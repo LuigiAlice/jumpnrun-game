@@ -33,6 +33,8 @@ Bei langen Strecken nach dem Kontrollpunkt eine neue Entscheidung anbieten. Nach
 
 Nach sechs Abschlüssen verbindet sich der Hintergrund der Seite zu einem Panorama. Beim letzten Sieg kehrt die Blütenmelodie vom Anfang zurück. Auch wer direkt zur Burg gesprungen ist, erhält das vollständige Ende. Fehlende Bilder bleiben freiwillige Reiseziele. Die freie Levelwahl bleibt erhalten.
 
+**Tagebuch** · „Tagebuch öffnen“ führt direkt zur aktuellen Welt im Bilderbuch. Wer eine Szene noch einmal spielen möchte, kann zu ihr blättern und den Eintrag auswählen. Das Level startet erst nach Bestätigung. „Weiter“ behält sein Ziel.
+
 **Wiedereinstieg** · Auf dem Titelbild führt „Weiter“ zum nächsten noch offenen Level der zuletzt gespielten Strecke. Die Levelwahl zeigt zusätzlich das letzte abgeschlossene Bild. Für einen zweiten Besuch genügt ein visueller Hinweis aus der Spalte „Freiwillige Entdeckung“ der Regiepläne, etwa ein Nest oberhalb der Grashalme in 1-4. Kein zusätzlicher Sammelzwang.
 
 Bilderbuch und „Weiter“ speichern lokal die erreichten Bilder, ihre Varianten und die Fortsetzungsposition. Ein Wiederholungsversuch überschreibt keinen späteren Kampagnenfortschritt. Bei fehlendem Speicher bleibt die Sitzung spielbar.
@@ -83,13 +85,13 @@ Automatisierte Spielproben prüfen Start und Fundfolgen mit der Phaser-Physik. D
 
 In 1-1 landet Milli auf der dritten Blüte. Eine Knospe wächst über den Bildrand. Oben beugt sich die Blume zurück und schaut Milli neugierig an. Am Ziel landet ein Samenkorn im Körbchen. Der Apfel für 1-2 rollt schon los. Wer weiterspielt, sieht keinen zusätzlichen Dialog.
 
-Wer jetzt das Bilderbuch öffnet, findet auf der leeren Lichtung dieselbe Blume. Antippen lässt sie niesen. Nach 1-2 steht daneben ein Apfelbaum. Beim nächsten Niesen fällt ein Apfel herunter. Nach 1-4 fängt ein Jungvogel den Apfel auf. **Auch bekannte Dinge im Garten verändern sich, wenn neue dazukommen.**
+Wer jetzt den Zaubergarten öffnet, findet auf der leeren Lichtung dieselbe Blume. Antippen lässt sie niesen. Nach 1-2 steht daneben ein Apfelbaum. Beim nächsten Niesen fällt ein Apfel herunter. Nach 1-4 fängt ein Jungvogel den Apfel auf. **Auch bekannte Dinge im Garten verändern sich, wenn neue dazukommen.**
 
 Die folgenden Szenen beschreiben den Entwurf. Schon vorhandene Auslöser, Wege und Illustrationen werden weiterverwendet. Der aktuelle Stand steht unter [Umsetzungsstand des Zaubergartens](#umsetzungsstand-des-zaubergartens). Die Reihenfolge für die Entwicklung steht am Ende dieses Dokuments.
 
 ### Wie der Garten funktioniert
 
-- Im Bilderbuch führt ein Gartentor zur Übersicht. 15 kleine Landschaften liegen an einem gewundenen Bach. Antippen oder Auswählen öffnet eine Landschaft mit sechs gut erkennbaren Plätzen. Zurück führt an dieselbe Buchseite. „Weiter“ behält sein bisheriges Ziel.
+- Im Hauptmenü führt das Gartentor zur Übersicht. 15 kleine Landschaften liegen an einem gewundenen Bach. Antippen oder Auswählen öffnet eine Landschaft mit sechs gut erkennbaren Plätzen. Zurück führt zur bisherigen Levelwahl. „Weiter“ behält sein bisheriges Ziel.
 - Der erste reguläre Abschluss eines Levels bringt genau das Objekt seiner Tabellenzeile. Wer 8-6 zuerst spielt, sieht sofort die Gezeitenhöhle. Einzelne Stücke funktionieren auch ohne ihre Nachbarn. Leere Plätze zeigen auf Wunsch die zugehörige Levelnummer.
 - Ein kurzer Bildhinweis während des bestehenden Abschlusses reicht. Vorschau, Musik und automatischer Übergang bleiben erhalten. Wiederholungen zeigen keine erneute Freischaltung. Ein gesperrtes Ziel oder Überspringen mit N bringt kein Objekt.
 - Sind alle sechs Stücke einer Welt da, spielt das Ensemble der Welt gemeinsam. Ein kleines Tier löst die Szene beim Antippen erneut aus. Nach jeweils fünf vollständigen Welten erreicht das Wasser einen neuen Abschnitt der Lichtung. Nach 5 entsteht ein Teich, nach 10 ein Wasserfall, nach 15 trägt ein Laternenfest die Melodien aller Welten zusammen.
@@ -341,7 +343,7 @@ Automatisierte Start- und Fundproben ergänzen die Spielprobe. Für jedes geänd
 
 Alle 90 Level besitzen eine eigene Illustration, einen benannten freiwilligen Spielmoment und eine animierte Antwort. Die Momente verwenden wiederverwendbare Bewegungsregeln auf erreichbaren festen Flächen. In 1-1 öffnen drei einzelne Landungen die Blüten. In 1-2 lässt sich ein rollender Apfel vor dem Korb überholen. In 1-3 reagiert der Stamm auf Sprünge im hellen Zeitfenster, in 1-4 warten drei Schnäbel auf Futter. In 9-3 zeigen die Dampfpfeifen eine Lichtfolge zum Nachspielen. Die ursprünglichen Szenen und Fundwege bleiben spielbar. Die Entwurfstabellen beschreiben die angestrebten Geschichten. Ihre einzelnen Bewegungen sind je nach Level als lokale Aktionen, vorhandene Hauptwegszenen oder gesonderte Räume umgesetzt.
 
-Der Zaubergarten öffnet sich aus dem Bilderbuch. Die 90 Stücke werden aus regulären Abschlüssen abgeleitet, auch bei älteren Spielständen. Nach fünf vollständigen Welten erscheint der Teich, nach zehn der Wasserfall und nach fünfzehn das Laternenfest. Vollständige Welten spielen ihre Szene und Melodie erneut ab. Die Gartenansicht verändert weder die Fortsetzung noch die freie Levelwahl.
+Der Zaubergarten hat im Hauptmenü einen eigenen Zugang neben dem Tagebuch. Die 90 Stücke werden aus regulären Abschlüssen abgeleitet, auch bei älteren Spielständen. Nach fünf vollständigen Welten erscheint der Teich, nach zehn der Wasserfall und nach fünfzehn das Laternenfest. Vollständige Welten spielen ihre Szene und Melodie erneut ab. Die Gartenansicht verändert weder die Fortsetzung noch die freie Levelwahl.
 
 Die acht zeitweiligen Formen liegen in 5-4, 6-2, 6-3, 8-1, 11-4, 13-2, 14-4 und 15-5. Markierte Eingänge öffnen sich mit ↓ oder der eingeblendeten Touch-Taste. Dieselbe Eingabe am Ausgang stellt die vorherige Form wieder her. Eigene Bonusräume ergänzen Fisch, Eisscholle und Gewitterimpuls, Spielzeugzug, Basaltbrücke und Zeitbogen sowie Kleinplanet, Zeitspur und Drehzimmer. Ihre normalen Hauptwege bleiben offen.
 

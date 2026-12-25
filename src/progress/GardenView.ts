@@ -88,7 +88,7 @@ export class GardenView {
   private frame(title: string, actions: string, content: string, footer: string) {
     this.music.stop();
     this.root.innerHTML = `<div class="garden-book">
-      <header><button class="garden-exit">‹ Bilderbuch</button><h2>${title}</h2>${actions}</header>
+      <header><button class="garden-exit">‹ Hauptmenü</button><h2>${title}</h2>${actions}</header>
       ${content}
       <footer aria-live="polite">${footer}</footer>
       </div>`;
