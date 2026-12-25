@@ -6,7 +6,7 @@ Das 2D-Jump-and-Run läuft im Browser. Milli sammelt Pilze, entdeckt Nebenwege u
 
 Die Weltwahl stellt die jeweilige Pilzsorte vor. Die [Fundwege](../SIDE_DISCOVERIES.md) beschreiben die freiwillige Aufgabe jedes Levels. Für die Hauptwege und ihre Abnahmekriterien gilt der [Levelplan](../LEVEL_PLAN.md).
 
-Das Tagebuch im Hauptmenü zeigt die sechs Level jeder Welt und die erspielten Bilder. Der Zaubergarten hat einen eigenen Zugang und sammelt für jeden regulären Abschluss ein Stück. Vollständige Welten öffnen wiederholbare Szenen. Freiwillige Begegnungen, Formen, Räume und Medaillen ergänzen die Kampagne. Der [Motivationsplan](../MOTIVATION.md) erläutert Umfang und Prüfstand.
+Das Tagebuch im Hauptmenü zeigt die sechs Level jeder Welt und die erspielten Bilder. Daneben führt „Zaubergarten öffnen“ zur Sammlung. Der erste reguläre Abschluss jedes Levels ergänzt ein Stück. Vollständige Welten öffnen wiederholbare Szenen. Freiwillige Begegnungen, Formen, Räume und Medaillen ergänzen die Kampagne. Der [Motivationsplan](../MOTIVATION.md) erläutert Umfang und Prüfstand.
 
 ## Welten
 

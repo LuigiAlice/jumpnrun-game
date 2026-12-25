@@ -371,7 +371,7 @@ Die freiwilligen Fundwege sind für 1-1 bis 15-5 inszeniert. In 15-6 bleibt der 
 
 - Der reguläre Sieg, Überspringen, Rückkehr aus Bonusräumen, Neuversuch und Tastaturauswahl sind getrennt geprüft. Der Sieg in 15-6 gelingt mit echter Spielphysik ab Start und Laterne.
 - In 1-1 hilft der hohe Pilz nach zwei kurzen Sprüngen. Für den Vergleich schaltet `?sprunghilfe=aus` die Hilfe ab. In 1-5 ist A der Standard. B lässt sich über `?terrassen=lokal` spielen. Die Entscheidung über B bleibt bis zur Spielprobe mit Personen offen.
-- Das neue Gartenstück erscheint in der zweisekündigen Zielvorschau und am Gartentor. Die Wegzeichen in 5-6, 6-1 und 6-2 sowie die Warnungen in 6-6 und 9-6 sind eingebaut.
+- Das neue Gartenstück erscheint in der zweisekündigen Zielvorschau und auf dem grünen Knopf „Zaubergarten öffnen“ neben dem Tagebuch. Die Wegzeichen in 5-6, 6-1 und 6-2 sowie die Warnungen in 6-6 und 9-6 sind eingebaut.
 - In 8-4 gibt es einen Tritt am Klippenausgang. In 11-6 liegt vor der niedrigen Treppe ein sicherer Absatz. Die zweite Laterne steht außerhalb des Irrlichts. Beide Körpergrößen sind an den drei Stellen mit Arcade-Physik geprüft. Die geführte Browserprobe erreichte in 8-4 und 11-6 vom Start sowie in 11-6 von allen drei Laternen aus das Ziel. Der [Versuchsbericht](../scripts/playtest/README.md) nennt die gewählten Eingaben und die verbleibenden Schwierigkeiten.
 
 Die folgenden Beobachtungen beschreiben die Ausgangsfassung. Die Vergleichsgruppe, die Spielproben auf echten Handys und die Bewertung durch fünf Personen stehen noch aus.

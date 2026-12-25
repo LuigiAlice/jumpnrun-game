@@ -22,7 +22,7 @@ An markierten Bonuszugängen öffnet ↓ den Raum. Mit ↓ am Ausgang kehrt Mill
 
 Ein Klick oder Tipp auf „Tagebuch öffnen“ zeigt die gewählte Welt. Am Desktop geht das auch mit T. Wer einen Eintrag auswählt, kann das Level anschließend im Menü starten. Beim Schließen mit der Schaltfläche oder Esc bleibt die bisherige Auswahl erhalten.
 
-Das Gartentor im Hauptmenü zeigt die 15 Welten. Der erste Abschluss zeigt das neue Gartenstück neben der Zielvorschau. Am Gartentor erscheint das zuletzt erspielte Motiv. Tippen oder Auswählen zeigt die Aktion und bietet den Start des Levels an. Eine verdiente Federkappe lässt sich dort an- und ablegen.
+Klicke oder tippe im Hauptmenü neben dem Tagebuch auf „Zaubergarten öffnen“. Am Desktop öffnet auch G die Übersicht der 15 Welten. Der erste Abschluss zeigt das neue Gartenstück neben der Zielvorschau. Auf dem grünen Knopf erscheint das zuletzt erspielte Motiv. Tippen oder Auswählen zeigt die Aktion und bietet den Start des Levels an. Eine verdiente Federkappe lässt sich dort an- und ablegen.
 
 ## Pilze und Schatztruhen
 

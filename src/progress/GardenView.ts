@@ -2,10 +2,42 @@ import { BIOME_MUSIC, midiToFreq } from '../audio/biomeMusic';
 import type { Biome } from '../data/levels';
 import { albumWorldColours } from './albumArt';
 import { CAMPAIGN_LEVELS, type CampaignProgress } from './campaignProgress';
-import { gardenScenes, gardenState } from './garden';
-import { actors, apple, companions, festivalLantern, pieceArt, robin } from './gardenArt';
+import { gardenPiece, gardenScenes, gardenState } from './garden';
+import { actors, apple, companions, festivalLantern, gardenPieceDataUrl, pieceArt, robin } from './gardenArt';
 import { gardenRewardLabel, getGardenRewards, setFeatherCapEquipped, type EncounterKind } from './gardenRewards';
 import './garden.css';
+
+/** The neutral flower is a menu icon. Only a finished level supplies a collectible. */
+export function gardenButton(progress: CampaignProgress): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.id = 'garden-gate';
+  button.type = 'button';
+  button.setAttribute('aria-haspopup', 'dialog');
+  const index = progress.lastCompletedIndex;
+  const piece = index === null ? undefined : gardenPiece(index);
+  const count = progress.completed.length;
+  button.innerHTML = `
+    <svg viewBox="0 0 48 44" aria-hidden="true">
+      <g stroke="#24583f" stroke-width="2.2" stroke-linejoin="round">
+        <path d="M24 39V19M24 39Q8 40 6 26Q19 24 24 39Q29 23 43 26Q40 40 24 39" fill="#97d64d"/>
+        <path d="M24 5C33-2 39 5 35 12C46 14 42 25 33 23C32 33 21 33 19 25C8 30 4 19 12 14C4 6 16-2 24 5Z" fill="#ffefbe"/>
+        <circle cx="24" cy="15" r="7" fill="#ffb331"/>
+      </g>
+    </svg>
+    <img alt="" hidden>
+    <span>Zaubergarten öffnen<small></small></span>
+    <i aria-hidden="true">›</i>`;
+  if (index !== null) {
+    button.querySelector('svg')!.remove();
+    const image = button.querySelector('img')!;
+    image.src = gardenPieceDataUrl(index);
+    image.hidden = false;
+  }
+  button.querySelector('small')!.textContent = piece?.name ?? `${count}/${CAMPAIGN_LEVELS} Stücke`;
+  const detail = piece ? ` · ${piece.name}` : '';
+  button.setAttribute('aria-label', `Zaubergarten öffnen${detail} · ${count} von ${CAMPAIGN_LEVELS} Stücken`);
+  return button;
+}
 
 type Garden = ReturnType<typeof gardenState>;
 type World = Garden['worlds'][number];
@@ -41,7 +73,7 @@ export class GardenView {
   private readonly previousFocus = document.activeElement;
   private readonly music = new GardenMusic();
   private world?: World;
-  private readonly touchMenu = document.getElementById('touch-menu');
+  private readonly menu = document.querySelector<HTMLElement>('#touch-menu, .desktop-collection');
 
   constructor(progress: CampaignProgress, private labels: string[], private biomes: Biome[],
     private close: () => void, private play: (index: number) => void) {
@@ -73,7 +105,7 @@ export class GardenView {
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       }
     };
-    if (this.touchMenu) this.touchMenu.inert = true;
+    if (this.menu) this.menu.inert = true;
     document.body.append(this.root);
     this.map();
   }
@@ -81,7 +113,7 @@ export class GardenView {
   destroy() {
     this.music.stop();
     this.root.remove();
-    if (this.touchMenu) this.touchMenu.inert = false;
+    if (this.menu) this.menu.inert = false;
     if (this.previousFocus instanceof HTMLElement) this.previousFocus.focus();
   }
 

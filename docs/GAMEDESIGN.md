@@ -533,7 +533,7 @@ Freiwillige Fundfolgen geben den Wegen ein zweites Ziel. Ihre Markierungen reagi
 
 ## Zaubergarten und freiwillige Räume
 
-Im Hauptmenü öffnet das Gartentor eine Übersicht der 15 Welten. Reguläre Abschlüsse füllen die 90 Plätze. Sechs Stücke einer Welt ermöglichen ihre wiederholbare Szene. Nach fünf, zehn und fünfzehn vollständigen Welten erscheinen Teich, Wasserfall und Laternenfest. Die Auswahl bietet Hinweise und startet auf Wunsch das zugehörige Level.
+Im Hauptmenü steht der grüne Knopf „Zaubergarten öffnen“ neben dem Tagebuch. Ein Klick oder Tipp darauf öffnet die Übersicht der 15 Welten. Reguläre Abschlüsse füllen die 90 Plätze. Sechs Stücke einer Welt ermöglichen ihre wiederholbare Szene. Nach fünf, zehn und fünfzehn vollständigen Welten erscheinen Teich, Wasserfall und Laternenfest. Die Auswahl bietet Hinweise und startet auf Wunsch das zugehörige Level.
 
 Markierungen im Level reagieren auf Landungen, Bewegung, Pausen oder andere Aktionen. An gesonderten Eingängen öffnet ↓ einen freiwilligen Raum. Auf Touchgeräten erscheint dafür eine Kontexttaste. Zeitweilige Formen, bewegliche Träger und die kurzen Bonusräume lassen sich verlassen, ohne den Hauptweg zu verändern. Die Perlenkammer und die Räume mit veränderter Schwerkraft verwenden eigene Spielzeit und setzen danach am Eingang fort.
 

@@ -205,7 +205,9 @@ Vor Änderungen an Levelhöhepunkten und Übergängen den [Motivationsplan](docs
 
 ## Motivation und Bilderbuch (R-101 bis R-105)
 
-„Tagebuch öffnen“ zeigt Millis Bilderbuch für die gewählte Welt. Am Desktop funktioniert auch T. Das Tagebuch liest den vorhandenen Spielstand. Ein Eintrag übernimmt nur die Levelwahl. Schließen und Esc erhalten die vorherige Auswahl. Den separaten Zugang zum Zaubergarten beibehalten. Tests in `e2e/diary.test.ts`.
+„Tagebuch öffnen“ zeigt Millis Bilderbuch für die gewählte Welt. Am Desktop funktioniert auch T. Das Tagebuch liest den vorhandenen Spielstand. Ein Eintrag übernimmt nur die Levelwahl. Schließen und Esc erhalten die vorherige Auswahl. Tests in `e2e/diary.test.ts`.
+
+„Zaubergarten öffnen“ steht als grüner Knopf neben dem Tagebuch. Klick, Tipp und am Desktop G öffnen dieselbe Gartenübersicht. Das neutrale Gartensymbol weicht nach dem ersten Abschluss dem jeweils letzten Gartenstück. Tests in `e2e/magic-garden.test.ts` (R-107).
 
 `EarlyMainMoments`, `MiddleJourney` und die späten Regieszenen reagieren auf echte Spielaktionen. Bei Änderungen die geometrischen Prüfungen und die Szenenreaktionen erhalten. `RouteMemory` erfasst bestätigte Landungen auf getrennten Wegen. `campaignProgress` speichert Abschlüsse und beobachtete Varianten lokal. `GoalPreviewCard` verwendet dieselben Illustrationen wie das Bilderbuch. Nach gesperrtem Zielkontakt und beim Levelüberspringen keinen Abschluss speichern. Die Spielproben im [Motivationsplan](docs/MOTIVATION.md) bleiben Teil der Gestaltung.
 

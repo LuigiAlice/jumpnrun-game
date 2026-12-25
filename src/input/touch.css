@@ -100,7 +100,7 @@ html.touch #game-container { height:100dvh; touch-action:none }
   text-shadow: 0 3px #315873; letter-spacing: 1px;
 }
 #touch-menu .selection {
-  width: min(100%, 536px); display: grid; grid-template-columns:minmax(0,1fr); gap: clamp(8px, 3vh, 20px);
+  width: min(100%, 536px); container-type:inline-size; display: grid; grid-template-columns:minmax(0,1fr); gap: clamp(8px, 3vh, 20px);
   padding: clamp(10px, 4vh, 24px); background: #fffcf0f5;
   border-radius: 26px; border: 2px solid white; box-shadow: 0 6px 0 #31587340;
 }
@@ -121,13 +121,16 @@ html.touch #game-container { height:100dvh; touch-action:none }
 #touch-menu [hidden] { display:none !important; }
 #touch-menu .album-title {
   color:#38565a; text-align:center; font:700 clamp(16px,4.2vh,22px) 'Fredoka','Trebuchet MS',sans-serif;
-  display:flex; gap:6px; align-items:center; justify-content:center;
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:7px; align-items:center;
+}
+#touch-menu .album-title:has(#last-completed:not([hidden])) {
+  grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) auto;
 }
 #touch-menu #last-completed {
-  display:flex; align-items:center; gap:4px; height:36px; white-space:nowrap; min-height:0;
-  padding:0 6px; border-radius:8px; box-shadow:none; font-size:13px;
+  display:flex; align-items:center; justify-content:center; width:86px; height:40px; min-height:0;
+  padding:0 4px; border-radius:8px; box-shadow:none; font-size:13px;
 }
-#touch-menu #last-completed img { width:27px; height:21px; border-radius:3px; }
+#touch-menu .album-title:has(#last-completed:not([hidden])) :is(#garden-gate,#open-diary) { font-size:14px; }
 #touch-menu .album-panorama { height:clamp(22px, 8vh, 44px); border-radius:8px; overflow:hidden; }
 #touch-menu .album-panorama img { display:block; width:100%; height:100%; object-fit:fill; }
 #touch-menu .album-caption { text-align:center; font:600 clamp(12px,3.3vh,17px) 'Trebuchet MS',sans-serif; }
@@ -148,7 +151,7 @@ html.touch #game-container { height:100dvh; touch-action:none }
 }
 #touch-menu #continue-level { background:#ffe193; border-color:#db9e46; box-shadow:0 3px #db9e46; }
 #touch-menu .selection { gap:clamp(5px,2vh,15px); }
-@media (max-height:500px) {
+@media (max-height:540px) {
   #touch-menu { gap:4px; }
   #touch-menu .selection { gap:4px; padding:10px; }
   #touch-menu .find-hint { display:none; }
@@ -159,7 +162,7 @@ html.touch #game-container { height:100dvh; touch-action:none }
   #touch-menu .levels button img, #touch-menu .album-empty { height:29px; }
 }
 @media (max-height:360px) {
-  #touch-menu .album-title { font-size:15px; }
+  #touch-menu #garden-gate, #touch-menu #open-diary { height:40px; }
   #touch-menu .album-caption { font-size:12px; }
   #touch-menu .album-panorama { height:16px; }
   #touch-menu #album-variant { height:30px; min-height:30px; font-size:14px; }
@@ -170,7 +173,11 @@ html.touch #game-container { height:100dvh; touch-action:none }
     height:38px; min-height:38px;
   }
 }
-@media (max-height:238px) {
+@media (max-height:310px) {
+  #touch-menu .album-panorama, #touch-menu .selection:has(#album-variant:not([hidden])) .album-caption { display:none; }
+  #touch-menu .selection { padding:6px; gap:3px; }
+}
+@media (max-height:255px) {
   #touch-menu .album-caption, #touch-menu .album-panorama { display:none; }
   #touch-menu .selection { gap:3px; padding:6px; }
   #touch-menu .levels button { height:43px; }
@@ -183,7 +190,7 @@ html.touch #game-container { height:100dvh; touch-action:none }
 #touch-menu button:focus-visible, #touch-menu select:focus-visible {
   outline:3px solid #264955; outline-offset:3px; box-shadow:0 0 0 5px #ffd144;
 }
-@media (max-height: 238px) { #touch-menu h1 { display: none; } }
+@media (max-height: 255px) { #touch-menu h1 { display: none; } }
 @media (max-width: 355px) { #touch-menu .levels { grid-template-columns: repeat(3, 1fr); } }
 #fullscreen-toggle {
   position:fixed; z-index:8; top:max(6px,env(safe-area-inset-top)); right:max(8px,env(safe-area-inset-right));
@@ -208,12 +215,22 @@ body:has(#touch-controls) #fullscreen-toggle span { display:none }
 #touch-menu .milli { position:absolute; width:min(15vw, 29dvh); right:calc(50% + 271px); bottom:22%; pointer-events:none; }
 @media (max-width:740px) { #touch-menu .milli { display:none; } }
 
-#touch-menu #garden-gate small { max-width:110px; overflow:hidden; text-overflow:ellipsis; }
-@media (max-width:560px) {
-  #touch-menu #last-completed img, #touch-menu #open-diary small { display:none; }
-  #touch-menu #last-completed { white-space:normal; }
+/* Leave the fullscreen control outside the top row on short phones. */
+@media (max-width:650px) and (max-height:400px) {
+  body:has(#fullscreen-toggle:not([hidden])) #touch-menu {
+    padding-right:calc(max(8px,env(safe-area-inset-right)) + 50px);
+  }
 }
-@media (max-height:430px) {
+@container (max-width:490px) {
+  #touch-menu #last-completed { width:64px; }
+  #touch-menu #open-diary small { display:none; }
+}
+@container (max-width:440px) {
+  #touch-menu #garden-gate i, #touch-menu #open-diary i { display:none; }
+  #touch-menu #open-diary { white-space:normal; }
+  #touch-menu #garden-gate small { display:none; }
+}
+@media (max-height:660px) {
   #touch-menu .selection:has(#continue-level:not([hidden])) {
     grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:8px;
   }

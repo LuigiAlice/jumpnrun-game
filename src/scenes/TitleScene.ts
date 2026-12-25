@@ -1,5 +1,5 @@
 import { diaryButton, showDiary } from '../progress/DiaryView';
-import { GardenView } from '../progress/GardenView';
+import { gardenButton, GardenView } from '../progress/GardenView';
 import { FUNGI } from '../art/forestFinds';
 import Phaser from 'phaser';
 import { MusicPlayer } from '../audio/musicPlayer';
@@ -9,12 +9,10 @@ import { type Biome } from '../data/levels/index';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config';
 import { startGameFromTitle } from '../sceneNav';
 import {
-    CAMPAIGN_LEVELS, CAMPAIGN_WORLDS, LEVELS_PER_WORLD, levelNumber, readCampaignProgress,
+    CAMPAIGN_WORLDS, LEVELS_PER_WORLD, levelNumber, readCampaignProgress,
     type AlbumVariant, type CampaignProgress,
 } from '../progress/campaignProgress';
 import { albumCaption, albumVariants, drawAlbumArt, drawWorldPanorama } from '../progress/albumArt';
-import { gardenPiece } from '../progress/garden';
-import { addGardenPieceImage, gardenPieceDataUrl } from '../progress/gardenArt';
 
 interface BiomeButton {
     button: Phaser.GameObjects.Container;
@@ -48,6 +46,7 @@ export class TitleScene extends Phaser.Scene {
     private garden?: GardenView;
     private progress!: CampaignProgress;
     private diaryGate!: HTMLButtonElement;
+    private gardenGate!: HTMLButtonElement;
     private diary?: HTMLDialogElement;
     private albumBanner?: Phaser.GameObjects.Graphics;
     private variantButton?: Phaser.GameObjects.Text;
@@ -91,19 +90,22 @@ export class TitleScene extends Phaser.Scene {
         // zerstörte Game-Objekte enthalten, was zu Fehlern führt.
         this.biomeButtons = [];
         this.levelButtons = [];
+        this.progress = readCampaignProgress();
         this.diaryGate = diaryButton();
+        this.gardenGate = gardenButton(this.progress);
+        this.gardenGate.onclick = () => this.openGarden();
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             this.diary?.close();
             this.diary?.remove();
             this.diary = undefined;
             this.diaryGate.remove();
+            this.gardenGate.remove();
         });
         this.albumBanner = undefined;
         this.variantButton = undefined;
         this.lastAlbumArt = undefined;
         this.selectedBiome = 0;
         this.selectedLevel = 0;
-        this.progress = readCampaignProgress();
         this.thumbnailUrls.clear();
         this.variantCursor.clear();
         const initialIndex = this.progress.resumeIndex ?? this.progress.lastCompletedIndex ?? 0;
@@ -143,17 +145,23 @@ export class TitleScene extends Phaser.Scene {
         card.fillStyle(0xfffcf0, 0.93).fillRoundedRect(252, 248, 696, 368, 28);
         card.lineStyle(2, 0xffffff, 0.95).strokeRoundedRect(252, 248, 696, 368, 28);
         card.lineStyle(2, 0xb9cbbb, 0.55).lineBetween(centerX, 315, centerX, 527);
-        this.diaryGate.className = 'desktop-diary';
+        const shortcuts = document.createElement('div');
+        shortcuts.className = 'desktop-collection';
         this.diaryGate.setAttribute('aria-keyshortcuts', 'T');
+        this.gardenGate.setAttribute('aria-keyshortcuts', 'G');
         this.diaryGate.onclick = () => this.openDiary();
-        document.body.append(this.diaryGate);
-        const alignBook = () => {
+        shortcuts.append(this.diaryGate, this.gardenGate);
+        document.body.append(shortcuts);
+        const alignShortcuts = () => {
             const scale = this.scale.displaySize.width / GAME_WIDTH;
-            this.diaryGate.style.transform = `translate(-50%, -50%) scale(${scale}) translateY(-145px)`;
+            shortcuts.style.transform = `translate(-50%, -50%) scale(${scale}) translateY(-145px)`;
         };
-        alignBook();
-        this.scale.on('resize', alignBook);
-        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off('resize', alignBook));
+        alignShortcuts();
+        this.scale.on('resize', alignShortcuts);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            this.scale.off('resize', alignShortcuts);
+            shortcuts.remove();
+        });
         this.albumBanner = this.add.graphics().setPosition(285, 281).setVisible(false);
 
         this.add.text(centerX, 60, 'Milli und das Zauberkörbchen', {
@@ -176,7 +184,6 @@ export class TitleScene extends Phaser.Scene {
         this.createVariantButton();
         this.createContinueButton();
         this.createLastCompletedButton();
-        this.createGardenGate();
         this.input.keyboard?.on('keydown-G', this.openGarden, this);
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown-G', this.openGarden, this));
 
@@ -217,7 +224,6 @@ export class TitleScene extends Phaser.Scene {
 
     private openGarden() {
         if (this.garden || this.diary) return;
-        this.diaryGate.inert = true;
         this.stopMusic();
         this.input.enabled = false;
         this.garden = new GardenView(this.progress, this.BIOME_LABELS, this.BIOME_NAMES,
@@ -227,35 +233,7 @@ export class TitleScene extends Phaser.Scene {
     private closeGarden() {
         this.garden?.destroy();
         this.garden = undefined;
-        this.diaryGate.inert = false;
         this.input.enabled = true;
-    }
-
-    private createGardenGate() {
-        const index = this.progress.lastCompletedIndex;
-        const piece = index === null ? undefined : gardenPiece(index);
-        const gate = this.add.container(242, 657);
-        const background = this.add.graphics()
-            .fillStyle(0x527e78, 0.18).fillRoundedRect(-142, -31, 284, 62, 16)
-            .fillStyle(0x216956, 1).fillRoundedRect(-142, -35, 284, 62, 16)
-            .lineStyle(2, 0xb9e8d2, 0.9).strokeRoundedRect(-142, -35, 284, 62, 16);
-        const title = this.add.text(-74, -14, 'Zaubergarten [G]', {
-            fontFamily: 'Fredoka, Trebuchet MS, sans-serif', fontSize: '18px', color: '#ffffff',
-        }).setOrigin(0, 0.5);
-        const name = this.add.text(-74, 10, piece
-            ? `${piece.name} · ${this.progress.completed.length}/${CAMPAIGN_LEVELS}`
-            : `Noch kein Stück · ${this.progress.completed.length}/${CAMPAIGN_LEVELS}`, {
-            fontFamily: 'Trebuchet MS, sans-serif', fontSize: '13px', color: '#e5f7df',
-        }).setOrigin(0, 0.5);
-        gate.add([background, title, name]);
-        if (index !== null) {
-            addGardenPieceImage(this, index, -105, -4, 45, 42, image => {
-                image.setPosition(-105, -4);
-                gate.add(image);
-            });
-        }
-        gate.setSize(284, 62).setInteractive({ useHandCursor: true });
-        gate.on('pointerdown', () => this.openGarden());
     }
 
     private handleTitleKey(event: KeyboardEvent) {
@@ -264,7 +242,7 @@ export class TitleScene extends Phaser.Scene {
             if (!event.repeat) this.openDiary();
             return;
         }
-        if (event.target === this.diaryGate && event.key === 'Enter') return;
+        if ((event.target === this.diaryGate || event.target === this.gardenGate) && event.key === 'Enter') return;
         if (event.key.startsWith('Arrow')) this.game.canvas.focus();
         if (event.key === 'ArrowLeft') {
             event.preventDefault();
@@ -298,8 +276,7 @@ export class TitleScene extends Phaser.Scene {
           <h1>Milli und das Zauberkörbchen</h1>
           <div class="selection">
             <div class="album-title">
-              <button id="garden-gate"><img alt=""><span><b>Zaubergarten</b><small></small></span></button>
-              <button id="last-completed" hidden><img alt=""><span></span></button>
+              <button id="last-completed" hidden></button>
             </div>
             <div class="album-panorama" hidden><img alt="Vollständiges Weltbild"></div>
             <div class="worlds">
@@ -314,36 +291,23 @@ export class TitleScene extends Phaser.Scene {
             <button id="continue-level" hidden></button>
             <div class="find-hint"></div>
           </div>`;
-        menu.querySelector('.album-title')!.prepend(this.diaryGate);
+        menu.querySelector('.album-title')!.prepend(this.diaryGate, this.gardenGate);
         this.diaryGate.onclick = () => this.openDiary(refresh);
-        menu.querySelector<HTMLButtonElement>('#garden-gate')!.onclick = () => this.openGarden();
         const select = menu.querySelector('select')!;
         this.BIOME_LABELS.forEach((name, i) => select.add(new Option(`Welt ${i + 1} · ${name}`, String(i))));
         const start = menu.querySelector<HTMLButtonElement>('#start-level')!;
         const resume = menu.querySelector<HTMLButtonElement>('#continue-level')!;
         const variantButton = menu.querySelector<HTMLButtonElement>('#album-variant')!;
         const lastButton = menu.querySelector<HTMLButtonElement>('#last-completed')!;
-        const gardenGate = menu.querySelector<HTMLButtonElement>('#garden-gate')!;
         const levels = menu.querySelector('.levels')!;
         const refresh = () => {
             select.selectedIndex = this.selectedBiome;
             const first = this.selectedBiome * LEVELS_PER_WORLD;
             const finished = this.progress.completed.filter(i => i >= first && i < first + LEVELS_PER_WORLD).length;
-            const gardenIndex = this.progress.lastCompletedIndex;
-            const gardenItem = gardenIndex === null ? undefined : gardenPiece(gardenIndex);
-            const gardenImage = gardenGate.querySelector('img')!;
-            gardenImage.hidden = gardenIndex === null;
-            if (gardenIndex !== null) gardenImage.src = gardenPieceDataUrl(gardenIndex);
-            gardenGate.querySelector('small')!.textContent = gardenItem?.name ??
-                `Noch kein Stück · ${this.progress.completed.length}/${CAMPAIGN_LEVELS}`;
-            gardenGate.setAttribute('aria-label', gardenItem
-                ? `Zaubergarten · ${gardenItem.name} · ${this.progress.completed.length} von ${CAMPAIGN_LEVELS} Stücken`
-                : `Zaubergarten · ${this.progress.completed.length} von ${CAMPAIGN_LEVELS} Stücken`);
             const last = this.progress.lastCompletedIndex;
             lastButton.hidden = last === null;
             if (last !== null) {
-                lastButton.querySelector('img')!.src = this.thumbnail(last);
-                lastButton.querySelector('span')!.textContent = `Zuletzt · ${levelNumber(last)}`;
+                lastButton.textContent = `Zuletzt · ${levelNumber(last)}`;
             }
             const panorama = menu.querySelector<HTMLElement>('.album-panorama')!;
             panorama.hidden = finished !== LEVELS_PER_WORLD;

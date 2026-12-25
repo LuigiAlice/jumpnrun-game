@@ -172,7 +172,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-105** – Freiwillige Fundfolgen reagieren auf die vorgesehenen Aktionen und zeigen eine örtliche, einmalige Belohnung. Sie bleiben ohne Einfluss auf den Zugang zum Hauptziel. Die Bossarena in 15-6 behält ihren eigenen Abschluss.
 - **R-106** – Die Projektdokumentation bleibt mit dem Spielstand konsistent: Markdown-Links zeigen nur auf Dateien, die nach einem Checkout vorhanden sind; Spieltitel und Figuren entsprechen dem Browserstand; Standardphysik, Welt- und Levelzuordnung, Fundfolge in Kampagnenreihenfolge und die Landungsanzahl in 11-1 sind dokumentiert.
 
-- **R-107** – Reguläre Abschlüsse ergänzen genau ein Gartenstück je Level. Das Gartentor zeigt das Motiv des zuletzt abgeschlossenen Levels, bei leerem Spielstand bleibt es neutral. Vollständige Welten öffnen wiederholbare Szenen. Nach fünf, zehn und fünfzehn vollständigen Welten erscheinen Teich, Wasserfall und Fest. Die freie Levelwahl bleibt erhalten.
+- **R-107** – Reguläre Abschlüsse ergänzen genau ein Gartenstück je Level. Der grüne Knopf „Zaubergarten öffnen“ neben dem Tagebuch führt per Klick oder Tipp zur Gartenübersicht. Auch im kleinen Handyquerformat bleiben beide Knöpfe und die Levelwahl ohne Scrollen erreichbar. Am Desktop funktioniert auch G. Bei leerem Spielstand zeigt der Knopf ein neutrales Gartensymbol, sonst das Motiv des zuletzt abgeschlossenen Levels. Vollständige Welten öffnen wiederholbare Szenen. Nach fünf, zehn und fünfzehn vollständigen Welten erscheinen Teich, Wasserfall und Fest. Die freie Levelwahl bleibt erhalten.
 - **R-108** – Alle 90 Level haben eine erreichbare feste Fläche für einen freiwilligen Spielmoment. Blüten und Apfelrennen reagieren auf tatsächliche Landungen. Die Hauptwege bleiben zugänglich.
 - **R-109** – Acht zeitweilige Formen sind über markierte Räume erreichbar. Eingabe, Ausgang, Tod und Neustart stellen die reguläre Figur mit sicherer Fußposition wieder her.
 - **R-110** – Freiwillige Begegnungen, drei Blattkristalle, Gänserettung, Perlenkammer und Medaillen vergeben ihre Zusatzbelohnungen ohne Duplikate. Die Federkappe ist im Garten an- und ablegbar.
@@ -550,6 +550,9 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-024 | Kein Sieg durch N | e2e/campaign-rules.test.ts | skipping gives no bonus |
 | R-081 | Mitgebrachte Pilze und Neustart | e2e/campaign-rules.test.ts | terrace trial counts local finds |
 | R-102 | Vorschau mit Gartenstück | tests/GoalPreview.test.ts | shows the newly earned garden piece |
+| R-107 | Gartenzugang am Desktop | e2e/magic-garden.test.ts | desktop garden gate opens by click |
+| R-107 | Gartenzugang im Querformat | e2e/magic-garden.test.ts | touch garden gate fits beside the diary |
+| R-107 | Kleine Handybildschirme und Vollbildtaste | e2e/magic-garden.test.ts | short landscape keeps all menu actions clear of fullscreen |
 | R-107 | Gartenmotiv im Menü | e2e/magic-garden.test.ts | garden gate shows an earned piece |
 | R-112 | Levelwahl | e2e/menu-keyboard.test.ts | desktop arrows choose a level |
 | R-112 | Touchmenü mit Tastatur | e2e/menu-keyboard.test.ts | arrows move focus |

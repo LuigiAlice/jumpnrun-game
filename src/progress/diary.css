@@ -7,7 +7,11 @@
   font:700 22px/1 'Fredoka','Trebuchet MS',sans-serif;
   height:48px; white-space:nowrap; user-select:none;
 }
-#open-diary.desktop-diary { position:fixed; left:50%; top:50%; z-index:4; }
+.desktop-collection {
+  position:fixed; left:50%; top:50%; z-index:4;
+  display:grid; grid-template-columns:repeat(2, 336px); gap:14px;
+}
+.desktop-collection #open-diary { font-size:21px; padding:0 .45em; }
 #open-diary svg { width:1.9em; flex:none; transform:rotate(-8deg); }
 #open-diary i { font:700 1.45em/1 'Trebuchet MS',sans-serif; }
 #open-diary small {
@@ -20,17 +24,11 @@
   outline:3px solid #184556; outline-offset:3px;
 }
 #touch-menu #open-diary {
-  font-size:clamp(14px,1.8vw,16px); gap:.32em; height:42px; padding:0 .48em;
+  font-size:clamp(14px,1.8vw,16px); gap:.3em; height:44px; padding:0 .32em;
   border-radius:12px; box-shadow:inset 0 2px #fff3bd,0 2px #a6542b;
 }
 #touch-menu #open-diary small { font-size:12px; }
 
-@media (max-width:510px) {
-  #touch-menu #open-diary { white-space:normal; }
-}
-@media (max-height:350px) {
-  #touch-menu #open-diary { height:36px; }
-}
 #diary {
   margin:auto; padding:clamp(8px,2.5dvh,24px); width:min(920px,95vw); max-width:none;
   border:solid clamp(4px,.95dvh,8px) #925033; border-radius:24px;

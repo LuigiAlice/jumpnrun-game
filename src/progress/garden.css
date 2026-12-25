@@ -1,10 +1,30 @@
-#touch-menu #garden-gate {
-  display:flex; align-items:center; gap:5px; height:36px; min-height:0; padding:2px 7px; border-radius:9px;
-  background: #167965; color: white; font-size: 13px; box-shadow: none;
+#garden-gate, #touch-menu #garden-gate {
+  display:flex; align-items:center; justify-content:center; gap:.55em;
+  height:48px; padding:0 .45em; border:2px solid #104f3f; border-radius:18px;
+  background:linear-gradient(#2c936c,#11624f); color:white;
+  box-shadow:inset 0 3px #68c59a,0 4px #0e4b40,0 7px 8px #18372d33;
+  font:700 21px/1 'Fredoka','Trebuchet MS',sans-serif;
+  cursor:pointer; touch-action:none; user-select:none;
 }
-#touch-menu #garden-gate img { width:32px; height:30px; object-fit:contain; }
-#touch-menu #garden-gate > span { display:grid; line-height:1.05; text-align:left; }
-#touch-menu #garden-gate small { font:600 10px/1.1 'Trebuchet MS',sans-serif; color:#e5f7df; white-space:nowrap; }
+#garden-gate svg, #garden-gate img {
+  flex:none; width:1.88em; height:1.88em; object-fit:contain; filter:drop-shadow(0 1px 1px #13392855);
+}
+#garden-gate img[hidden] { display:none; }
+#garden-gate > span { min-width:0; text-align:left; }
+#garden-gate small {
+  display:block; font:600 13px/1.15 'Trebuchet MS',sans-serif;
+  color:#fff1b9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#garden-gate i { font:700 1.45em/1 'Trebuchet MS',sans-serif; color:#fff1b9; }
+#garden-gate:hover { filter:brightness(1.09); }
+#garden-gate:hover :is(svg,img) { transform:rotate(6deg); }
+#garden-gate:active { filter:brightness(.93); }
+#garden-gate:focus-visible { outline:3px solid #184556; outline-offset:3px; }
+#touch-menu #garden-gate {
+  font-size:clamp(14px,1.8vw,16px); gap:.3em; height:44px; padding:0 .32em;
+  border-radius:12px; box-shadow:inset 0 2px #68c59a,0 2px #0e4b40;
+}
+#touch-menu #garden-gate small { font-size:11px; }
 #magic-garden {
   position: fixed; inset: 0; z-index: 20; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items: center;
   background: linear-gradient(#1b465cac, #143331c4);
