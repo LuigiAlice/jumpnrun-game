@@ -109,7 +109,7 @@ describe('Safe goal finish', () => {
     expect(recordLevelCompletion).toHaveBeenCalledOnce();
     expect(recordLevelCompletion).toHaveBeenCalledWith(0, undefined);
     expect(showGoalPreview).toHaveBeenCalledOnce();
-    expect(showGoalPreview).toHaveBeenCalledWith(unlocked.scene, 0, 90);
+    expect(showGoalPreview).toHaveBeenCalledWith(unlocked.scene, 0, 90, true);
   });
 
   it('records an observed scene or the confirmed route without inventing a variant', () => {

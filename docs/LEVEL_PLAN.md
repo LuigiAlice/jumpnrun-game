@@ -1,5 +1,7 @@
 # Level Design Plan: Vielfalt statt Gleichförmigkeit
 
+[Zum Verbesserungsplan für Milli](#verbesserungsplan-für-milli)
+
 Bodengegner erhalten beim Laden eine Fußposition auf sichtbaren Flächen. In 4-5 bleiben alle 17 Wächter auf Schnee und Eis. Die Laufzeitprüfung steht in `e2e/enemy-ground.test.ts`.
 
 
@@ -362,3 +364,62 @@ Der [Motivationsplan](MOTIVATION.md) beschreibt für jedes Level die besondere S
 Die Zielvorschau und Millis Bilderbuch sind umgesetzt. Die Reaktionen und Routenbeobachtung stehen in den jeweiligen Szenen und in `RouteMemory`. Für die Bewertung der Motivation sind die Spielproben im [Motivationsplan](MOTIVATION.md) vorgesehen.
 
 Die freiwilligen Fundwege sind für 1-1 bis 15-5 inszeniert. In 15-6 bleibt der Bossabschluss bestehen. Die [Fundübersicht](SIDE_DISCOVERIES.md) nennt die Aktionen. Mit der Offline-Spielprobe lassen sich die Fundfolgen in Phaser ab vorbereiteten Stationen prüfen. Die Browser- und Sichtprüfung bleibt Teil der weiteren Spielproben.
+
+## Verbesserungsplan für Milli
+
+**Umsetzungsstand vom 25. Dezember 2026** · Grundlage des Plans war der Quellstand `7ec36b2`. Die [Anforderungen](REQUIREMENTS.md) und die [Spielproben](../scripts/playtest/README.md) dokumentieren die umgesetzten Regeln.
+
+- Der reguläre Sieg, Überspringen, Rückkehr aus Bonusräumen, Neuversuch und Tastaturauswahl sind getrennt geprüft. Der Sieg in 15-6 gelingt mit echter Spielphysik ab Start und Laterne.
+- In 1-1 hilft der hohe Pilz nach zwei kurzen Sprüngen. Für den Vergleich schaltet `?sprunghilfe=aus` die Hilfe ab. In 1-5 ist A der Standard. B lässt sich über `?terrassen=lokal` spielen. Die Entscheidung über B bleibt bis zur Spielprobe mit Personen offen.
+- Das neue Gartenstück erscheint in der zweisekündigen Zielvorschau und am Gartentor. Die Wegzeichen in 5-6, 6-1 und 6-2 sowie die Warnungen in 6-6 und 9-6 sind eingebaut.
+- In 8-4 gibt es einen Tritt am Klippenausgang. In 11-6 liegt vor der niedrigen Treppe ein sicherer Absatz. Die zweite Laterne steht außerhalb des Irrlichts. Beide Körpergrößen sind an den drei Stellen mit Arcade-Physik geprüft. Die geführte Browserprobe erreichte in 8-4 und 11-6 vom Start sowie in 11-6 von allen drei Laternen aus das Ziel. Der [Versuchsbericht](../scripts/playtest/README.md) nennt die gewählten Eingaben und die verbleibenden Schwierigkeiten.
+
+Die folgenden Beobachtungen beschreiben die Ausgangsfassung. Die Vergleichsgruppe, die Spielproben auf echten Handys und die Bewertung durch fünf Personen stehen noch aus.
+
+**Ziel für die nächste Version** ist eine erste Welt, in der neue Spieler selbst den hohen Sprung entdecken, verstehen, wann das Zielhaus öffnet, und im Garten ihre erste Riesenblume wiederfinden. Wer scheitert, soll direkt noch einmal spielen können. Der Sieg gehört dem Spieler, der den Burghüter besiegt und das Haus erreicht.
+
+### 1. Zuerst den Spielverlauf absichern
+
+| Priorität | Beobachtung und Vorschlag | Woran wir die Änderung prüfen |
+|---|---|---|
+| Sofort · Sieg | In [GameScene](../src/scenes/GameScene.ts) verwenden `N` und der Zielabschluss denselben Übergang. Überspringen vom erfolgreichen Abschluss trennen. In 15-6 soll `N` zur Levelwahl führen. | In 1-5 führt `N` ohne Abschlussbonus zum nächsten Level. In 15-6 erscheint dabei kein Sieg. In beiden Fällen bleiben Bilderbuch, Garten und „Weiter“ unverändert. Drei echte Sternenstaubtreffer und Hauskontakt lösen genau einen Sieg aus, auch bei freier Levelwahl. |
+| Sofort prüfen · Räume | [Globale Esc-Taste](../src/main.ts) und Raumsteuerung reagieren auf dieselbe Eingabe. In der Perlenkammer (8-2) und auf dem Kleinplaneten (14-2) im Browser nachstellen. Dem Raum beim Verlassen Vorrang geben. | Außerhalb des Vollbilds bringt einmaliges Esc Milli sicher zum Eingang zurück. Zeit, Leben und Punkte bleiben erhalten. Erst ein neuer Tastendruck öffnet das Menü. Auf Touch führt „Zurück“ zum selben Ergebnis. Sichtbarer und vorgelesener Tastenname stimmen überein. |
+| Danach · Neuversuch | Die [Ergebnisansicht](../src/scenes/GameOverScene.ts) bietet „Nochmal“ bereits auf Touch. Am Desktop nach einer Niederlage `R` dafür anbieten. In der Levelwahl einen sichtbaren Tastaturfokus, Pfeile und Eingabe ergänzen. | Ohne Maus 3-1 wählen, alle Leben verlieren und direkt wieder in 3-1 mit drei Leben und null Punkten beginnen. Esc und Leertaste führen weiterhin zur Auswahl. |
+
+**Beleg aus der Offline-Probe.** Eine gezielte Variante der [Phaser-Spielprobe](../scripts/playtest/README.md) mit echter Ergebnisszene startete 15-6 mit drei Boss-Lebenspunkten, null Punkten und 600 Sekunden. Eine simulierte Eingabe von `N` löste den Sieg mit 1.600 Punkten aus. Die Probe prüfte den Szenenwechsel ohne Bildausgabe. Für den regulären Sieg zusätzlich vom Start und vom Kontrollpunkt spielen, einmal den Zauberstab verlieren und erneut beschaffen.
+
+### 2. Die Blumenwiese als zusammenhängende Spielprobe
+
+Zuerst die aktuelle Fassung von 1-1 bis zum Einstieg in 2-1 spielen lassen. Dann pro Vergleich nur **eine** Änderung erproben. So lässt sich erkennen, welche Hilfe tatsächlich etwas bewirkt.
+
+**1-1 und 1-2 · Die Höhe selbst wählen.** An der ersten sicheren Hügelroute einen vorhandenen hohen Pilz als Sprungziel hervorheben. Nach zwei zu kurzen Versuchen einmal „Für den hohen Sprung gedrückt halten“ zeigen. Der untere Weg bleibt offen. Beim Apfelrennen in 1-2 beobachten, ob die Spieler die Sprunghöhe selbst variieren. Wenn sie schon in der Ausgangsfassung sicher zwischen beiden Höhen wechseln, den Hinweis weglassen.
+
+**1-5 · Welche Pilze öffnen das Haus?** Im Offline-Vergleich war das Haus beim Direktstart mit null Pilzen gesperrt. Nach einem vorbereiteten Abschluss von 1-4 mit 25 Pilzen war es beim Eintritt bereits offen. Die [Zielprüfung](../src/engine/GoalRules.ts) erhält den fortgeführten Korbstand. Damit kann die Terrassensuche in der Kampagne entfallen.
+
+- **Variante A** behält den Gesamtstand und zeigt deutlich, dass die mitgebrachten Pilze zählen.
+- **Variante B** erhält alle Pilze im Korb und zeigt am Zielhinweis separat „Auf den Terrassen 0 / 25“. Nur Funde in 1-5 öffnen das Haus. Nach einem verlorenen Leben oder einem Neustart mit `R` bleibt der lokale Zähler erhalten. Bei einem neuen Besuch über die Levelwahl oder die Kampagne beginnt er bei null. Die vorhandenen Blüten und der Rückweghinweis zeigen, wo noch Pilze liegen.
+- **Entscheidung** Für B prüfen, ob bei 24 lokalen Funden das Haus geschlossen bleibt und beim 25. öffnet. Direktstart, Kampagne und Rückkehr nach einem Tod vergleichen. B nur übernehmen, wenn die Spieler den Zähler erklären und die fehlenden Pilze ohne Hilfe finden. Wenn die Suche zu langen Rückwegen führt, zuerst die Pilzverteilung prüfen. Die übrigen 15 Pilztore bleiben bis zur Auswertung unverändert.
+
+**Am Ziel · Zeigen, was im Garten wächst.** Die [Vorschau](../src/rendering/GoalPreviewCard.ts) behält das nächste Abenteuer. Beim ersten Abschluss daneben das neue Gartenstück mit Bild und Namen zeigen, etwa „Riesenblume“ nach 1-1. Dasselbe Bild am Gartentor wiederholen. Die zwei Sekunden bis zum automatischen Wechsel bleiben erhalten. Bei Wiederholungen kein zweites Stück ankündigen. Nach drei Abschlüssen beobachten, ob die Spieler den Garten selbst finden.
+
+### 3. Abwechslung und faire Gefahren in weiteren Welten
+
+| Spielprobe | Was wir ausprobieren | Entscheidung |
+|---|---|---|
+| 5-6 → 6-1 → 6-2 | Beim Wolkenbruch die sichere Landung darunter sichtbar machen. Eine fallende Eichel weist zum Wald und rollt dort voraus. In 6-2 an der Gabel gleichzeitig den unteren Durchlass und den ersten Kronentritt zeigen. | Können Spieler absichtlich nach unten fallen und später am gestuften Stamm wieder aufsteigen? Wenn beide Wege gleich gespielt werden, oben die Sprungweiten und unten die Durchlasshöhen einzeln prüfen. |
+| 6-6 und 9-6 | Die periodischen Hindernisse fallen hier ohne die [Vorwarnung](../src/engine/EarlyScenes.ts) aus 2-6, 4-6 und 11-6. In 6-6 rieselt Laub über die Fallstelle, in 9-6 wächst dort ein rechteckiger Schatten. Mit 720 ms Spielzeit vor dem Fall beginnen. Den gesonderten Waldast mit eigener Warnung beibehalten. | Ohne Ton muss die Fallstelle vor dem Auslösen erkennbar sein. Warnung und Hindernis liegen auch nach einer Pause an derselben Stelle. Auf dem Handy darf die Warnung weder hinter Tasten noch außerhalb des sichtbaren Ausschnitts liegen. |
+| 8-4, 11-6 und 15-6 | Vom Start und ab jeder Laterne bis zum Ziel spielen. Bei jedem Abbruch die letzte sichere Landung, die Eingabe und die Ursache festhalten. | Nur wiederholt beobachtete Probleme umbauen. Der [Browserpilot vom 18. Dezember](../scripts/playtest/README.md) erreichte 34 von 90 Zielen. Die übrigen Versuche sind offen. Aus dem Ergebnis lässt sich keine Fehlerquote der Level ableiten. |
+
+### 4. Entscheidung über den weiteren Ausbau
+
+Für die erste Runde gemäß [Motivationsplan](MOTIVATION.md) fünf Personen mit leerem Spielstand ohne Einweisung beginnen lassen. Tastatur und Handy im Querformat berücksichtigen. Nach dem ersten Ziel dürfen alle aufhören. Für den Vergleich mit einer geänderten Einführung neue Personen einladen, damit sie den Weg noch nicht kennen.
+
+| Vorgeschlagene Schwelle | Falls sie verfehlt wird |
+|---|---|
+| Vier von fünf beschreiben eine besondere eigene Aktion. | Den ersten übersehenen Absprung oder Abzweig im Standbild prüfen und die Sicht freiräumen. |
+| Vier von fünf beginnen freiwillig das nächste Level, mindestens drei spielen bis zur ersten eigenen Entscheidung. Der automatische Wechsel zählt nicht. | Den Übergang 1-1 → 1-2 prüfen. Ist die Verfolgung des Apfels bereits von der ersten Kuppe aus verständlich? |
+| Drei von fünf finden ohne Hinweis den Garten und erkennen dort eine eigene Aktion wieder. | Zielbild und Gartentor besser aufeinander abstimmen und erneut testen. |
+
+Pro Versuch Level, Version, Eingabegerät, ersten Halt, Todesursache, freiwillige Entscheidung und eine Aussage der Person festhalten. Die kleine Stichprobe dient der Gestaltung. Erst danach die weiteren Welten nach dem [Regieplan](LEVEL_REGIE.md) in Sechsergruppen mit dem Übergang zur Folgewelt prüfen.
+
+**Technische Freigabe je Änderung.** Die betroffenen Regeln und Tests zusammen aktualisieren, insbesondere R-007 für Esc, R-019 und R-081 für Pilztore, R-024 und R-036 für den Abschluss sowie R-102 bis R-107 für Vorschau und Fortschritt. Feste Hauptwege ohne Sprint und ohne Bonusaktion ab Start und Kontrollpunkt erhalten. `npm test`, `npm run build` und die passenden Browserfälle mit `npm run e2e:test` ausführen. Vollständige Durchläufe mit und ohne Extras auf Tastatur und Touch getrennt von automatisierten Ergebnissen dokumentieren.

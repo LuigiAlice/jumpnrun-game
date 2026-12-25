@@ -53,6 +53,13 @@ html.touch #game-container { height:100dvh; touch-action:none }
   position:absolute; bottom:var(--edge); left:50%; transform:translateX(-50%);
   display:flex; gap:8px; align-items:center;
 }
+#touch-controls .room-actions:not([hidden]) {
+  position:absolute; top:max(58px,calc(env(safe-area-inset-top) + 52px));
+  right:max(8px,env(safe-area-inset-right));
+}
+#touch-controls .room-actions button {
+  min-width:76px; min-height:44px; padding:0 12px; border-radius:16px;
+}
 #touch-controls .context-actions button { min-height:44px; padding:0 12px; opacity:.85; }
 #touch-controls .context-actions [data-action=climbUp], #touch-controls .context-actions [data-action=climbDown] {
   width:var(--key); height:var(--key); padding:0; font:700 calc(.56 * var(--key)) sans-serif;
@@ -173,6 +180,9 @@ html.touch #game-container { height:100dvh; touch-action:none }
   }
 }
 #touch-menu button:active { transform: translateY(2px); box-shadow: none; }
+#touch-menu button:focus-visible, #touch-menu select:focus-visible {
+  outline:3px solid #264955; outline-offset:3px; box-shadow:0 0 0 5px #ffd144;
+}
 @media (max-height: 238px) { #touch-menu h1 { display: none; } }
 @media (max-width: 355px) { #touch-menu .levels { grid-template-columns: repeat(3, 1fr); } }
 #fullscreen-toggle {

@@ -54,7 +54,7 @@ game.events.once('ready', () => {
 });
 
 window.addEventListener('keydown', (event: KeyboardEvent) => {
-  if (event.key !== 'Escape' || document.fullscreenElement) return;
+  if (event.key !== 'Escape' || event.repeat || document.fullscreenElement) return;
   const activeGame = game.scene.isActive('Game');
   const activeGameOver = game.scene.isActive('GameOver');
   if (!activeGame && !activeGameOver) return;
@@ -63,7 +63,7 @@ window.addEventListener('keydown', (event: KeyboardEvent) => {
   if (activeGame) {
     const gameScene = game.scene.getScene('Game') as GameScene;
     if (gameScene?.scene?.isActive()) {
-      gameScene.quitToTitle();
+      gameScene.handleEscape();
     }
   } else if (activeGameOver) {
     goToTitle(game, game.scene.getScene('GameOver'));

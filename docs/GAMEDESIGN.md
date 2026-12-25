@@ -70,9 +70,18 @@ PLAYER_MOVE_SPEED:   300
 | ↑ / ↓ an Lianen | Klettern / absteigen; Z springt ab, ←/→ verlässt die Ranke |
 | ↓ auf einem betretbaren Stamm | In den Stamm hineinsteigen |
 | X / Space | Schießen (Milli mit Zauberstab) |
-| R | Level neustarten |
-| N | Nächstes Level |
-| ESC | Zurück zum Titelmenü |
+| R | Level neu starten. Nach einer Niederlage dasselbe Level mit drei Leben und null Punkten wiederholen. |
+| N | Ohne Abschluss, Bonus oder Fortschritt überspringen. In 15-6 zurück zur Auswahl. |
+| Esc | Außerhalb des Vollbilds zuerst Bonusraum oder Verwandlung verlassen, sonst zum Titelmenü. |
+| Pfeile im Titelmenü | ← → wählen das Level, ↑ ↓ die Welt. Eingabe startet die Auswahl. G öffnet am Desktop den Garten. |
+
+In Bonusräumen bietet die Touchsteuerung „Zurück“ an. Ein einzelnes Esc schließt nur den Raum. Erst nach dem Loslassen führt ein erneutes Esc zur Auswahl. Nach einer Niederlage führen Esc und Leertaste zur Auswahl.
+
+### Einstieg und Sammelziel
+
+In 1-1 hebt ein Lichtkreis einen hohen Pilz hervor. Nach zwei zu kurzen Sprüngen am ersten Hügel erscheint „Für den hohen Sprung gedrückt halten“ für höchstens vier Sekunden. Der Bodenweg bleibt offen. Mit `?sprunghilfe=aus` lässt sich die Stelle ohne diese Hilfe vergleichen.
+
+In 1-5 zählen auch mitgebrachte Pilze zu den 25 erforderlichen Funden. Das HUD erklärt dies beim Eintritt mit gefülltem Korb. Die Vergleichsfassung `?terrassen=lokal` zeigt die Funde in diesem Level separat an. R und Tod behalten diesen Stand. Bei erneutem Eintritt zählt die Suche wieder ab null. Der Korb und alle übrigen Pilztore behalten ihre Regeln.
 
 ### Handy im Querformat
 
@@ -430,7 +439,7 @@ createMovingPlat(x, y, w, h, type, moveType, range, speed) - Bewegliche Plattfor
 - **HUD**: Score, Coins, World, Time, Lives (oben)
 - **Boss-HP-Bar**: Graphics-Rectangle (L90, über HUD, Depth 1001)
 - **Game Over**: Score-Anzeige
-- **Level Clear**: Nach freigeschaltetem Zielkontakt bleibt die Figur an ihrer erreichten Position in Idle-Pose stehen. Spieler-Tweens werden beendet, Bewegung und Physikkörper deaktiviert; keine erneute Schwerkraft und kein automatisches Weiterlaufen. Timer pausiert; Abschlussanzeige, Punkte und Auto-Übergang nach 2000 ms bleiben erhalten. Gesperrte Ziele ändern die Steuerung nicht.
+- **Level Clear**: Nach freigeschaltetem Zielkontakt bleibt die Figur an ihrer erreichten Position in Idle-Pose stehen. Spieler-Tweens werden beendet, Bewegung und Physikkörper deaktiviert; keine erneute Schwerkraft und kein automatisches Weiterlaufen. Timer pausiert; Abschlussanzeige, Punkte und Auto-Übergang nach 2000 ms bleiben erhalten. Gesperrte Ziele ändern die Steuerung nicht. Beim ersten Abschluss zeigt die Zielkarte neben dem nächsten Abenteuer das Gartenstück mit Bild und Namen. Das Gartentor im Titelmenü zeigt das zuletzt abgeschlossene Motiv.
 
 ## Landschaft, Bilderbuchgrafik und Dramaturgie
 

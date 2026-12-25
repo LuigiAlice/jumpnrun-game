@@ -12,6 +12,8 @@ import {
     type AlbumVariant, type CampaignProgress,
 } from '../progress/campaignProgress';
 import { albumCaption, albumVariants, drawAlbumArt, drawWorldPanorama } from '../progress/albumArt';
+import { gardenPiece } from '../progress/garden';
+import { addGardenPieceImage, gardenPieceDataUrl } from '../progress/gardenArt';
 
 interface BiomeButton {
     button: Phaser.GameObjects.Container;
@@ -110,6 +112,9 @@ export class TitleScene extends Phaser.Scene {
             this.createTouchMenu();
             return;
         }
+        const keyboard = this.input.keyboard;
+        keyboard?.on('keydown', this.handleTitleKey, this);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => keyboard?.off('keydown', this.handleTitleKey, this));
         const card = this.add.graphics();
         for (const x of [126, 1074]) {
             card.fillStyle(0x387663, 0.3).fillEllipse(x, 512, 172, 28);
@@ -155,16 +160,13 @@ export class TitleScene extends Phaser.Scene {
         this.createVariantButton();
         this.createContinueButton();
         this.createLastCompletedButton();
-        this.add.text(242, 657, `Zaubergarten [G] · ${this.progress.completed.length}/${CAMPAIGN_LEVELS}`, {
-            fontFamily: 'Fredoka, Trebuchet MS, sans-serif', fontSize: '19px', color: '#ffffff',
-            backgroundColor: '#216956', padding: { x: 15, y: 12 },
-        }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.openGarden());
+        this.createGardenGate();
         this.input.keyboard?.on('keydown-G', this.openGarden, this);
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown-G', this.openGarden, this));
 
         // Control help
-        this.add.text(centerX, 735, '← → Laufen  |  Shift Sprint  |  ↑ / Z Sprung · ↑/↓ Ranken  |  X / Space Zauber', {
-            fontSize: '16px',
+        this.add.text(centerX, 739, '←/→ Level · ↑/↓ Welt · Enter Start · G Zaubergarten\nIm Spiel: Shift Sprint · ↑/Z Sprung · X/Space Zauber', {
+            fontSize: '14px',
             color: '#38565a',
             stroke: '#fff9e9',
             strokeThickness: 4
@@ -188,6 +190,57 @@ export class TitleScene extends Phaser.Scene {
         this.input.enabled = true;
     }
 
+    private createGardenGate() {
+        const index = this.progress.lastCompletedIndex;
+        const piece = index === null ? undefined : gardenPiece(index);
+        const gate = this.add.container(242, 657);
+        const background = this.add.graphics()
+            .fillStyle(0x527e78, 0.18).fillRoundedRect(-142, -31, 284, 62, 16)
+            .fillStyle(0x216956, 1).fillRoundedRect(-142, -35, 284, 62, 16)
+            .lineStyle(2, 0xb9e8d2, 0.9).strokeRoundedRect(-142, -35, 284, 62, 16);
+        const title = this.add.text(-74, -14, 'Zaubergarten [G]', {
+            fontFamily: 'Fredoka, Trebuchet MS, sans-serif', fontSize: '18px', color: '#ffffff',
+        }).setOrigin(0, 0.5);
+        const name = this.add.text(-74, 10, piece
+            ? `${piece.name} · ${this.progress.completed.length}/${CAMPAIGN_LEVELS}`
+            : `Noch kein Stück · ${this.progress.completed.length}/${CAMPAIGN_LEVELS}`, {
+            fontFamily: 'Trebuchet MS, sans-serif', fontSize: '13px', color: '#e5f7df',
+        }).setOrigin(0, 0.5);
+        gate.add([background, title, name]);
+        if (index !== null) {
+            addGardenPieceImage(this, index, -105, -4, 45, 42, image => {
+                image.setPosition(-105, -4);
+                gate.add(image);
+            });
+        }
+        gate.setSize(284, 62).setInteractive({ useHandCursor: true });
+        gate.on('pointerdown', () => this.openGarden());
+    }
+
+    private handleTitleKey(event: KeyboardEvent) {
+        if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            this.selectLevel((this.selectedLevel + LEVELS_PER_WORLD - 1) % LEVELS_PER_WORLD);
+            this.startMusic();
+        } else if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            this.selectLevel((this.selectedLevel + 1) % LEVELS_PER_WORLD);
+            this.startMusic();
+        } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            this.selectBiome((this.selectedBiome + CAMPAIGN_WORLDS - 1) % CAMPAIGN_WORLDS);
+            this.startMusic();
+        } else if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            this.selectBiome((this.selectedBiome + 1) % CAMPAIGN_WORLDS);
+            this.startMusic();
+        } else if (event.key === 'Enter') {
+            if (event.repeat) return;
+            event.preventDefault();
+            this.launchSelectedLevel();
+        }
+    }
+
     private createTouchMenu() {
         const menu = document.createElement('section');
         menu.id = 'touch-menu';
@@ -198,7 +251,7 @@ export class TitleScene extends Phaser.Scene {
           <div class="selection">
             <div class="album-title">
               <span class="album-heading"></span>
-              <button id="garden-gate">Zaubergarten</button>
+              <button id="garden-gate"><img alt=""><span><b>Zaubergarten</b><small></small></span></button>
               <button id="last-completed" hidden><img alt=""><span></span></button>
             </div>
             <div class="album-panorama" hidden><img alt="Vollständiges Weltbild"></div>
@@ -221,12 +274,23 @@ export class TitleScene extends Phaser.Scene {
         const resume = menu.querySelector<HTMLButtonElement>('#continue-level')!;
         const variantButton = menu.querySelector<HTMLButtonElement>('#album-variant')!;
         const lastButton = menu.querySelector<HTMLButtonElement>('#last-completed')!;
+        const gardenGate = menu.querySelector<HTMLButtonElement>('#garden-gate')!;
         const levels = menu.querySelector('.levels')!;
         const refresh = () => {
             select.selectedIndex = this.selectedBiome;
             const first = this.selectedBiome * LEVELS_PER_WORLD;
             const finished = this.progress.completed.filter(i => i >= first && i < first + LEVELS_PER_WORLD).length;
             menu.querySelector('.album-heading')!.textContent = `Millis Bilderbuch · ${finished}/6`;
+            const gardenIndex = this.progress.lastCompletedIndex;
+            const gardenItem = gardenIndex === null ? undefined : gardenPiece(gardenIndex);
+            const gardenImage = gardenGate.querySelector('img')!;
+            gardenImage.hidden = gardenIndex === null;
+            if (gardenIndex !== null) gardenImage.src = gardenPieceDataUrl(gardenIndex);
+            gardenGate.querySelector('small')!.textContent = gardenItem?.name ??
+                `Noch kein Stück · ${this.progress.completed.length}/${CAMPAIGN_LEVELS}`;
+            gardenGate.setAttribute('aria-label', gardenItem
+                ? `Zaubergarten · ${gardenItem.name} · ${this.progress.completed.length} von ${CAMPAIGN_LEVELS} Stücken`
+                : `Zaubergarten · ${this.progress.completed.length} von ${CAMPAIGN_LEVELS} Stücken`);
             const last = this.progress.lastCompletedIndex;
             lastButton.hidden = last === null;
             if (last !== null) {
@@ -303,6 +367,31 @@ export class TitleScene extends Phaser.Scene {
         };
         refresh();
         document.body.append(menu);
+        (levels.children[this.selectedLevel] as HTMLButtonElement).focus();
+        menu.addEventListener('keydown', event => {
+            if (event.target instanceof HTMLSelectElement) return;
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                const direction = event.key === 'ArrowRight' ? 1 : -1;
+                this.selectLevel((this.selectedLevel + direction + LEVELS_PER_WORLD) % LEVELS_PER_WORLD);
+                this.startMusic();
+                refresh();
+                (levels.children[this.selectedLevel] as HTMLButtonElement).focus();
+            } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+                event.preventDefault();
+                const direction = event.key === 'ArrowDown' ? 1 : -1;
+                this.selectBiome((this.selectedBiome + direction + CAMPAIGN_WORLDS) % CAMPAIGN_WORLDS);
+                this.startMusic();
+                refresh();
+                (levels.children[this.selectedLevel] as HTMLButtonElement).focus();
+            } else if (event.key === 'Enter' && !event.repeat && (event.target as HTMLElement).closest('.levels button')) {
+                event.preventDefault();
+                const focusedLevel = (event.target as HTMLElement).closest<HTMLButtonElement>('.levels button');
+                const level = Number(focusedLevel?.dataset.level) - 1;
+                if (level >= 0 && level < LEVELS_PER_WORLD) this.selectLevel(level);
+                this.launchSelectedLevel();
+            }
+        });
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => menu.remove());
     }
 
@@ -436,13 +525,17 @@ export class TitleScene extends Phaser.Scene {
         bg.fillStyle(accent, 0.8).fillCircle(-87, 0, 4);
     }
 
-    private drawLevelButton(bg: Phaser.GameObjects.Graphics, w: number, h: number, hover: boolean, biome: number) {
+    private drawLevelButton(bg: Phaser.GameObjects.Graphics, w: number, h: number, hover: boolean, biome: number, focused = false) {
         const accent = Phaser.Display.Color.HexStringToColor(this.BIOME_COLORS[biome]).color;
         bg.clear();
+        if (focused) {
+            bg.lineStyle(5, 0x294e58, 1).strokeRoundedRect(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6, 22);
+        }
         bg.fillStyle(0x547478, 0.15).fillRoundedRect(-w / 2, -h / 2 + 5, w, h, 20);
         bg.fillStyle(hover ? 0xffecb8 : 0xffffff, 1).fillRoundedRect(-w / 2, -h / 2, w, h, 20);
         bg.fillStyle(accent, 0.10).fillRoundedRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 18);
-        bg.lineStyle(hover ? 3 : 2, accent, hover ? 0.85 : 0.35).strokeRoundedRect(-w / 2, -h / 2, w, h, 20);
+        bg.lineStyle(focused ? 4 : hover ? 3 : 2, focused ? 0xffc64a : accent, focused ? 1 : hover ? 0.85 : 0.35)
+            .strokeRoundedRect(-w / 2, -h / 2, w, h, 20);
     }
 
     private createStartButton() {
@@ -668,7 +761,7 @@ export class TitleScene extends Phaser.Scene {
             const btnWidth = 286;
             const btnHeight = 64;
             
-            this.drawLevelButton(bg, btnWidth, btnHeight, isSelected, this.selectedBiome);
+            this.drawLevelButton(bg, btnWidth, btnHeight, isSelected, this.selectedBiome, isSelected);
         });
     }
     

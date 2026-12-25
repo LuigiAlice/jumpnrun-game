@@ -63,6 +63,10 @@ Feste Hauptwege und Rückwege ab Kontrollpunkten erhalten. Optionale Szenen dür
 
 ## Umsetzungsstand
 
+Beim ersten Abschluss zeigt die Vorschau zwei Sekunden lang das nächste Abenteuer und das neue Gartenstück. Am Gartentor erscheint dieselbe Illustration. Beim Wiederholen bleibt es bei der Vorschau. Überspringen zählt weder für die Sammlung noch für „Weiter“.
+
+Für die [Einstiegsprobe](LEVEL_PLAN.md#verbesserungsplan-für-milli) zuerst ohne Sprunghilfe (`?sprunghilfe=aus`) und danach mit neuen Personen in der Standardfassung spielen. In 1-2 beobachten, ob sie beim Apfelrennen selbst die Höhe variieren. Die getrennte Probe `?terrassen=lokal` betrifft nur 1-5. Die Spieler sollen die beiden Zähler erklären und den letzten Pilz selbst finden können. Die Ergebnisse mit Personen stehen noch aus.
+
 Die Zielvorschau, lokale Fortsetzung und Bilderbuchauswahl sind eingebaut. Die 90 Illustrationen sind den Leveln zugeordnet. Ein Szenenbild wird erst nach einer erkannten Reaktion angezeigt. Für 5-6, 6-2 und 15-2 werden obere und untere Routen anhand tatsächlicher Landungen festgehalten. Fehlt ein Nachweis, zeigt das Buch einen neutralen Abschluss.
 
 Die Welten 1–5 enthalten illustrierte Fundfolgen mit Landungen, Wendungen, Sprüngen und Wasseraktionen. In den Welten 6–10 führen die Funde über vorhandene Bühnenflächen, bewegliche Träger und Wasserwege. In den Welten 11–15 reagieren die Fundstellen auf die jeweilige Aktion. Die Burg endet mit der bestehenden Bossinszenierung. Die [Fundübersicht](SIDE_DISCOVERIES.md) nennt die eingebauten Aktionen pro Level. Die Entwurfstabellen beschreiben weiterhin die angestrebten Szenenbilder.

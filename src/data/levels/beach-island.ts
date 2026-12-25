@@ -287,6 +287,8 @@ const BEACH_ISLAND_AUTHORED_LEVELS: LevelData[] = [
       ...overhangSection(2340, 300, 700, 2500, 160, 'stone'),
       ...zigzagClimb(3100, 300, 4, 70, 110, 130, 'platform_hard'),
       seg(2650, 3550, 20, 40, 'stone'),
+      // The stone ceiling cuts the jump short. Leave a permanent way out below the lip.
+      seg(3340, 3550, 200, 24, 'platform_medium'),
       seg(3600, 4200, 160, 40, 'sand'),
       seg(4250, 5000, 300, 40, 'sand'),
       seg(5050, 5800, 440, 40, 'sand'),

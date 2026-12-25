@@ -7,6 +7,7 @@ Die [Projektregeln](../AGENTS.md) gelten für Änderungen im Repository. Lies di
 | [GAMEDESIGN.md](GAMEDESIGN.md) | Mechaniken, Steuerung, Physik, Gegner, Grafik und Musik |
 | [LEVEL_PLAN.md](LEVEL_PLAN.md) | Aufbau der 90 Level, Ausbauphasen und Abnahmekriterien |
 | [REQUIREMENTS.md](REQUIREMENTS.md) | Anforderungen mit Links zu den zugehörigen Tests |
+| [Verbesserungsplan für Milli](LEVEL_PLAN.md#verbesserungsplan-für-milli) | Prioritäten, Spielproben und Entscheidungskriterien für die nächste Überarbeitung |
 | [Zaubergarten](MOTIVATION.md#milli-und-der-zaubergarten) | Plan und Umsetzung für 90 Spielmomente, Gartenstücke, Verwandlungen und Spielproben |
 | [MOTIVATION.md](MOTIVATION.md) | Entwurf für 90 besondere Spielerlebnisse, Belohnungen, Übergänge und Wiedereinstieg |
 | [SIDE_DISCOVERIES.md](SIDE_DISCOVERIES.md) | Eingebaute freiwillige Fundaktionen für alle Level |

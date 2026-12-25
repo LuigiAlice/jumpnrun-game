@@ -111,3 +111,74 @@ test('recovery floors lead back to the upper steps', async ({ page }) => {
     expect(result.landed, `L${result.id}`).toBe(true);
   }
 });
+
+test('cliff exit catches a shortened jump and the second crypt lantern clears the wisp', async ({ page }) => {
+  await page.goto('http://localhost:5173');
+  await page.waitForFunction(() => (window as any).__game?.scene.isActive('Title'));
+  const runs = await page.evaluate(() => {
+    const game = (window as any).__game;
+    game.loop.sleep();
+    game.scene.stop('Title');
+    let time = performance.now();
+    const step = () => game.headlessStep(time += 1000 / 60, 1000 / 60);
+    const runs = [];
+    for (const id of [46, 66]) {
+      for (const big of [false, true]) {
+        game.scene.stop('Game');
+        game.scene.start('Game', { levelIndex: id - 1 });
+        const scene = game.scene.getScene('Game');
+        step();
+        const cp = scene.currentLevelData.checkpoints?.[1];
+        const respawn = id === 46 ? { x: 3220, y: 214 } : { x: cp.x, y: cp.y - 40 };
+        scene.scene.restart({ levelIndex: id - 1, respawn, isPlayerBig: big });
+        step(); step(); step();
+        const body = scene.player.body;
+        for (let i = 0; i < 65 && !scene.isDead; i++) {
+          scene.cursors.right.isDown = id === 46 && i < 48;
+          scene.jumpKey.isDown = id === 46 && i < 30;
+          step();
+        }
+        runs.push({ id, big, alive: !scene.isDead, stillBig: scene.isPlayerBig,
+          grounded: body.blocked.down || body.touching.down, feet: body.bottom });
+      }
+    }
+    return runs;
+  });
+  for (const run of runs) {
+    expect(run).toMatchObject({ alive: true, stillBig: run.big, grounded: true, feet: run.id === 46 ? 200 : 900 });
+  }
+});
+
+test('both sizes can jump out of the crypt pit before the low stair', async ({ page }) => {
+  await page.goto('http://localhost:5173');
+  await page.waitForFunction(() => (window as any).__game?.scene.isActive('Title'));
+  const runs = await page.evaluate(() => {
+    const game = (window as any).__game;
+    game.loop.sleep();
+    game.scene.stop('Title');
+    let time = performance.now();
+    const step = () => game.headlessStep(time += 1000 / 60, 1000 / 60);
+    const runs = [];
+    for (const big of [false, true]) {
+      for (const x of [3450, 3480, 3530, 3580, 3600]) {
+        game.scene.stop('Game');
+        game.scene.start('Game', { levelIndex: 65, isPlayerBig: big, respawn: { x, y: 1010 } });
+        const scene = game.scene.getScene('Game');
+        for (let i = 0; i < 20; i++) step();
+        const body = scene.player.body;
+        const start = body.bottom;
+        for (let i = 0; i < 70; i++) {
+          scene.cursors.right.isDown = scene.player.x < 3700;
+          scene.jumpKey.isDown = i < 36;
+          step();
+        }
+        runs.push({ start, alive: !scene.isDead, sizeKept: scene.isPlayerBig === big,
+          feet: body.bottom, grounded: body.blocked.down || body.touching.down });
+      }
+    }
+    return runs;
+  });
+  for (const run of runs) {
+    expect(run).toEqual({ start: 1040, alive: true, sizeKept: true, feet: 900, grounded: true });
+  }
+});

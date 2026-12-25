@@ -1,4 +1,5 @@
 import { gardenPiece } from './garden';
+import type Phaser from 'phaser';
 
 // Small painted cutouts. A shared 80-unit frame keeps the same silhouettes at map and plot scale.
 const gold = '#ffcb54', pink = '#fb7570', leaf = '#74bf69', mint = '#a8e8d4';
@@ -141,11 +142,67 @@ const art: Record<string, string> = {
 };
 
 export function illustration(content: string): string {
-  return `<svg viewBox="0 0 80 74" aria-hidden="true" fill="none" stroke="${ink}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">${content}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="74" viewBox="0 0 80 74" aria-hidden="true" fill="none" stroke="${ink}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">${content}</svg>`;
 }
 
 export function pieceArt(index: number) {
   return illustration(art[gardenPiece(index).name]);
+}
+
+/** A data URL for DOM previews that uses the exact garden illustration. */
+export function gardenPieceDataUrl(index: number) {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(pieceArt(index))}`;
+}
+
+const pendingPieceTextures = new Set<string>();
+
+/** Add a Phaser image after its shared SVG texture has loaded. */
+export function addGardenPieceImage(
+  scene: Phaser.Scene,
+  index: number,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  ready?: (image: Phaser.GameObjects.Image) => void,
+): void {
+  const key = `garden-piece-${index}`;
+  let active = true;
+  const createImage = () => {
+    if (!active) return;
+    const image = scene.add.image(x, y, key).setDisplaySize(width, height);
+    ready?.(image);
+  };
+  if (scene.textures.exists(key)) {
+    createImage();
+    return;
+  }
+
+  const loadedEvent = `addtexture-${key}`;
+  const errorEvent = 'onerror';
+  const onLoaded = () => {
+    pendingPieceTextures.delete(key);
+    scene.textures.off(errorEvent, onError);
+    createImage();
+  };
+  const onError = (failedKey: string) => {
+    if (failedKey !== key) return;
+    pendingPieceTextures.delete(key);
+    scene.textures.off(loadedEvent, onLoaded);
+    scene.textures.off(errorEvent, onError);
+  };
+  scene.textures.once(loadedEvent, onLoaded);
+  scene.textures.on(errorEvent, onError);
+  scene.events.once('shutdown', () => {
+    active = false;
+    pendingPieceTextures.delete(key);
+    scene.textures.off(loadedEvent, onLoaded);
+    scene.textures.off(errorEvent, onError);
+  });
+  if (!pendingPieceTextures.has(key)) {
+    pendingPieceTextures.add(key);
+    scene.textures.addBase64(key, gardenPieceDataUrl(index));
+  }
 }
 
 export const robin = illustration(bird);

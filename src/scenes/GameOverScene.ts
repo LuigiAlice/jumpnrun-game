@@ -10,6 +10,7 @@ export class GameOverScene extends Phaser.Scene {
   private coins: number = 0;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private escapeKey!: Phaser.Input.Keyboard.Key;
+  private retryKey!: Phaser.Input.Keyboard.Key;
   private canRestart: boolean = false;
 
   constructor() {
@@ -27,6 +28,7 @@ export class GameOverScene extends Phaser.Scene {
   create() {
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.escapeKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
+    this.retryKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.R);
 
     this.add.graphics()
       .fillGradientStyle(0xc6e9df, 0xc6e9df, 0xf7edd1, 0xf7edd1, 1)
@@ -100,6 +102,13 @@ export class GameOverScene extends Phaser.Scene {
       color: '#527e78',
     }).setOrigin(0.5);
 
+    if (!this.victory) {
+      this.add.text(centerX, 583, 'R = NOCHMAL SPIELEN', {
+        fontSize: '18px',
+        color: '#527e78',
+      }).setOrigin(0.5);
+    }
+
     const restartText = this.add.text(centerX, 520, 'LEERTASTE = LEVELAUSWAHL', {
       fontSize: '20px',
       color: '#527e78',
@@ -129,6 +138,10 @@ export class GameOverScene extends Phaser.Scene {
 
     if (Phaser.Input.Keyboard.JustDown(this.cursors.space)) {
       goToTitle(this.game, this);
+      return;
+    }
+    if (!this.victory && Phaser.Input.Keyboard.JustDown(this.retryKey)) {
+      startGameFromTitle(this.game, { levelIndex: this.levelIndex, lives: 3, score: 0 });
     }
   }
 }

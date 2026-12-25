@@ -24,6 +24,18 @@ const inGame = (page: Page, code: string) =>
     return new Function('scene', `return (async () => { ${src} })()`)(s);
   }, code);
 
+// Moving straight from spawn to the fixture crosses the first story trigger.
+// Earn its independent 500 points before measuring the brick or stomp award.
+async function passFirstMoment(page: Page) {
+  await inGame(page, 'scene.coins.getChildren().slice().forEach(c => c.destroy());');
+  await page.keyboard.down('ArrowRight');
+  try {
+    await page.waitForFunction(() => (window as any).__game.scene.getScene('Game').earlyMainRewarded);
+  } finally {
+    await page.keyboard.up('ArrowRight');
+  }
+}
+
 test.describe('Pilot elements runtime verification', () => {
 
   test('T1: spring launches player with SPRING_VELOCITY and long apex', async ({ page }) => {
@@ -84,12 +96,12 @@ test.describe('Pilot elements runtime verification', () => {
 
   test('T3: big player destroys breakable brick from below (+50 score)', async ({ page }) => {
     await startLevel(page, 2);
+    await passFirstMoment(page);
     const res = await inGame(page, `
       scene.isPlayerBig = true;
       scene.player.setTexture('player_big_idle');
       scene.player.body.setSize(24, 48);
       scene.player.body.reset(1950, 500);
-      scene.coins.getChildren().forEach(c => c.destroy());
       const brickExists = () => scene.solidPlatforms.getChildren().some(b => Math.abs(b.x - 1950) < 2 && Math.abs(b.y - 420) < 3);
       const existed = brickExists();
       if (!existed) return { existed };
@@ -226,6 +238,7 @@ test.describe('Pilot elements runtime verification', () => {
 
   test('T6: stomp on forest_imp destroys enemy (+500, bounce -400, player alive)', async ({ page }) => {
     await startLevel(page, 0);
+    await passFirstMoment(page);
     const setup = await inGame(page, `
       const getType = (e) => e.getData('type') || (e.texture ? e.texture.key : null);
       const stompable = ['forest_imp', 'snail', 'robot', 'crab', 'ghost', 'squid', 'ufo'];
@@ -240,7 +253,6 @@ test.describe('Pilot elements runtime verification', () => {
       scene.player.body.setSize(22, 32);
       scene.player.body.reset(target.x, target.y - 40);
       scene.player.body.setVelocityY(300);
-      scene.coins.getChildren().forEach(c => c.destroy());
       return { type: getType(target), scoreBefore, lives: scene.lives, tx: target.x, ty: target.y };
     `);
     expect(setup.error, `Setup failed: ${JSON.stringify(setup)}`).toBeUndefined();

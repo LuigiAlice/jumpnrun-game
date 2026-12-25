@@ -14,23 +14,26 @@ it('opens the canopy at the upper fork and keeps the landing visible after takeo
   const trunk = { ...graphics, destroy: vi.fn() };
   const create = vi.fn().mockReturnValueOnce(trunk).mockReturnValue(graphics);
   const fork = new CanopyFork({ add: { graphics: create } } as any, { body } as any);
+  expect(graphics.fillEllipse).toHaveBeenCalledWith(1080, 741, 17, 7);
+  expect(graphics.fillEllipse).toHaveBeenCalledWith(1548, 475, 88, 12);
+  expect(graphics.fillCircle).toHaveBeenCalledTimes(5);
   fork.update(250);
-  expect(graphics.fillCircle).not.toHaveBeenCalled();
+  expect(graphics.fillCircle).toHaveBeenCalledTimes(5);
 
   body.bottom = 430;
   body.blocked.down = false;
   fork.update(100);
-  expect(graphics.fillCircle).not.toHaveBeenCalled();
+  expect(graphics.fillCircle).toHaveBeenCalledTimes(5);
 
   body.blocked.down = true;
   fork.update(250);
   expect(graphics.lineTo.mock.calls.filter(([x]) => x === 1453).at(-1)?.[1]).toBeGreaterThan(448);
-  expect(graphics.fillCircle).toHaveBeenCalledTimes(5);
+  expect(graphics.fillCircle).toHaveBeenCalledTimes(10);
 
   body.blocked.down = false;
   fork.update(500);
   expect(graphics.lineTo.mock.calls.filter(([x]) => x === 1453).at(-1)?.[1]).toBe(439);
-  expect(graphics.fillCircle).toHaveBeenCalledTimes(10);
+  expect(graphics.fillCircle).toHaveBeenCalledTimes(15);
   fork.destroy();
   expect(graphics.destroy).toHaveBeenCalledOnce();
   expect(trunk.destroy).toHaveBeenCalledOnce();

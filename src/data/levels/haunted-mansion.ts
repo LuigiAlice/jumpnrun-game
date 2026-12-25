@@ -605,6 +605,9 @@ export const HAUNTED_MANSION_LEVELS: LevelData[] = [
     platforms.push(...staircase(2120, 900, 4, 70, 130, 40, 'castle'));
     platforms.push(ground(2700, 620, 620, 'castle'));
     platforms.push(...pitFloor(3440, 900, 420, 140, 'stone'));
+    // Expose the hall floor before the low stair. Its top is otherwise 210 px
+    // above the pit, and running beneath it leads under the floor slab.
+    platforms.push(ground(3620, 160, 900, 'stone', 140));
     platforms.push(ground(3780, 1100, 900, 'stone'));
     platforms.push(...staircase(3780, 900, 4, 70, 130, 40, 'castle'));
     platforms.push(ground(4360, 520, 620, 'castle'));
@@ -738,7 +741,8 @@ export const HAUNTED_MANSION_LEVELS: LevelData[] = [
       timeBonus: 280,
       checkpoints: [
         createCheckpoint(5065, 806),
-        createCheckpoint(10800, 876),
+        // Keep the respawn clear of the wisp at (10800, 820).
+        createCheckpoint(10600, 876),
         createCheckpoint(13300, 876),
       ],
       springs: [createSpring(400, 820), createSpring(7000, 900), createSpring(13600, 900)],

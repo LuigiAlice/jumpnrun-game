@@ -3,12 +3,19 @@ export function isTouchDevice(): boolean {
 }
 
 type Key = 'left' | 'right' | 'jump' | 'fire' | 'enter' | 'climbUp' | 'climbDown' | 'form';
-type Handlers = { audio(): void; pause(paused: boolean): void; restart(): void; menu(): void };
+type Handlers = {
+  audio(): void;
+  pause(paused: boolean): void;
+  restart(): void;
+  menu(): void;
+  roomBack(): void;
+};
 const directions: Key[] = ['left', 'right'];
 const contextKeys: Key[] = ['enter', 'climbUp', 'climbDown', 'form'];
 
 export class TouchControls {
   private root = document.createElement('div');
+  private readonly roomActions: HTMLElement;
   private events = new AbortController();
   private held = new Map<number, Key>();
   private taps = new Set<Key>();
@@ -28,6 +35,7 @@ export class TouchControls {
       <div class="directions"></div>
       <div class="actions"><button class="sprint" aria-pressed="false">Sprint</button></div>
       <div class="context-actions" hidden></div>
+      <div class="room-actions" hidden><button type="button" aria-label="Zurück">Zurück</button></div>
       <button class="pause" aria-label="Pause">Ⅱ</button>
       <div class="pause-sheet" hidden><div><strong>Pause</strong>
         <button>Weiter</button><button>Neu starten</button><button>Levelwahl</button>
@@ -41,7 +49,7 @@ export class TouchControls {
     };
     const labels: Record<Key, string> = {
       left: 'Links', right: 'Rechts', jump: 'Sprung', fire: 'Zauber',
-      enter: 'Hinein', climbUp: 'Hochklettern', climbDown: 'Absteigen', form: 'Verwandeln'
+      enter: 'Hinein', climbUp: 'Hochklettern', climbDown: 'Absteigen', form: 'Tür'
     };
     const arrows: Partial<Record<Key, string>> = { left: '←', right: '→', climbUp: '↑', climbDown: '↓' };
     for (const key of Object.keys(labels) as Key[]) {
@@ -96,6 +104,10 @@ export class TouchControls {
     resume.onclick = () => { sheet.hidden = true; sync(); };
     restart.onclick = () => { sheet.hidden = true; sync(); handlers.restart(); };
     menu.onclick = () => { sheet.hidden = true; sync(); handlers.menu(); };
+    this.roomActions = root.querySelector<HTMLElement>('.room-actions')!;
+    this.roomActions.querySelector('button')!.onclick = () => {
+      if (!this.roomActions.hidden) handlers.roomBack();
+    };
     root.oncontextmenu = e => e.preventDefault();
     window.addEventListener('blur', reset, { signal });
     window.addEventListener('resize', sync, { signal });
@@ -110,13 +122,16 @@ export class TouchControls {
     for (const key of contextKeys) {
       const visible = key === 'enter' ? pipe : key === 'form' ? form : vine;
       this.buttons.get(key)!.hidden = !visible;
-      if (key === 'form') this.buttons.get(key)!.textContent = 'Tür';
       if (!visible) {
         this.taps.delete(key);
         for (const [pointer, held] of this.held) if (held === key) this.held.delete(pointer);
       }
     }
     this.refresh();
+  }
+
+  setRoomBackVisible(visible: boolean) {
+    if (this.roomActions.hidden === visible) this.roomActions.hidden = !visible;
   }
 
   down(key: Key) {

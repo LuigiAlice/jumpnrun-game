@@ -104,7 +104,7 @@ export function drawPreviewArt(g: Phaser.GameObjects.Graphics, index: number, fo
     g.clear();
     box(0, 0, 100, 76, sky, 7);
     ellipse(78, 15, 17, 17, light);
-    ellipse(20, 52, 100, 26, hills); ellipse(81, 52, 96, 24, hills);
+    ellipse(31, 52, 62, 26, hills); ellipse(70, 52, 60, 24, hills);
     box(0, 60, 100, 16, ground, 5);
     line(8, 63, 24, 63, light, 1); line(76, 67, 91, 67, light, 1);
   }

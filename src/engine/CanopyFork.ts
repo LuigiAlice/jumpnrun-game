@@ -85,6 +85,7 @@ export class CanopyFork {
 
   private draw(): void {
     const g = this.art.clear();
+    this.drawRouteHints(g);
     const tipY = BRANCH.top + 9 + 11 * this.bent;
     g.lineStyle(13, 0x744d38).beginPath().moveTo(1176, BRANCH.top + 13)
       .lineTo(1280, BRANCH.top + 9).lineTo(1370, BRANCH.top + 7)
@@ -106,13 +107,25 @@ export class CanopyFork {
       }
     }
 
-    if (this.opening > 0.08) {
-      for (let i = 0; i < 5; i++) {
-        const t = i / 4;
-        const x = 1459 + (LANDING.x - 1459) * t;
-        const y = BRANCH.top - 19 + (LANDING.y - BRANCH.top) * t - 28 * Math.sin(Math.PI * t);
-        g.fillStyle(0xffed9a, this.opening * (0.55 + t * 0.35)).fillCircle(x, y, 2.5 + 1.5 * t);
-      }
+  }
+
+  private drawRouteHints(g: Phaser.GameObjects.Graphics): void {
+    // Both choices are visible from the fork: leaf marks follow the low passage,
+    // while the warm dotted arc ends on the first crown landing.
+    const lower = [
+      { x: 1080, y: 741 }, { x: 1140, y: 741 }, { x: 1205, y: 787 },
+      { x: 1270, y: 787 }, { x: 1335, y: 787 },
+    ];
+    for (const [i, point] of lower.entries()) {
+      g.fillStyle(i % 2 ? 0xb9d97a : 0xe2d58a, 0.72)
+        .fillEllipse(point.x, point.y, 17, 7);
+    }
+    g.fillStyle(0xffdf91, 0.36).fillEllipse(LANDING.x, LANDING.y - 5, 88, 12);
+    for (let i = 0; i < 5; i++) {
+      const t = i / 4;
+      const x = 1450 + (LANDING.x - 1450) * t;
+      const y = BRANCH.top - 10 + (LANDING.y - BRANCH.top) * t - (18 + 10 * this.opening) * Math.sin(Math.PI * t);
+      g.fillStyle(0xffed9a, 0.7 + 0.26 * this.opening).fillCircle(x, y, 3 + t);
     }
   }
 

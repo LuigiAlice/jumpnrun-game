@@ -141,6 +141,8 @@ export class GardenEncounters {
 
   get inChamber(): boolean { return !!this.chamber; }
 
+  leaveChamber(): void { this.chamber?.close(); }
+
   update(delta: number, input: ChamberInput): boolean {
     if (this.destroyed) return false;
     if (this.chamber) {

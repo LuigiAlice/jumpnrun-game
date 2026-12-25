@@ -304,7 +304,7 @@ export class GardenLateSetpieces {
       fontFamily: 'Trebuchet MS, sans-serif', fontSize: Math.max(13, 15 * scale), color: '#e5f5ff',
       align: 'center',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(2502);
-    this.closeButton = this.scene.add.text(ox + 640 * scale, oy - 16, 'Schließen ×', {
+    this.closeButton = this.scene.add.text(ox + 640 * scale, oy - 16, 'Escape · Zurück', {
       fontFamily: 'Trebuchet MS, sans-serif', fontSize: Math.max(14, 16 * scale), color: '#fff0bd',
       backgroundColor: '#514467', padding: { x: 8, y: 4 },
     }).setOrigin(1, 1).setScrollFactor(0).setDepth(2503).setInteractive({ useHandCursor: true });
@@ -337,7 +337,7 @@ export class GardenLateSetpieces {
       }
       const s = this.planet, nx = Math.cos(s.angle), ny = Math.sin(s.angle);
       hero(g, cx + nx * s.radius, cy + ny * s.radius, -nx, -ny);
-      this.hint?.setText(`Umrundung ${Math.min(100, Math.floor(Math.abs(s.lap) / TAU * 100))} % · ← / → laufen · ↓ oder Esc verlässt`);
+      this.hint?.setText(`Umrundung ${Math.min(100, Math.floor(Math.abs(s.lap) / TAU * 100))} % · ← / → laufen · ↓ oder Escape verlässt`);
     } else if (this.kind === 'echo') {
       g.fillStyle(rim).fillRoundedRect(0, 240, 640, 15, 5);
       for (const shelf of ECHO_SHELVES.slice(1))
@@ -400,6 +400,8 @@ export class GardenLateSetpieces {
       this.notify(`${ROOM_NAMES[this.kind]} geschafft!`);
     }
   }
+
+  leaveRoom(): void { this.leave(false); }
 
   destroy() {
     if (this.destroyed) return;

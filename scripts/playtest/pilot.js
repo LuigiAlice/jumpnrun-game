@@ -268,10 +268,10 @@ export function makePilot(level, gravity, options = {}) {
       const nx=x+dir*speed*dt;
       const local=nearby(nx);
       if(!local.some(s=>intersects(bounds(nx,bottom),s))) x=nx;
-      const jump=t>control.jumpAt && t<=control.jumpAt+control.hold;
-      if(i===1 && jump) vy=-jump;
+      const holding=t>control.jumpAt && t<=control.jumpAt+control.hold;
+      if(i===1 && holding) vy=-jump;
       else if(t>control.jumpAt && t-dt<=control.jumpAt) vy=-jump;
-      if(!jump && vy<0 && t>control.jumpAt+control.hold && !cut) {
+      if(!holding && vy<0 && t>control.jumpAt+control.hold && !cut) {
         vy=Math.max(vy,-360); cut=true;
       }
       vy+=gravity*dt;

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { drawPreviewArt, getPreviewMotif, goalPreviewFor, PREVIEW_COUNT } from '../src/rendering/goalPreview';
 import { showGoalPreview } from '../src/rendering/GoalPreviewCard';
 import { getLevelCount } from '../src/generator/LevelLoader';
+import { gardenPieceDataUrl } from '../src/progress/gardenArt';
 
 function drawing() {
   const calls: unknown[][] = [];
@@ -50,7 +51,7 @@ describe('Goal previews and album illustrations', () => {
     const make = () => {
       const obj: any = {
         setScrollFactor: vi.fn().mockReturnThis(), setDepth: vi.fn().mockReturnThis(),
-        setPosition: vi.fn().mockReturnThis(), setAlpha: vi.fn().mockReturnThis(),
+        setPosition: vi.fn().mockReturnThis(), setAlpha: vi.fn().mockReturnThis(), setScale: vi.fn().mockReturnThis(),
       };
       for (const name of ['clear', 'fillStyle', 'fillRoundedRect', 'lineStyle', 'strokeRoundedRect',
         'fillEllipse', 'lineBetween', 'fillTriangle', 'strokeEllipse']) obj[name] = graphics[name];
@@ -62,5 +63,54 @@ describe('Goal previews and album illustrations', () => {
     expect(objects).toHaveLength(4);
     for (const object of objects) expect(object.setScrollFactor).toHaveBeenCalledWith(0);
     expect(scene.tweens.add).toHaveBeenCalledWith(expect.objectContaining({ targets: objects, duration: 180 }));
+  });
+
+  it('shows the newly earned garden piece beside the next-level preview', () => {
+    const { graphics } = drawing();
+    const labels: string[] = [];
+    const addedImages: any[] = [];
+    const objects: any[] = [];
+    const make = () => {
+      const obj: any = {
+        setScrollFactor: vi.fn().mockReturnThis(), setDepth: vi.fn().mockReturnThis(),
+        setPosition: vi.fn().mockReturnThis(), setAlpha: vi.fn().mockReturnThis(), setScale: vi.fn().mockReturnThis(),
+        setDisplaySize: vi.fn().mockReturnThis(),
+      };
+      for (const name of ['clear', 'fillStyle', 'fillRoundedRect', 'lineStyle', 'strokeRoundedRect',
+        'fillEllipse', 'lineBetween', 'fillTriangle', 'strokeEllipse']) obj[name] = graphics[name];
+      objects.push(obj);
+      return obj;
+    };
+    const textureListeners = new Map<string, () => void>();
+    let dataUrl = '';
+    const textures = {
+      exists: vi.fn(() => false),
+      once: vi.fn((event: string, callback: () => void) => textureListeners.set(event, callback)),
+      on: vi.fn(),
+      off: vi.fn(),
+      addBase64: vi.fn((_key: string, data: string) => {
+        dataUrl = data;
+        textureListeners.get('addtexture-garden-piece-0')?.();
+      }),
+    };
+    const scene = {
+      textures,
+      events: { once: vi.fn() },
+      sys: { isActive: () => true },
+      add: {
+        graphics: make,
+        text: (_x: number, _y: number, text: string) => { labels.push(text); return make(); },
+        image: vi.fn(() => { const image = make(); addedImages.push(image); return image; }),
+      },
+      tweens: { add: vi.fn() },
+    };
+
+    showGoalPreview(scene as any, 0, 90, true);
+
+    expect(labels).toContain('Riesenblume');
+    expect(dataUrl).toBe(gardenPieceDataUrl(0));
+    expect(addedImages).toHaveLength(1);
+    expect(addedImages[0].setDisplaySize).toHaveBeenCalledWith(74, 68);
+    expect(scene.tweens.add).toHaveBeenCalledTimes(2);
   });
 });

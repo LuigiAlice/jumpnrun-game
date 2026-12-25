@@ -212,3 +212,9 @@ Vor Änderungen an Levelhöhepunkten und Übergängen den [Motivationsplan](docs
 `SideDiscoveries0105` und `SideDiscoveries0610` steuern die frühen und mittleren Fundfolgen. `LateDiscoveryIllustrations` ergänzt die späten Fundstellen. Die [Fundübersicht](docs/SIDE_DISCOVERIES.md) nennt die eingebauten Aktionen. Belohnungen nur einmal pro Versuch vergeben und optionale Wege vom Hauptziel unabhängig halten.
 
 `node scripts/playtest/arcade.mjs 1-90 starts` prüft die Starts mit Phaser. `node scripts/playtest/arcade.mjs 1-89 discoveries` prüft die Fundfolgen ab vorbereiteten Stationen. Die [Spielproben](scripts/playtest/README.md) erklären die Grenzen und den Browserpilot. Sichtprüfung und Spielproben mit Personen bleiben erforderlich.
+
+## Einstieg und Spielverlauf (R-112 bis R-115)
+
+Vor Änderungen den [Verbesserungsplan](docs/LEVEL_PLAN.md#verbesserungsplan-für-milli) lesen. `HillJumpGuide` reagiert in 1-1 auf zwei kurze Sprünge. Vergleich über `?sprunghilfe=aus`. Nur bei `?terrassen=lokal` in 1-5 den Eintrittsstand `entryCoins` vom Korb abziehen. R und Tod behalten den Eintrittsstand. N darf weder `reachGoal` noch den Abschlussbonus auslösen. In 15-6 führt N zum Titel. Esc über `escapeRouting` zuerst an den aktiven Raum geben. Die Zielvorschau und das Gartentor teilen sich die Bilder aus `gardenArt`.
+
+`EarlyScenes` warnt in 6-6 und 9-6 auf Spielzeit vor fallenden Hindernissen. Beim Test der Klippe in 8-4 und der zweiten Laterne in 11-6 beide Körpergrößen berücksichtigen. `PLAYTEST_CHECKPOINTS=1` ergänzt die Browserprobe ab jeder Laterne. Die getrennten Siegtests in `e2e/boss-journey.test.ts` steuern ab dem Start oder der Laterne nur über Spieltasten.

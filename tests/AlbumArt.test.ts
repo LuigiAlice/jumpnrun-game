@@ -15,6 +15,20 @@ function graphics() {
 }
 
 describe('album illustrations', () => {
+  it('keeps the landscape inside the thumbnail beside the caption', () => {
+    for (const variant of [undefined, 'seen'] as const) {
+      const { art, calls } = graphics();
+      drawAlbumArt(art, 4, true, variant);
+      const hills = calls.filter(c => c.method === 'fillEllipse').slice(0, 2);
+      expect(hills).toHaveLength(2);
+      for (const { args } of hills) {
+        const [x, , width] = args as number[];
+        expect(x - width / 2).toBeGreaterThanOrEqual(0);
+        expect(x + width / 2).toBeLessThanOrEqual(100);
+      }
+    }
+  });
+
   it('distinguishes unplayed, completed and observed scenes', () => {
     let progress = emptyCampaignProgress();
     expect(albumCaption(progress, 0)).toBe('Noch offen');

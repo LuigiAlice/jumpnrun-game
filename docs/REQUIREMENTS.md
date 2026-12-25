@@ -18,7 +18,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-004** – Biome-Gravitation: space-star 1000, water 1200, sky-clouds/beach-island 1500, volcano-lava 2200, alle anderen 2000; Solver und Gameplay nutzen `getBiomeGravity`.
 - **R-005** – Biome-Bewegungsmechaniken: Nur auf dem `ice`-Plattformtyp gelten bei Bodenkontakt Beschleunigung, Trägheit und zeitnormierter Eis-Rutsch (×0.96 pro 60-Hz-Frame); Schnee und andere Flächen im ice-snow-Biom steuern direkt. Im Biome water gilt ab `body.y > 500` Schwimmen (Gravity 600, ↑ → vY −250, horizontaler Drift ×0.95); `waterZones` aktivieren dasselbe Schwimmen auch außerhalb des water-Bioms.
 - **R-006** – Milli verschießt mit dem Zauberstab über X/Space Sternenstaub, maximal alle 250 ms.
-- **R-007** – ESC-Taste führt aus dem Spiel zurück zum Titelmenü.
+- **R-007** – Außerhalb des Vollbilds verlässt Esc zuerst den aktiven Bonusraum oder die Verwandlung. „Zurück“ auf Touch tut dasselbe. Ohne aktiven Raum oder Form führt Esc zum Titel. Gedrückthalten löst keinen zweiten Wechsel aus.
 
 ## 2. Spieler-Zustände & Power-ups
 
@@ -36,7 +36,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-016** – Spike-Design-Regeln: ≥ 100 px Abstand zu QBs, ≥ 150 px zu playerStart, ≥ 96 px zum Goal, auf einer Plattform „grounded", nie auf Moving-Platforms, max. 4 pro Level, keine zwei Spikes an derselben Position.
 - **R-017** – Breakable Bricks: Nur große Milli zerbricht 'brick'-Plattformen von unten (+50 Punkte); kleine Milli erzeugt nur einen Bonk; nicht-'brick'-Plattformen sind nie zerstörbar.
 - **R-018** – Load-Bearing-Schutz: Bricks, deren Entfernung das Level unlösbar machte, zerbrechen nicht (`isBrickLoadBearing`), sondern wobblen; E2E verifiziert, dass ein tragender Brick einen Bonk überlebt.
-- **R-019** – Pilz-Tor: Ist `coinGoal` gesetzt, bleibt das Goal gesperrt (transparent, aktiver Overlap-Körper für Kontaktfeedback) und `reachGoal` wird guardiert, bis `coins ≥ coinGoal`; HUD und Hausschild erklären fehlende Pilze, danach erscheint „Haus offen!“.
+- **R-019** – Pilz-Tor: Ist `coinGoal` gesetzt, bleibt das Goal gesperrt (transparent, aktiver Overlap-Körper für Kontaktfeedback) und `reachGoal` wird guardiert, bis der anrechenbare Pilzstand mindestens `coinGoal` beträgt; HUD und Hausschild erklären fehlende Pilze, danach erscheint „Haus offen!“.
 - **R-020** – coinGoal ist > 0 und überschreitet nie die Pilz-Anzahl des Levels.
 - **R-021** – `ensureSolvable` erhält Springs, Spikes und coinGoal unverändert.
 
@@ -44,7 +44,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 
 - **R-022** – Gegner sind in stompbar (forest_imp, snail, robot, crab, ghost, squid, ufo — Sprung von oben tötet, +500 Punkte) und nicht-stompbar (hedgehog, woodpecker, falling_stump, wisp, owl, dart_acorn, fireball, boss — Kontakt verursacht Schaden, außer bei Schutz) geteilt.
 - **R-023** – Gegner-AI: Bodengegner starten mit ihren Füßen auf sichtbaren tragenden Flächen und drehen vor Kanten um. Schnee und Eis tragen sie gleichermaßen. Die Prüfung nutzt aktive Kollisionskörper einschließlich beweglicher Plattformen. Normale Gegner laufen durcheinander, ohne sich zu blockieren. Spieler- und Bodenkollisionen bleiben erhalten. Bewegte Panzer besiegen andere normale Gegner weiterhin, der Boss bleibt geschützt. Spechte erscheinen nur an Pipes und warten bei Spielernähe; Fallstumpf fällt nur bei Spielerposition darunter; Waldgeist erstarrt bei Blickkontakt und folgt sonst; Eule wirft alle 3 s Igelkugeln; Gegner-Tempo ist biome-abhängig (80–130).
-- **R-024** – Boss (L90): 3 HP, schießt alle 2 s zielsuchende Feuerbälle, ist nur durch Sternenstaub verletzbar (+200 pro Treffer), hat eine HP-Bar und wird von Arena-Wänden eingegrenzt. Das Haus öffnet erst nach seinem Tod; verlorene Zauberkraft bleibt erneut erhältlich. Der letzte Levelabschluss führt zum Siegesbildschirm.
+- **R-024** – Boss (L90): 3 HP, schießt alle 2 s zielsuchende Feuerbälle, ist nur durch Sternenstaub verletzbar (+200 pro Treffer), hat eine HP-Bar und wird von Arena-Wänden eingegrenzt. Das Haus öffnet erst nach seinem Tod; verlorene Zauberkraft bleibt erneut erhältlich. Nur der reguläre Abschluss nach dem dritten Treffer und dem Hauskontakt führt zum Sieg. N in 15-6 öffnet die Levelwahl.
 - **R-025** – Alle in Leveln verwendeten Gegner-Typen mappen auf gültige, generierte Texturen.
 
 ## 5. Level-Struktur & Lösbarkeit
@@ -62,7 +62,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 ## 6. Scoring & Progression
 
 - **R-035** – Punktevergabe: Pilz +100, Stomp +500, Brick-Zerstörung +50, QB-Inhalt +200, Boss-Treffer +200.
-- **R-036** – Level-Clear: Beim Ziel gibt es +1000 Punkte plus TimeBonus (Restzeit); danach automatischer Übergang zum nächsten Level.
+- **R-036** – Ein regulärer Abschluss gibt zusätzlich zu den höhenabhängigen Kontaktpunkten einmalig 1000 Punkte plus Restzeit. N überspringt das Level ohne Abschlussbonus und ohne Eintrag in Bilderbuch, Garten oder „Weiter“.
 - **R-037** – Leben & Tod: 3 Leben beim Start; Tod durch nicht-stompbaren Gegner, Lava, Spike, Timer-Ablauf oder Fall unter das Level; bei 0 Leben → GameOver-Szene; nach Treffer 2 s Unverwundbarkeit (Blinken).
 
 ## 7. UI / HUD
@@ -130,7 +130,7 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-079** – Zwölf eigenständige Hauptwege in L8/14/20/28/32/38/44/50/58/62/74/80: Schluchten, Galerien, Eisfelder, Turm, lange Verzweigungen, Dächer, Buchten, Maschinenetagen, Krater, Geistersäle, Felsbänder und Orbitinseln. Jeweils kompakt, ohne Pflicht-Sonderaktionen, alle Ziele und Bonusplattformen as-authored erreichbar. Keine Mover-/Feder-/Stachel-Vollausstattung dieser Rewrites; harte Pins bleiben erhalten.
 - **R-080** – Die Kamera folgt auf umgebauten Wegen und bei optionalen Rückwegen auch nach links. Vertikale Weltgrenzen und sichere Zielabschlüsse bleiben gültig.
 
-- **R-081** – Gesperrte Zielhäuser reagieren sichtbar auf Kontakt: fehlende Pilze bzw. Zeit/Boss werden im HUD, direkt am Ziel und mit gedrosseltem Kontakt-Popup angezeigt. Pilztor-Level erlauben Rückwege per Kamera; L1-5 endet nach 25 Pilze beim Hauskontakt zuverlässig genau einmal.
+- **R-081** – Gesperrte Zielhäuser reagieren sichtbar auf Kontakt: fehlende Pilze bzw. Zeit/Boss werden im HUD, direkt am Ziel und mit gedrosseltem Kontakt-Popup angezeigt. Pilztor-Level erlauben Rückwege per Kamera; 1-5 endet ab 25 Pilzen beim Hauskontakt genau einmal. Mitgebrachte Pilze zählen standardmäßig mit. Nur in der Probe `?terrassen=lokal` zählen in 1-5 die Funde seit Eintritt. Der Korb bleibt erhalten, ebenso der lokale Zähler über R und Tod. Ein neuer Besuch beginnt lokal bei null.
 
 - **R-082** – Sechs weitere eigenständige Hauptwege in L9/33/68/70/86/87: Pyramidenetagen, Wurzelkammern, Tempelhöfe, tiefe Grabung, Zugbrücke/Burggraben und Kerkerhöfe. Insgesamt 18 Identitäten; ohne Pflicht-Sonderaktionen, freie Rückwärtskamera, kleine/große Körper kollisionsfrei, gültige Coins/QBs und as-authored Lösbarkeit. L9 bewahrt Pilot-Feder und Käferrolle.
 
@@ -166,17 +166,24 @@ Referenzen: [GAMEDESIGN.md](GAMEDESIGN.md), [LEVEL_PLAN.md](LEVEL_PLAN.md), [AGE
 - **R-100** – Alle Figurenformen starten mit gleicher Fußhöhe und stabiler Bodenkollision in allen 90 Leveln. Ausgewählte frühe Treppen und Lücken in 1-4, 2-5, 4-4, 8-1, 8-4, 11-1 und 13-3 haben erreichbaren Auffangboden oder einen geschlossenen Übergang.
 
 - **R-101** – Alle 90 Level bieten eine sichtbare Reaktion auf eine Spieleraktion. Frühe und mittlere Szenen nutzen geprüfte Bodenkontakte, Sprünge, Pausen oder Richtungswechsel. Späte Szenen reagieren auf Landungen, Gegner, Schlüssel und besondere Fundstellen. Freiwillige Aktionen sperren den Hauptweg nicht.
-- **R-102** – Ein freigegebenes Ziel zeigt während des bestehenden Abschlusses das Motiv des nächsten Levels. Der letzte Abschluss zeigt den Rückblick auf die Wiese. Gesperrte Ziele zeigen keine Vorschau.
+- **R-102** – Ein freigegebenes Ziel zeigt während des bestehenden Abschlusses das Motiv des nächsten Levels. Der letzte Abschluss zeigt den Rückblick auf die Wiese. Beim ersten Abschluss steht daneben das neue Gartenstück mit Bild und Namen. Gesperrte Ziele zeigen keine Vorschau.
 - **R-103** – Millis Bilderbuch zeigt abgeschlossene Level und beobachtete Szenen. Weiter setzt beim gespeicherten offenen Level fort. Wiederholungen erhalten späteren Fortschritt, die freie Levelwahl bleibt verfügbar. Bei gesperrtem Speicher bleibt die Sitzung spielbar.
 - **R-104** – In 5-6, 6-2 und 15-2 werden obere und untere Wege nur bei bestätigtem Bodenkontakt auf einer zugehörigen Fläche festgehalten. Beide Varianten sind im Bilderbuch auswählbar, sobald sie gespielt wurden. Beim Wiedereinstieg am Kontrollpunkt bleibt der dort bestätigte Weg erhalten.
 - **R-105** – Freiwillige Fundfolgen reagieren auf die vorgesehenen Aktionen und zeigen eine örtliche, einmalige Belohnung. Sie bleiben ohne Einfluss auf den Zugang zum Hauptziel. Die Bossarena in 15-6 behält ihren eigenen Abschluss.
 - **R-106** – Die Projektdokumentation bleibt mit dem Spielstand konsistent: Markdown-Links zeigen nur auf Dateien, die nach einem Checkout vorhanden sind; Spieltitel und Figuren entsprechen dem Browserstand; Standardphysik, Welt- und Levelzuordnung, Fundfolge in Kampagnenreihenfolge und die Landungsanzahl in 11-1 sind dokumentiert.
 
-- **R-107** – Reguläre Abschlüsse ergänzen genau ein Gartenstück je Level. Vollständige Welten öffnen wiederholbare Szenen. Nach fünf, zehn und fünfzehn vollständigen Welten erscheinen Teich, Wasserfall und Fest. Die freie Levelwahl bleibt erhalten.
+- **R-107** – Reguläre Abschlüsse ergänzen genau ein Gartenstück je Level. Das Gartentor zeigt das Motiv des zuletzt abgeschlossenen Levels, bei leerem Spielstand bleibt es neutral. Vollständige Welten öffnen wiederholbare Szenen. Nach fünf, zehn und fünfzehn vollständigen Welten erscheinen Teich, Wasserfall und Fest. Die freie Levelwahl bleibt erhalten.
 - **R-108** – Alle 90 Level haben eine erreichbare feste Fläche für einen freiwilligen Spielmoment. Blüten und Apfelrennen reagieren auf tatsächliche Landungen. Die Hauptwege bleiben zugänglich.
 - **R-109** – Acht zeitweilige Formen sind über markierte Räume erreichbar. Eingabe, Ausgang, Tod und Neustart stellen die reguläre Figur mit sicherer Fußposition wieder her.
 - **R-110** – Freiwillige Begegnungen, drei Blattkristalle, Gänserettung, Perlenkammer und Medaillen vergeben ihre Zusatzbelohnungen ohne Duplikate. Die Federkappe ist im Garten an- und ablegbar.
 - **R-111** – Neun gesonderte Bonusräume bieten Fisch, Scholle, Gewitter, Zug, Basaltbrücke, Zeitbogen, Kleinplanet, Zeitspur und Drehzimmer. Ihre Aktionen verwenden Spielzeit und lassen den Hauptweg offen.
+
+## Einstieg, Orientierung und Neuversuch
+
+- **R-112** – Die Levelwahl zeigt den Tastaturfokus. Links und rechts wählen das Level, oben und unten die Welt. Eingabe startet die Auswahl. Nach Niederlage startet R dasselbe Level mit drei Leben und null Punkten.
+- **R-113** – In 1-1 markiert ein Lichtkreis den hohen Pilz. Erst nach zwei kurzen Sprüngen am Hügel erscheint einmal pro Versuch der Hinweis zum Gedrückthalten. Der untere Weg bleibt offen.
+- **R-114** – In 5-6 zeigen Markierungen auf feste Wolken unter brüchigen Tritten. In 6-1 rollt eine Eichel voraus. In 6-2 sind beide Wege gleichzeitig erkennbar. Laub in 6-6 und der Schatten in 9-6 markieren die Fallspur 720 ms Spielzeit vor dem Hindernis. Ein Pfeil bleibt bei vertikaler Kamerafahrt im sichtbaren Bereich.
+- **R-115** – In 8-4 fängt ein Tritt kurze Sprünge am Klippenausgang auf. In 11-6 ist der Grubenausgang vor der niedrigen Stufe erreichbar. Die zweite Laterne setzt kleine und große Milli außerhalb des Irrlichts ab.
 
 ## Traceability
 
@@ -224,7 +231,7 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-023 | Gegner in 4-5 | e2e/enemy-ground.test.ts | walkers stay on visible snow and ice |
 | R-023 | Bodenhaftung aller Level | e2e/enemy-ground.test.ts | ground walkers retain support across all 90 levels |
 | R-023 | Gegner blockieren einander nicht | e2e/enemy-behavior.test.ts | walkers pass through each other |
-| R-024 | Boss 3 HP L90 | — | — |
+| R-024 | Sieg ab Start und Laterne | e2e/boss-journey.test.ts | wins with three real shots |
 | R-025 | Gegner-Texturen gültig | tests/AssetCoverage.test.ts | all enemy types in levels should use valid texture names |
 | R-026 | 90 Level / 15 Biome | tests/LevelSolvability.test.ts | should have all 15 biomes |
 | R-026 | 90 Level / 15 Biome | tests/LevelInvariant.test.ts | getLevelCount() and ALL_LEVELS.length should both be 90 |
@@ -249,7 +256,8 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-034 | Biome-Finale-Mechaniken | tests/Phase9Features.test.ts | crumble platforms appear in the finale biomes |
 | R-035 | Scoring-Tabelle | e2e/elements.test.ts | big player destroys breakable brick |
 | R-035 | Scoring-Tabelle | e2e/elements.test.ts | stomp |
-| R-036 | Level-Clear +1000+TimeBonus | — | — |
+| R-036 | Einmaliger Abschlussbonus | e2e/campaign-rules.test.ts | terrace trial counts local finds |
+| R-036 | Überspringen ohne Abschluss | e2e/campaign-rules.test.ts | skipping gives no bonus |
 | R-037 | Leben & Tod (Lives--) | e2e/elements.test.ts | spike overlap kills player |
 | R-038 | HUD-Karten und Timer-Kontrast | tests/HudPresentation.test.ts | uses dark timer colors for normal, warning and urgent states |
 | R-038 | Kartenpositionen | tests/HudPresentation.test.ts | aligns each label and value to the inset of its own card |
@@ -533,3 +541,23 @@ case-insensitive, im Dateiinhalt der jeweiligen Test-Datei).
 | R-111 | Basaltbrücke | tests/GardenMiddleSetpieces.test.ts | starts cooling on a grounded valve press |
 | R-111 | Zeitspur | tests/GardenLateSetpieces.test.ts | spielt die aufgezeichnete Strecke |
 | R-111 | Drehzimmer | tests/GardenLateSetpieces.test.ts | dreht die Schwerkraft über alle vier |
+| R-007 | Perlenkammer | e2e/room-escape.test.ts | one Escape returns from the Perlenkammer |
+| R-007 | Kleinplanet | e2e/room-escape.test.ts | one Escape returns from the Kleinplanet |
+| R-007 | Zurück auf Touch | e2e/room-escape.test.ts | touch Back closes an open room |
+| R-019 | Lokaler Zähler in 1-5 | e2e/campaign-rules.test.ts | terrace trial counts local finds |
+| R-024 | Kein Sieg durch N | e2e/campaign-rules.test.ts | skipping gives no bonus |
+| R-081 | Mitgebrachte Pilze und Neustart | e2e/campaign-rules.test.ts | terrace trial counts local finds |
+| R-102 | Vorschau mit Gartenstück | tests/GoalPreview.test.ts | shows the newly earned garden piece |
+| R-107 | Gartenmotiv im Menü | e2e/magic-garden.test.ts | garden gate shows an earned piece |
+| R-112 | Levelwahl | e2e/menu-keyboard.test.ts | desktop arrows choose a level |
+| R-112 | Touchmenü mit Tastatur | e2e/menu-keyboard.test.ts | arrows move focus |
+| R-112 | Neuversuch | e2e/menu-keyboard.test.ts | R retries the failed level |
+| R-113 | Sprunghilfe | tests/HillJumpGuide.test.ts | zeigt die Sprunghilfe erst nach zwei kurzen Sprüngen |
+| R-114 | Wolkenbruch | tests/EarlyScenes.test.ts | marks the permanent lower cloud |
+| R-114 | Eichel | tests/MiddleDirection.test.ts | drops a leading acorn |
+| R-114 | Waldgabel | tests/CanopyFork.test.ts | opens the canopy at the upper fork |
+| R-114 | Fallspur | tests/EarlyScenes.test.ts | telegraphs the actual falling lane |
+| R-114 | Sichtbarer Pfeil | tests/EarlyScenes.test.ts | keeps the warning visible on a moving phone camera |
+| R-115 | Klippe und Laterne | e2e/early-recovery.test.ts | cliff exit catches a shortened jump |
+| R-113 | Kurze und lange Sprünge in Phaser | e2e/campaign-rules.test.ts | two short jumps reveal the hill hint |
+| R-115 | Sprung aus der Kryptagrube | e2e/early-recovery.test.ts | both sizes can jump out of the crypt pit |

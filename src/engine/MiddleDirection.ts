@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { LevelData, StageEvent } from '../data/levels';
+import { FOREST_ACORN, forestAcornPose } from '../data/levels/earlyScenes';
 import { FOREST_HOLLOW_TRUNK } from '../data/levels/middleRoutes';
 
 type Graphics = Phaser.GameObjects.Graphics;
@@ -136,8 +137,27 @@ export class MiddleDirection {
     }
 
     this.art.clear();
+    if (this.level.id === 31 && this.age < 0) this.drawForestAcorn(body.center.x);
     if (Math.abs(body.center.x - this.x) > 1050) return;
     this.draw();
+  }
+
+  private drawForestAcorn(playerX: number): void {
+    const pose = forestAcornPose(this.elapsed);
+    if (Math.abs(playerX - pose.x) > 820) return;
+    const x = pose.x - this.x, y = pose.y - this.y;
+    if (!pose.landed) {
+      for (let i = 0; i < 3; i++) {
+        const progress = (this.elapsed / 520 + i / 3) % 1;
+        this.art.fillStyle(i % 2 ? 0x9ebd66 : 0xe7d887, 0.8 - progress * 0.32)
+          .fillEllipse(x + Math.sin(this.elapsed / 170 + i) * 11, y - 25 - progress * 24, 10, 5);
+      }
+    } else {
+      for (let i = 0; i < 3; i++) {
+        leaf(this.art, x - 27 - i * 13, y + 7 + Math.sin(this.elapsed / 180 + i) * 2, 6, 0x8cad55);
+      }
+    }
+    acorn(this.art, x, y, 17, pose.angle);
   }
 
   private target(index: number) {
@@ -155,7 +175,7 @@ export class MiddleDirection {
       case 31: {
         const x = -115 + 150 * u;
         const y = -18 - 12 * Math.abs(Math.sin(u * TAU * 2)) * (1 - u);
-        acorn(g, x, y, 16, u * TAU * 2);
+        if (this.age >= 0) acorn(g, x, y, 16, u * TAU * 2);
         for (let i = 0; i < 5; i++) leaf(g, 14 + i * 19, -7 + i % 2 * 4, 9, 0x7f9d4b);
         break;
       }

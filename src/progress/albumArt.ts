@@ -59,7 +59,7 @@ export function drawAlbumArt(g: Graphics, index: number, completed: boolean, var
   const lane = index % LEVELS_PER_WORLD;
   g.clear().fillStyle(sky).fillRoundedRect(0, 0, 100, 76, 8)
     .fillStyle(0xffe6a3).fillCircle(78, 16, 8)
-    .fillStyle(hills).fillEllipse(24, 50, 90, 29).fillEllipse(79, 49, 88, 27)
+    .fillStyle(hills).fillEllipse(29, 50, 58, 29).fillEllipse(71, 49, 58, 27)
     .fillStyle(ground).fillRoundedRect(0, 60, 100, 16, 5)
     .lineStyle(2, 0xffe6a3, 0.75).lineBetween(8, 65, 24 + lane * 3, 65);
   // A small goal house records the finish without implying a scene was seen.

@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { getBiomeGravity, PHYSICS } from '../config';
 import type { LevelData, Platform, WindZone } from '../data/levels';
-import { CLOUD_HOP, OASIS_FLIGHTS, PIPE_BRICK, PIPE_SEQUENCE, SECRET_LEDGE, SUN_MIRRORS, TERRACES } from '../data/levels/earlyScenes';
+import { CLOUD_HOP, cloudRecoveryGuides, OASIS_FLIGHTS, PIPE_BRICK, PIPE_SEQUENCE, SECRET_LEDGE, SUN_MIRRORS, TERRACES } from '../data/levels/earlyScenes';
 
 export const WARNING_MS = 720;
 const WIND_CUE_MS = 520;
@@ -42,9 +42,10 @@ export class EarlyScenes {
   private readonly warnings: { x: number; y: number; ground: number; at: number; spawn: (y?: number) => void }[] = [];
   private readonly coinSprites: Phaser.GameObjects.Sprite[];
   private readonly terraceTotals: number[];
+  private readonly cloudGuides: ReturnType<typeof cloudRecoveryGuides>;
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     private readonly player: Phaser.Physics.Arcade.Sprite,
     private readonly level: LevelData,
     coins: Phaser.Physics.Arcade.StaticGroup,
@@ -53,6 +54,7 @@ export class EarlyScenes {
     this.art = scene.add.graphics().setDepth(8);
     this.coinSprites = level.id === 5 ? [...coins.getChildren()] as Phaser.GameObjects.Sprite[] : [];
     this.terraceTotals = level.id === 5 ? countTerraceCoins(this.coinSprites) : [];
+    this.cloudGuides = cloudRecoveryGuides(level);
   }
 
   hitBlock(x: number, y: number): void {
@@ -77,13 +79,18 @@ export class EarlyScenes {
   }
 
   queueHazard(x: number, spawn: (y?: number) => void): boolean {
-    if (this.level.id !== 12 && this.level.id !== 24 && this.level.id !== 66) return false;
+    if (![12, 24, 36, 54, 66].includes(this.level.id)) return false;
     if (x < 30 || x > this.level.width - 30) return true;
+    const camera = this.scene.cameras.main;
+    if ((this.level.id === 36 || this.level.id === 54) &&
+      (x < camera.scrollX + 24 || x > camera.scrollX + camera.width - 24)) return true;
     const ground = this.level.platforms.reduce((best, platform) => {
       const top = platform.y - platform.h / 2;
       return Math.abs(platform.x - x) < platform.w / 2 && top >= this.player.y - 80 ? Math.min(top, best) : best;
     }, this.level.height - 55);
-    const y = Math.max(-50, Math.min(this.player.y - 175, ground - 230));
+    const y = [36, 54].includes(this.level.id)
+      ? Math.max(40, Math.min(this.player.y - 110, ground - 180))
+      : Math.max(-50, Math.min(this.player.y - 175, ground - 230));
     this.warnings.push({ x, y, ground, at: this.elapsed + WARNING_MS, spawn });
     return true;
   }
@@ -100,12 +107,15 @@ export class EarlyScenes {
       case 9: this.drawMirrors(); break;
       case 12:
       case 24:
+      case 36:
+      case 54:
       case 66: this.drawWarnings(); break;
       case 14: this.drawAirGalleries(); break;
       case 19: this.drawSnowMarks(delta); break;
       case 25: this.drawCloudHop(); break;
       case 26: this.drawKites(); break;
       case 28: this.drawCloudTower(); break;
+      case 30: this.drawCloudFall(); break;
     }
   }
 
@@ -125,6 +135,29 @@ export class EarlyScenes {
       const x = launchX + PHYSICS.HORIZONTAL_SPEED * t;
       const y = launchTop - 12 - PHYSICS.JUMP_SPEED * t + CLOUD_GRAVITY * t ** 2 / 2;
       this.art.lineStyle(3, 0x567ca6, 0.85 - delay).strokeEllipse(x, y, 24 - delay * 28, 13 - delay * 16);
+    }
+  }
+
+  /** Show the durable cloud immediately below each crumbling route before the player commits. */
+  private drawCloudFall(): void {
+    for (const guide of this.cloudGuides) {
+      if (Math.abs(this.player.x - guide.sourceX) > 760) continue;
+      const drop = guide.landingTop - guide.sourceTop;
+      this.art.fillStyle(0x9be2a7, 0.62).fillTriangle(
+        guide.sourceX - 7, guide.sourceTop + 12,
+        guide.sourceX + 7, guide.sourceTop + 12,
+        guide.sourceX, guide.sourceTop + 23,
+      );
+      const steps = Math.max(2, Math.floor(drop / 30));
+      for (let i = 1; i < steps; i++) {
+        const progress = i / steps;
+        const y = guide.sourceTop + 14 + (drop - 24) * progress;
+        const x = guide.sourceX + Math.sin(this.elapsed / 270 + i) * (4 + progress * 8);
+        this.art.fillStyle(i % 2 ? 0x9be2a7 : 0xe7d887, 0.54).fillEllipse(x, y, 9, 5);
+      }
+      this.art.lineStyle(3, 0x75bd8c, 0.86)
+        .strokeEllipse(guide.landingX, guide.landingTop - 3, Math.min(guide.landingWidth * 0.72, 96), 10);
+      this.art.fillStyle(0xc5e59d, 0.7).fillEllipse(guide.landingX, guide.landingTop - 3, 24, 5);
     }
   }
 
@@ -312,8 +345,10 @@ export class EarlyScenes {
     const g = this.art;
     const ice = this.level.id === 24;
     const crypt = this.level.id === 66;
-    const shadow = ice ? 0x789acf : crypt ? 0x4a395c : 0x8c654a;
-    const falling = ice ? 0xc9f4ff : crypt ? 0xd6b8e7 : 0xffde91;
+    const forest = this.level.id === 36;
+    const factory = this.level.id === 54;
+    const shadow = ice ? 0x789acf : crypt ? 0x4a395c : forest ? 0x557747 : factory ? 0x46525b : 0x8c654a;
+    const falling = ice ? 0xc9f4ff : crypt ? 0xd6b8e7 : forest ? 0xc9db7c : factory ? 0xd7d8ca : 0xffde91;
     for (let i = this.warnings.length - 1; i >= 0; i--) {
       const warning = this.warnings[i];
       if (this.elapsed >= warning.at) {
@@ -322,8 +357,38 @@ export class EarlyScenes {
         continue;
       }
       const t = 1 - (warning.at - this.elapsed) / WARNING_MS;
-      g.fillStyle(shadow, 0.55).fillEllipse(warning.x, warning.ground - 3, 26 + 23 * t, 9);
-      g.fillStyle(falling, 0.8).fillTriangle(warning.x - 10, warning.y, warning.x + 10, warning.y, warning.x, warning.y + 21);
+      if (forest || factory) {
+        // Keep a lane marker between the HUD and the thumb controls as the camera moves.
+        const camera = this.scene.cameras.main;
+        const y = camera.scrollY + Math.min(175, camera.height * 0.34);
+        const x = warning.x;
+        g.fillStyle(shadow, 0.94).fillTriangle(x - 15, y, x + 15, y, x, y + 20);
+        g.fillStyle(falling, 1).fillTriangle(x - 9, y + 3, x + 9, y + 3, x, y + 15);
+      }
+      if (factory) {
+        // A broad rectangular press shadow grows at the exact landing point.
+        g.fillStyle(shadow, 0.18 + t * 0.52)
+          .fillRoundedRect(warning.x - 18 - 24 * t, warning.ground - 13, 36 + 48 * t, 13, 3);
+        g.lineStyle(2, falling, 0.45 + t * 0.5)
+          .lineBetween(warning.x - 12, warning.y + 12, warning.x - 12, warning.ground - 13)
+          .lineBetween(warning.x + 12, warning.y + 12, warning.x + 12, warning.ground - 13);
+      } else {
+        g.fillStyle(shadow, 0.55).fillEllipse(warning.x, warning.ground - 3, 26 + 23 * t, 9);
+      }
+      if (forest) {
+        // Leaves gather over the impact location; MiddleDirection keeps its separate branch cue.
+        for (let leaf = 0; leaf < 4; leaf++) {
+          const travel = (t + leaf * 0.22) % 1;
+          const x = warning.x + Math.sin(this.elapsed / 95 + leaf) * (8 + travel * 7);
+          const y = warning.y + 11 + travel * Math.max(0, warning.ground - warning.y - 20);
+          g.fillStyle(leaf % 2 ? 0xa2c65d : 0xd4d57c, 0.9).fillEllipse(x, y, 11, 6);
+        }
+        g.lineStyle(2, 0xe3e39a, 0.85).strokeEllipse(warning.x, warning.ground - 4, 48, 12);
+      } else if (factory) {
+        g.fillStyle(falling, 0.82).fillRoundedRect(warning.x - 10, warning.y - 4, 20, 20, 4);
+      } else {
+        g.fillStyle(falling, 0.8).fillTriangle(warning.x - 10, warning.y, warning.x + 10, warning.y, warning.x, warning.y + 21);
+      }
       if (crypt) {
         g.lineStyle(2, 0x9c79bc, 0.8).lineBetween(warning.x - 19, warning.y + 7, warning.x - 8, warning.y - 2)
           .lineBetween(warning.x + 8, warning.y - 2, warning.x + 20, warning.y + 8);

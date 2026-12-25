@@ -2,6 +2,30 @@ import { expect, test } from '@playwright/test';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
 
+test('garden gate shows an earned piece illustration and stays neutral on an empty save', async ({ page }) => {
+  await page.goto('http://localhost:5173');
+  await page.waitForFunction(() => (window as any).__game?.scene.isActive('Title'));
+  await expect(page.locator('#garden-gate img')).toBeHidden();
+  await expect(page.locator('#garden-gate small')).toContainText('0/90');
+
+  await page.evaluate(() => localStorage.setItem('milli.campaign.v1', JSON.stringify({
+    version: 1, completed: [3], variants: {}, resumeIndex: 4, lastCompletedIndex: 3,
+  })));
+  await page.reload();
+  await page.waitForFunction(() => (window as any).__game?.scene.isActive('Title'));
+  await expect(page.locator('#garden-gate img')).toBeVisible();
+  await expect(page.locator('#garden-gate small')).toHaveText('Vogelnest');
+  const gateImage = await page.locator('#garden-gate img').getAttribute('src');
+
+  await page.locator('#garden-gate').tap();
+  const samePieceArt = await page.locator('#magic-garden [data-world="1"] .garden-land svg').evaluate((svg, source) => {
+    const template = document.createElement('template');
+    template.innerHTML = decodeURIComponent((source as string).split(',')[1]);
+    return svg.isEqualNode(template.content.firstElementChild);
+  }, gateImage);
+  expect(samePieceArt).toBe(true);
+});
+
 test('garden opens from the album and starts a selected level without changing progress', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('milli.campaign.v1', JSON.stringify({

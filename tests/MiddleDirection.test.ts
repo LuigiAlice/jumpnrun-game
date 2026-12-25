@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ALL_LEVELS } from '../src/data/levels';
+import { FOREST_ACORN, forestAcornPose } from '../src/data/levels/earlyScenes';
 import { branchMotion, middleLanding, MiddleDirection, MIDDLE_DIRECTION_IDS } from '../src/engine/MiddleDirection';
 import { FOREST_HOLLOW_TRUNK } from '../src/data/levels/middleRoutes';
 
@@ -71,6 +72,26 @@ describe('Middle world direction', () => {
     expect(zones[0].destroy).toHaveBeenCalledOnce();
     expect(colliders[0].destroy).toHaveBeenCalledOnce();
     expect(art.destroy).toHaveBeenCalledOnce();
+  });
+
+  it('drops a leading acorn onto the forest path and rolls it toward the first fork', () => {
+    expect(forestAcornPose(0)).toMatchObject({ x: FOREST_ACORN.x, y: FOREST_ACORN.startY, landed: false });
+    expect(forestAcornPose(FOREST_ACORN.fallMs)).toMatchObject({
+      x: FOREST_ACORN.x, y: FOREST_ACORN.landingY, landed: true,
+    });
+    expect(forestAcornPose(FOREST_ACORN.fallMs + 900).x).toBeGreaterThan(FOREST_ACORN.x);
+    const crossing = FOREST_ACORN.fallMs + (1050 - FOREST_ACORN.x) * 1000 / FOREST_ACORN.rollSpeed;
+    expect(forestAcornPose(crossing).y).toBeLessThan(FOREST_ACORN.landingY - 90);
+    expect(forestAcornPose(8000)).toEqual(forestAcornPose(9000));
+
+    const { runtime, body, art, x, y } = fixture(31);
+    body.center.x = FOREST_ACORN.x;
+    Object.assign(body, { left: FOREST_ACORN.x - 12, right: FOREST_ACORN.x + 12,
+      top: FOREST_ACORN.startY - 30, bottom: FOREST_ACORN.startY + 2 });
+    runtime.update(16);
+    const pose = forestAcornPose(16);
+    expect(art.fillCircle).toHaveBeenCalledWith(FOREST_ACORN.x - x, pose.y - y, 17);
+    runtime.destroy();
   });
 
   it('warns before a branch falls and hits only once per cycle', () => {

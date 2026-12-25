@@ -1,7 +1,10 @@
 #touch-menu #garden-gate {
-  height: 28px; min-height: 0; padding: 0 7px; border-radius: 9px;
+  display:flex; align-items:center; gap:5px; height:36px; min-height:0; padding:2px 7px; border-radius:9px;
   background: #167965; color: white; font-size: 13px; box-shadow: none;
 }
+#touch-menu #garden-gate img { width:32px; height:30px; object-fit:contain; }
+#touch-menu #garden-gate > span { display:grid; line-height:1.05; text-align:left; }
+#touch-menu #garden-gate small { font:600 10px/1.1 'Trebuchet MS',sans-serif; color:#e5f7df; white-space:nowrap; }
 #magic-garden {
   position: fixed; inset: 0; z-index: 20; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items: center;
   background: linear-gradient(#1b465cac, #143331c4);

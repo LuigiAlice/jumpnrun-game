@@ -3,6 +3,7 @@ import { basketTexture, goldenFind } from '../art/forestFinds';
 import { EXIT_VELOCITY, swimSurface, WaterExit } from '../engine/WaterExit';
 import { mobileHeight } from '../input/fullscreen';
 import { isTouchDevice, TouchControls } from '../input/touchControls';
+import { returnFromEscapeRoom, routeEscape, type EscapeRoom } from '../input/escapeRouting';
 import { SprintKeyboard } from '../input/SprintKeyboard';
 import { SprintTrail } from '../rendering/SprintTrail';
 import Phaser from 'phaser';
@@ -47,7 +48,7 @@ import { GardenMiddleSetpieces } from '../engine/GardenMiddleSetpieces';
 import { GardenEarlySetpieces, EARLY_SETPIECES } from '../engine/GardenEarlySetpieces';
 import { GardenLateSetpieces } from '../engine/GardenLateSetpieces';
 import { GardenCostume } from '../rendering/GardenCostume';
-import { gardenPiece } from '../progress/garden';
+import { HillJumpGuide } from '../engine/HillJumpGuide';
 import { readCampaignProgress } from '../progress/campaignProgress';
 import { advanceBombFuse, BOMB_FUSE_MS, BOMB_BLAST_RADIUS, fireHitEffect, isInBombBlast, wingedSnailOffset } from '../engine/ClassicEnemyRules';
 import { BellGarden } from '../rendering/BellGarden';
@@ -155,12 +156,14 @@ export class GameScene extends Phaser.Scene {
   private runKey!: Phaser.Input.Keyboard.Key;
   private sprintKeyboard?: SprintKeyboard;
   private sprintTrail?: SprintTrail;
-  private escapeKey!: Phaser.Input.Keyboard.Key;
   private restartKey!: Phaser.Input.Keyboard.Key;
   private nextKey!: Phaser.Input.Keyboard.Key;
   
   private score: number = 0;
   private coinCount: number = 0;
+  private entryCoins = 0;
+  private localTerraceGoal = false;
+  private hillGuide?: HillJumpGuide;
   private displayedCoinCount: number = 0;
   private lives: number = 3;
   private levelIndex: number = 0;
@@ -266,6 +269,7 @@ export class GameScene extends Phaser.Scene {
     this.score = data.score || 0;
     this.lives = data.lives !== undefined ? data.lives : 3;
     this.coinCount = data.coinCount || 0;
+    this.entryCoins = data.entryCoins ?? this.coinCount;
     this.isPlayerBig = data.isPlayerBig || false;
     this.isPlayerFire = data.isPlayerFire || false;
     this.levelId = data.levelId || 0;
@@ -320,6 +324,8 @@ export class GameScene extends Phaser.Scene {
     this.currentLevelData = loadLevel(this.levelIndex);
     const level = this.currentLevelData;
     this.levelId = level.id;
+    const options = new URLSearchParams(window.location.search);
+    this.localTerraceGoal = level.id === 5 && options.get('terrassen') === 'lokal';
     
     this.isDead = false;
     this.isTransitioning = false;
@@ -338,6 +344,9 @@ export class GameScene extends Phaser.Scene {
     this.spawnEntities(level);
     this.bellGarden = new BellGarden(this, level);
     this.setupPlayer(level);
+    if (level.id === 1 && options.get('sprunghilfe') !== 'aus') {
+      this.hillGuide = HillJumpGuide.create(this, this.coins);
+    }
     this.gardenCostume = GardenCostume.create(this, this.player);
     this.gardenEncounters = GardenEncounters.create(this, this.player, level,
       text => this.showScorePopup(text, this.player.x, this.player.y - 52));
@@ -457,7 +466,6 @@ export class GameScene extends Phaser.Scene {
     this.runKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
     this.sprintKeyboard = new SprintKeyboard(this.game.canvas);
     this.sprintTrail = new SprintTrail(this, this.player);
-    this.escapeKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
     this.restartKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.R);
     this.nextKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.N);
     this.restartKey.on('down', this.onRestartKey, this);
@@ -477,6 +485,7 @@ export class GameScene extends Phaser.Scene {
         },
         restart: this.onRestartKey,
         menu: () => this.quitToTitle(),
+        roomBack: () => { this.returnFromRoom(); },
       });
     }
     // Start music on first input (click or key)
@@ -1458,15 +1467,7 @@ export class GameScene extends Phaser.Scene {
       onComplete: () => {
         this.lives--;
         if (this.lives <= 0) this.scene.start('GameOver', { score: this.score, coins: this.coinCount, levelIndex: this.levelIndex });
-        else this.scene.restart({
-          levelIndex: this.levelIndex,
-          lives: this.lives,
-          score: this.score,
-          coinCount: this.coinCount,
-          isPlayerBig: this.isPlayerBig,
-          isPlayerFire: this.isPlayerFire,
-          goldCollected: this.goldCollected, respawn: this.respawnPoint,
-        });
+        else this.restartLevel();
       },
     });
   }
@@ -1520,7 +1521,7 @@ export class GameScene extends Phaser.Scene {
 
     if (!compact) {
       // ESC hint
-      const controls = this.add.text(GAME_WIDTH - 20, GAME_HEIGHT - 14, '← → Laufen · Shift Sprint · ↑/Z Sprung · ↑/↓ Ranken, Z Absprung · X Zauber · ESC Menü', {
+      const controls = this.add.text(GAME_WIDTH - 20, GAME_HEIGHT - 14, '← → Laufen · Shift Sprint · ↑/Z Sprung · ↑/↓ Ranken, Z Absprung · X Zauber · Escape: Raum zurück / Menü', {
         fontSize: '12px',
         fontFamily: 'Fredoka, Trebuchet MS, sans-serif',
         color: '#38565a',
@@ -1548,7 +1549,8 @@ export class GameScene extends Phaser.Scene {
     const level = this.currentLevelData;
     if (!level) return false;
     const bossHp = level.id === 90 ? this.remainingBossHp() : 0;
-    return goalConditionsMet(this.coinCount, level.coinGoal, this.levelElapsed, level.timeGate, bossHp);
+    const count = this.localTerraceGoal ? this.coinCount - this.entryCoins : this.coinCount;
+    return goalConditionsMet(count, level.coinGoal, this.levelElapsed, level.timeGate, bossHp);
   }
 
   private remainingBossHp(): number {
@@ -1571,7 +1573,8 @@ export class GameScene extends Phaser.Scene {
       (this.goal.body as Phaser.Physics.Arcade.Body).enable = true;
       this.tweens.add({ targets: this.goal, alpha: 1, duration: 300 });
       this.tweens.add({ targets: this.goal, scaleX: 1.2, scaleY: 1.2, duration: 200, yoyo: true, ease: 'Sine.easeInOut' });
-      if (this.coinGateText) this.coinGateText.setText('Haus offen!');
+      const carried = level.id === 5 && !this.localTerraceGoal && this.entryCoins > 0;
+      this.coinGateText?.setText(carried ? 'Haus offen! · Mitgebrachte Pilze zählen mit' : 'Haus offen!');
       this.goalRequirementText?.setText('Ziel frei!');
       this.goal.clearTint();
       if (this.audioContext) {
@@ -1585,14 +1588,21 @@ export class GameScene extends Phaser.Scene {
     (this.goal.body as Phaser.Physics.Arcade.Body).enable = true;
     this.goal.setAlpha(0.4);
     const hint = this.currentGoalHint();
-    this.coinGateText?.setText(hint);
+    const terrace = level.id === 5 && coinGoal;
+    const hud = terrace && this.localTerraceGoal
+      ? `Auf den Terrassen ${this.coinCount - this.entryCoins} / ${coinGoal}`
+      : terrace && this.entryCoins > 0
+        ? `Im Korb ${this.coinCount} / ${coinGoal} · Mitgebrachte Pilze zählen mit`
+        : hint;
+    this.coinGateText?.setText(hud);
     this.goalRequirementText?.setText(hint);
   }
 
   private currentGoalHint(): string {
     const level = this.currentLevelData;
     if (!level) return '';
-    const hint = goalRequirementHint(this.coinCount, level.coinGoal, this.levelElapsed, level.timeGate,
+    const count = this.localTerraceGoal ? this.coinCount - this.entryCoins : this.coinCount;
+    const hint = goalRequirementHint(count, level.coinGoal, this.levelElapsed, level.timeGate,
       level.id === 90 ? this.remainingBossHp() : 0);
     const terraceHint = this.earlyScenes?.hintAtFlag();
     return hint && terraceHint ? `${hint} · ${terraceHint}` : hint;
@@ -1604,8 +1614,6 @@ export class GameScene extends Phaser.Scene {
     this.lastLockedGoalNotice = this.moveAccum;
     const hint = this.currentGoalHint();
     this.showScorePopup(hint, this.player.x, this.player.y - 48);
-    this.coinGateText?.setText(hint);
-    this.goalRequirementText?.setText(hint);
   }
 
   private updateUI() {
@@ -1746,17 +1754,17 @@ export class GameScene extends Phaser.Scene {
   update(time: number, delta: number) {
     this.sprintTrail?.hide();
     const pad = this.touchPad;
+    pad?.setRoomBackVisible(!!this.forms?.inForm || !!this.earlySetpieces?.inRoom ||
+      !!this.middleSetpieces?.inRoom || !!this.gardenEncounters?.inChamber || !!this.lateSetpieces?.inRoom);
     // Read each short touch tap once and share it with every controller in this frame.
     const formTap = !!pad?.read('form');
     const jumpTap = !!pad?.read('jump');
     const down = this.cursors.down.isDown || formTap;
     const jumpInput = this.cursors.up.isDown || this.jumpKey.isDown || jumpTap;
-    const cancel = Phaser.Input.Keyboard.JustDown(this.escapeKey);
     const roomInput = {
       left: this.cursors.left.isDown || !!pad?.down('left'),
       right: this.cursors.right.isDown || !!pad?.down('right'),
       jump: jumpInput,
-      cancel,
     };
     if (this.lateSetpieces?.inRoom) {
       if (!this.lateSetpieces.interact(down)) this.lateSetpieces.update(delta, roomInput);
@@ -1764,10 +1772,6 @@ export class GameScene extends Phaser.Scene {
     }
     if (this.gardenEncounters?.inChamber) {
       this.gardenEncounters.update(delta, roomInput);
-      return;
-    }
-    if (cancel) {
-      this.quitToTitle();
       return;
     }
     if (this.isDead || this.isTransitioning) return;
@@ -1832,6 +1836,7 @@ export class GameScene extends Phaser.Scene {
       suppressed: enteringPipe || swimming || climb.climbing, externalLaunch: this.externalLaunchPending || surfacing,
     });
     this.jumpState = jump.state;
+    this.hillGuide?.update(body.center.x, body.bottom, grounded, jump.jumped, delta);
     this.externalLaunchPending = false;
     body.setVelocityY(jump.velocityY);
     if (jump.jumped || surfacing) this.playJumpSound();
@@ -2292,6 +2297,24 @@ export class GameScene extends Phaser.Scene {
     goToTitle(this.game, this);
   }
 
+  handleEscape(): void {
+    routeEscape(this.escapeRooms(), () => this.quitToTitle());
+  }
+
+  private returnFromRoom(): boolean {
+    return returnFromEscapeRoom(this.escapeRooms());
+  }
+
+  private escapeRooms(): EscapeRoom[] {
+    return [
+      { active: !!this.lateSetpieces?.inRoom, returnToEntrance: () => this.lateSetpieces?.leaveRoom() },
+      { active: !!this.gardenEncounters?.inChamber, returnToEntrance: () => this.gardenEncounters?.leaveChamber() },
+      { active: !!this.middleSetpieces?.inRoom, returnToEntrance: () => this.middleSetpieces?.leave() },
+      { active: !!this.earlySetpieces?.inRoom, returnToEntrance: () => this.earlySetpieces?.leave(true) },
+      { active: !!this.forms?.inForm, returnToEntrance: () => this.forms?.leave(true) },
+    ];
+  }
+
   private onRestartKey = (): void => {
     if (this.gardenEncounters?.inChamber || this.lateSetpieces?.inRoom || this.isDead || this.isTransitioning || this.isQuitting) return;
     this.restartLevel();
@@ -2299,10 +2322,15 @@ export class GameScene extends Phaser.Scene {
 
   private onNextKey = (): void => {
     if (this.gardenEncounters?.inChamber || this.lateSetpieces?.inRoom || this.isDead || this.isTransitioning || this.isQuitting) return;
-    this.nextLevel();
+    const next = nextCampaignLevel(this.levelIndex, getLevelCount());
+    if (next === null) return this.quitToTitle();
+    this.isTransitioning = true;
+    this.startNextLevel(next, this.score);
   };
 
   shutdown(): void {
+    this.hillGuide?.destroy();
+    this.hillGuide = undefined;
     this.sprintKeyboard?.destroy();
     this.sprintKeyboard = undefined;
     this.sprintTrail?.destroy();
@@ -2406,22 +2434,28 @@ export class GameScene extends Phaser.Scene {
       lives: this.lives,
       score: this.score,
       coinCount: this.coinCount,
+      entryCoins: this.entryCoins,
       isPlayerBig: this.isPlayerBig,
       isPlayerFire: this.isPlayerFire,
       goldCollected: this.goldCollected, respawn: this.respawnPoint,
     });
   }
 
-  private nextLevel() {
+  private startNextLevel(levelIndex: number, score: number) {
     this.isMusicPlaying = false;
     this.stopMusic();
+    this.scene.restart({ levelIndex, lives: this.lives, score, coinCount: this.coinCount,
+      isPlayerBig: this.isPlayerBig, isPlayerFire: this.isPlayerFire });
+  }
+
+  private nextLevel() {
     const timeBonus = Math.max(0, this.timeLeft);
     const nextIndex = nextCampaignLevel(this.levelIndex, getLevelCount());
     const score = this.score + 1000 + timeBonus;
     if (nextIndex === null) {
       this.scene.start('GameOver', { score, coins: this.coinCount, victory: true });
     } else {
-      this.scene.restart({ levelIndex: nextIndex, lives: this.lives, score, coinCount: this.coinCount, isPlayerBig: this.isPlayerBig, isPlayerFire: this.isPlayerFire });
+      this.startNextLevel(nextIndex, score);
     }
   }
 
@@ -2447,9 +2481,6 @@ export class GameScene extends Phaser.Scene {
       const firstGardenPiece = !readCampaignProgress().completed.includes(this.levelIndex);
       const gardenRewards = this.gardenEncounters?.finish() ?? [];
       recordLevelCompletion(this.levelIndex, variant ?? (responded || this.gardenMoments?.hasResponded ? 'seen' : undefined));
-      if (firstGardenPiece) {
-        this.showScorePopup('Garten · ' + gardenPiece(this.levelIndex).name, this.player.x, this.player.y - 72);
-      }
       if (gardenRewards.length) {
         this.showScorePopup(gardenRewards.join(' · '), this.player.x, this.player.y - 100);
       }
@@ -2487,7 +2518,7 @@ export class GameScene extends Phaser.Scene {
       }).setOrigin(0.5).setDepth(1001);
       this.tweens.add({ targets: clearText, y: clearText.y - 30, alpha: 0, duration: 1500, delay: 500 });
 
-      showGoalPreview(this, this.levelIndex, getLevelCount());
+      showGoalPreview(this, this.levelIndex, getLevelCount(), firstGardenPiece);
       this.time.delayedCall(2000, () => this.nextLevel());
   }
 

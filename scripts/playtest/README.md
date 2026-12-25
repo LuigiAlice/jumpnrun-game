@@ -83,6 +83,30 @@ Eingaben und die Umgebung vor einem Tod oder am Ende eines erfolglosen Laufs.
 `PLAYTEST_DELAY_MS` verschiebt den Laufbeginn in der Spielzeit um höchstens
 5000 ms, damit weitere Gegnerphasen geprüft werden können.
 
+## Gezielte Spielprobe vom 25.12.2026
+
+`PLAYTEST_CHECKPOINTS=1` ergänzt je Laterne einen unabhängigen Lauf mit der regulären Rückkehrposition 40 px darüber. `checkpoint` ist beim Start 0, danach die Nummer der Laterne. `lastGround` enthält die letzte sichere Position als x und Fußhöhe. `lastInput` enthält Richtung, Sprung, Sprint und Feuer. Bei `PLAYTEST_DEBUG=1` enthält `deathsAt` außerdem die letzten Bewegungen und nahe Gefahren.
+
+`PLAYTEST_ROUTES=1` startet die Testuhr bei 10 s und ergänzt in 11-6 zwei erprobte Eingabefolgen. Unter dem fallenden Stamm lässt der Pilot die Sprungtaste früh los. An der letzten Treppe hält er sie länger und sprintet über die Lücke. Die ungeführte Probe bleibt separat. Ihre Ausweichprognose verwendet jetzt die tatsächliche Sprunggeschwindigkeit von 900 px/s.
+
+```sh
+PLAYTEST_ROUTES=1 PLAYTEST_CHECKPOINTS=1 PLAYTEST_DEBUG=1 PLAYTEST_DELAY_MS=350 PLAYTEST_MAX_SECONDS=115 node scripts/playtest/run.mjs 66,46
+```
+
+Der dokumentierte Lauf erreichte alle fünf Zielübergänge ohne Seitenfehler. Bei 1000 und 1400 ms Startverzögerung scheiterte der Pilot in einer weiteren Serie vom Kryptastart aus. Bei x 7895 sprang er nach rechts in ein fallendes Hindernis. Die feste Eingabefolge ist eine Machbarkeitsprobe. Den Schwierigkeitsgrad und die Sichtbarkeit der Warnungen auf echten Handys müssen Personen bewerten.
+
+| Einstieg | Spielzeit bis zum Wechsel | Beobachtung bei Lebensverlust |
+|---|---|---|
+| 8-4 Start | 38 s | Kein Lebensverlust |
+| 11-6 Start | 95 s | Von (11709, 600) nach rechts gesprungen, fallendes Hindernis bei x 11799 |
+| 11-6 Laterne 1 | 51 s | Kein Lebensverlust |
+| 11-6 Laterne 2 | 39 s | Von (13050, 900) nach rechts gesprungen, fallendes Hindernis bei x 13220 |
+| 11-6 Laterne 3 | 36 s | Bei (15513, 550) nach rechts gelaufen, Kontakt mit einem Geist |
+
+Für das Finale bei laufendem Vite auf Port 5173 `npm run e2e:test -- boss-journey.test.ts` verwenden. Beide Durchläufe erreichen den Sieg über drei Treffer und Hauskontakt. Der Startlauf umfasst den Verlust und die erneute Beschaffung des Zauberstabs. Der zweite Lauf beginnt an der Laterne. Der allgemeine Pilot löst den Bosskampf weiterhin nicht selbst.
+
+Die Offline-Proben bestanden für 90 Starts, 90 vorbereitete Spielmomente und 89 vorbereitete Fundfolgen. Für den Vergleich mit Personen siehe [Verbesserungsplan](../../docs/LEVEL_PLAN.md#verbesserungsplan-für-milli).
+
 ## Stand der Spielprobe vom 18.12.2026
 
 Der letzte Lauf mit 90 Sekunden je Level erreichte **34 von 90** echten

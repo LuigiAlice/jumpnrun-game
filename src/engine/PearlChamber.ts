@@ -62,7 +62,7 @@ export class PearlChamber {
   private readonly art: Phaser.GameObjects.Graphics;
   private readonly title: Phaser.GameObjects.Text;
   private readonly hint: Phaser.GameObjects.Text;
-  private readonly close: Phaser.GameObjects.Text;
+  private readonly closeButton: Phaser.GameObjects.Text;
   private readonly width: number;
   private readonly height: number;
   private readonly scale: number;
@@ -91,11 +91,11 @@ export class PearlChamber {
     this.hint = scene.add.text(width / 2, this.oy + 285 * this.scale, '', {
       fontFamily: 'Trebuchet MS, sans-serif', fontSize: Math.max(13, 15 * this.scale), color: '#d9faff',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(2501);
-    this.close = scene.add.text(this.ox + 640 * this.scale, this.oy - 15, 'Schließen ×', {
+    this.closeButton = scene.add.text(this.ox + 640 * this.scale, this.oy - 15, 'Escape · Zurück', {
       fontFamily: 'Trebuchet MS, sans-serif', fontSize: Math.max(14, 16 * this.scale), color: '#fff0bd',
       backgroundColor: '#285579', padding: { x: 8, y: 4 },
     }).setOrigin(1, 1).setScrollFactor(0).setDepth(2502).setInteractive({ useHandCursor: true });
-    this.close.on('pointerdown', () => this.end(false));
+    this.closeButton.on('pointerdown', () => this.close());
     this.draw();
   }
 
@@ -143,17 +143,19 @@ export class PearlChamber {
     g.fillStyle(0xf39b6d).fillRoundedRect(x(heroX - 10), y(heroY - 24), 20 * s, 19 * s, 7 * s);
     g.fillStyle(0xffce99).fillCircle(x(heroX), y(heroY - 25), 9 * s);
     g.fillStyle(0xe67e9c).fillEllipse(x(heroX), y(heroY - 31), 23 * s, 8 * s);
-    this.hint.setText(this.state.pearls.length === 3 ? 'Bei Flut rechts hochschwimmen · Esc schließt'
-      : `Perlen ${this.state.pearls.length}/3 · Sprung halten zum Schwimmen · Esc schließt`);
+    this.hint.setText(this.state.pearls.length === 3 ? 'Bei Flut rechts hochschwimmen · Escape schließt'
+      : `Perlen ${this.state.pearls.length}/3 · Sprung halten zum Schwimmen · Escape schließt`);
   }
+
+  close(): void { this.end(false); }
 
   private end(complete: boolean): void {
     if (this.ended) return;
     this.ended = true;
     this.scene.time.paused = this.timeWasPaused;
     if (!this.physicsWasPaused) this.scene.physics.resume();
-    this.art.destroy(); this.title.destroy(); this.hint.destroy(); this.close.destroy();
+    this.art.destroy(); this.title.destroy(); this.hint.destroy(); this.closeButton.destroy();
     this.onExit(complete);
   }
-  destroy(): void { this.end(false); }
+  destroy(): void { this.close(); }
 }

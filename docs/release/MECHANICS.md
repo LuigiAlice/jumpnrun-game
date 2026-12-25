@@ -11,14 +11,16 @@
 | ↓ auf einem offenen Stamm | Hineinsteigen |
 | X / Leertaste | Mit dem Zauberstab Sternenstaub verschießen |
 | R | Ohne Lebensverlust vom Kontrollpunkt oder Levelanfang neu starten |
-| N | Zum nächsten Level wechseln |
-| Esc | Zur Titelansicht zurückkehren |
+| N | Ohne Abschlussbonus oder Fortschritt überspringen. In 15-6 zur Levelwahl zurückkehren. |
+| Esc | Außerhalb des Vollbilds zuerst Raum oder Verwandlung verlassen, sonst zur Titelansicht zurückkehren |
+| Pfeile im Titelmenü | ← → wählen das Level, ↑ ↓ die Welt. Eingabe startet die Auswahl. |
+| R nach einer Niederlage | Dasselbe Level mit drei Leben und null Punkten erneut spielen |
 
 Auf Touchgeräten liegen die Bewegungstasten links und Sprung und Feuer rechts. Ein Tipp auf Sprint schaltet das höhere Tempo um. Die Tasten für Stämme und Ranken erscheinen bei Bedarf.
 
-An markierten Bonuszugängen öffnet ↓ den Raum. Mit ↓ am Ausgang kehrt Milli zurück. Auf Touchgeräten erscheint eine Kontexttaste. In der Perlenkammer und in Räumen mit eigener Schwerkraft schließt Esc den Raum. Der reguläre Hauptweg bleibt frei.
+An markierten Bonuszugängen öffnet ↓ den Raum. Mit ↓ am Ausgang kehrt Milli zurück. Auf Touchgeräten erscheint eine Kontexttaste. „Zurück“ schließt den aktiven Raum. Der reguläre Hauptweg bleibt frei.
 
-Das Gartentor im Bilderbuch zeigt die 15 Welten. Ein regulärer Abschluss ergänzt ein Gartenstück. Tippen oder Auswählen zeigt die Aktion und bietet den Start des Levels an. Eine verdiente Federkappe lässt sich dort an- und ablegen.
+Das Gartentor im Bilderbuch zeigt die 15 Welten. Der erste Abschluss zeigt das neue Gartenstück neben der Zielvorschau. Am Gartentor erscheint das zuletzt erspielte Motiv. Tippen oder Auswählen zeigt die Aktion und bietet den Start des Levels an. Eine verdiente Federkappe lässt sich dort an- und ablegen.
 
 ## Pilze und Schatztruhen
 
